@@ -5,8 +5,22 @@
   "license": "AGPL-3.0-only",
   "author": "Usman Ghani",
   "private": true,
+  "scripts": {
+    "dkit-prod": "NODE_ENV=production dotenvx run -f .env.prod -- bunx --bun drizzle-kit",
+    "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
+    "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
+    "test": "dotenvx run -f .env.dev -- bun test --watch"
+  },
+  "dependencies": {
+    "@dotenvx/dotenvx": "^1.75.1",
+    "drizzle-orm": "^1.0.0-rc.4",
+    "pg": "^8.22.0"
+  },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/pg": "^8.20.0",
+    "drizzle-kit": "^1.0.0-rc.4",
+    "tsx": "^4.23.1"
   },
   "peerDependencies": {
     "typescript": "^5"
