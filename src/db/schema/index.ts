@@ -6,3 +6,4 @@ export * from './bucket'
 export * from './threads'
 export * from './files'
 export * from './activity-logs'
+export * from "./private-docs"

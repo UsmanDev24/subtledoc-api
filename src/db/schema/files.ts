@@ -1,6 +1,7 @@
 import * as p from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { usersTable, docsTable } from './users'
+import { usersTable} from './users'
+import { docsTable } from "./private-docs"
 import { groupsTable} from './groups'
 import { groupDocsTable } from './group-docs'
 

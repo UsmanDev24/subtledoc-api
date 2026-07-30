@@ -51,10 +51,24 @@ export const relations = defineRelations(schema, (r) => ({
 
   },
 
+  accountsTable: {
+    users: r.one.usersTable({
+      from: r.accountsTable.userId,
+      to: r.usersTable.id
+    })
+  },
+  sessionsTable: {
+    users: r.one.usersTable({
+      from: r.sessionsTable.userId,
+      to: r.usersTable.id
+    })
+  },
   usersTable: {
     docs: r.many.docsTable(),
     tags: r.many.tagsTable(),
     files: r.many.docFilesTable(),
+    sessions: r.many.sessionsTable(),
+    accounts: r.many.accountsTable(),
     storage: r.one.usersStorageTable({
       from: r.usersTable.id,
       to: r.usersStorageTable.userId

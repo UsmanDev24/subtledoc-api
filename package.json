@@ -6,6 +6,7 @@
   "author": "Usman Ghani",
   "private": true,
   "scripts": {
+    "dev": "dotenvx run -f .env.dev -- bun ./src/index.ts",
     "dkit-prod": "NODE_ENV=production dotenvx run -f .env.prod -- bunx --bun drizzle-kit",
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
@@ -13,7 +14,9 @@
   },
   "dependencies": {
     "@dotenvx/dotenvx": "^1.75.1",
+    "better-auth": "^1.6.25",
     "drizzle-orm": "^1.0.0-rc.4",
+    "hono": "^4.12.32",
     "pg": "^8.22.0"
   },
   "devDependencies": {
