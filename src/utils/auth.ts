@@ -1,9 +1,9 @@
-import { betterAuth } from "better-auth/minimal";
+import { betterAuth, BetterAuthOptions } from "better-auth/minimal";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../db/drizzle"
 import * as schema from "../db/schema/index"
 
-export const auth = betterAuth({
+export const authOptions: BetterAuthOptions = {
   database: drizzleAdapter(db, {
     provider: "pg",
     camelCase: true, 
@@ -94,5 +94,5 @@ export const auth = betterAuth({
       console.log(`[${level}] ${message}`, ...args);
     },
   },
-  
-});
+}
+export const auth = betterAuth(authOptions)

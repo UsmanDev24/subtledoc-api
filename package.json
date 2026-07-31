@@ -6,11 +6,13 @@
   "author": "Usman Ghani",
   "private": true,
   "scripts": {
+    "start": "NODE_ENV=production dotenvx run -f .env.dev -- bun ./dist/index.js",
     "dev": "dotenvx run -f .env.dev -- bun ./src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
     "dkit-prod": "NODE_ENV=production dotenvx run -f .env.prod -- bunx --bun drizzle-kit",
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
-    "test": "dotenvx run -f .env.dev -- bun test --watch"
+    "test": "dotenvx run -f .env.dev -- bun test"
   },
   "dependencies": {
     "@dotenvx/dotenvx": "^1.75.1",
