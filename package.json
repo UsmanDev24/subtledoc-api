@@ -12,24 +12,24 @@
     "dkit-prod": "NODE_ENV=production dotenvx run -f .env.prod -- bunx --bun drizzle-kit",
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
-    "test": "dotenvx run -f .env.dev -- bun test",
+    "test": "dotenvx run -f .env.test -- bun test",
     "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts"
   },
   "dependencies": {
     "@dotenvx/dotenvx": "^1.75.1",
     "@getbrevo/brevo": "^6.0.2",
     "better-auth": "^1.6.25",
-    "drizzle-orm": "^1.0.0-rc.4",
-    "hono": "^4.12.32",
+    "drizzle-orm": "~1.0.0-rc.4-de6c356",
+    "hono": "^4.12.33",
     "pg": "^8.22.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/pg": "^8.20.0",
-    "drizzle-kit": "^1.0.0-rc.4",
+    "@types/pg": "^8.20.3",
+    "drizzle-kit": "~1.0.0-rc.4-ca0f029",
     "tsx": "^4.23.1"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^6.0.3"
   }
 }

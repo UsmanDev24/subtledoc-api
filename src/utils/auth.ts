@@ -1,9 +1,9 @@
-import { betterAuth, BetterAuthOptions } from "better-auth/minimal";
+import { betterAuth } from "better-auth/minimal";
 import { emailOTP, twoFactor, username } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
-import { generateHtml, sendEmail } from "./brevo-client";
+import {  sendEmail } from "./brevo-client";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -80,12 +80,12 @@ export const auth = betterAuth({
         storeOTP: "encrypted",
         sendOTP: async ({ user, otp }, ctx) => {
           void sendEmail({
-            subject: "Single use OTP Code",
             to: {
               email: user.email,
-              name: user.name,
+              recipientName: user.name,
             },
-            htmlContent: generateHtml("2FA", otp),
+            type: "2FA",
+            otpCode: otp,
           });
         },
       },
@@ -111,12 +111,12 @@ export const auth = betterAuth({
       storeOTP: "encrypted",
       sendVerificationOTP: async ({ email, otp, type }) => {
         void sendEmail({
-          subject: "Single Use OTP Code",
           to: {
             email: email,
-            name: email,
+            recipientName: email,
           },
-          htmlContent: generateHtml(type, otp),
+          type: type,
+          otpCode: otp
         });
       },
       sendVerificationOnSignUp: true

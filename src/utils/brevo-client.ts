@@ -11,32 +11,6 @@ const brevo = new BrevoClient({
   },
 });
 
-export async function sendEmail({
-  subject,
-  htmlContent,
-  to: { email, name },
-}: {
-  subject: string;
-  htmlContent: string;
-  to: { email: string; name: string };
-}) {
-  try {
-    const result = await brevo.transactionalEmails.sendTransacEmail({
-      subject,
-      htmlContent,
-      sender: {
-        name: process.env.BREVO_SENDER_NAME!,
-        email: process.env.BREVO_SENDER_EMAIL!,
-      },
-      to: [{ email, name }],
-    });
-    console.log(result);
-  } catch (err) {
-    if (err instanceof BrevoError) {
-      console.error(`API error ${err.statusCode}:`, err.message);
-    } else console.error(err);
-  }
-}
 export interface EmailAction {
   type: "button" | "otp" | "both";
   buttonText?: string;
@@ -61,15 +35,68 @@ export interface TransactionalEmailOptions {
   appName?: string;
 }
 
-export function generateHtml(
-  type: string,
-  otpCode?: string,
-  url?: string,
-  recipientName?: string,
-): string {
-  if (type === "button") {
-    return generateTransactionalEmail({
-      appName: process.env.APP_NAME,
+export async function sendTransacEmail({
+  subject,
+  htmlContent,
+  to: { email, name },
+}: {
+  subject: string;
+  htmlContent: string;
+  to: { email: string; name: string };
+}) {
+  const senderName = process.env.BREVO_SENDER_NAME;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL;
+
+  if (!senderName || !senderEmail) {
+    throw new Error(
+      "[Brevo] Missing BREVO_SENDER_NAME or BREVO_SENDER_EMAIL environment variables."
+    );
+  }
+
+  try {
+    const result = await brevo.transactionalEmails.sendTransacEmail({
+      subject,
+      htmlContent,
+      sender: {
+        name: senderName,
+        email: senderEmail,
+      },
+      to: [{ email, name }],
+    });
+    console.log(`[Brevo] Email sent successfully`);
+
+  } catch (err) {
+    if (err instanceof BrevoError) {
+      console.error(`[Brevo API Error ${err.statusCode}]:`, err.message);
+    } else {
+      console.error("[Brevo Error]:", err);
+    }
+  }
+}
+
+// Fixed TypeScript string union autocomplete preservation
+export type EmailType =
+  | "button"
+  | "2FA"
+  | "email-verification"
+  | "sign-in"
+  | "password-reset"
+  | (string & {});
+
+interface SendEmailTemplateConfig {
+  subject: string;
+  getOptions: (params: {
+    recipientName: string;
+    otpCode?: string;
+    url?: string;
+  }) => TransactionalEmailOptions;
+}
+
+// Data-driven map replacing the if/else chain
+const EMAIL_TEMPLATES: Record<string, SendEmailTemplateConfig> = {
+  button: {
+    subject: "Account Verification",
+    getOptions: ({ recipientName, url }) => ({
       title: "Verify Your Email Address",
       recipientName,
       bodyText:
@@ -79,58 +106,92 @@ export function generateHtml(
         buttonText: "Verify Email Address",
         actionUrl: url,
       },
-    });
-  } else if (type === "sign-in") {
-    return generateTransactionalEmail({
-      appName: process.env.APP_NAME,
+    }),
+  },
+  "sign-in": {
+    subject: "Sign In OTP Code",
+    getOptions: ({ recipientName, otpCode }) => ({
       title: "Your Single Use SignIn Code",
       recipientName,
       bodyText: "Use the single-use code below to complete your login attempt.",
       noticeText: "This code will expire in 10 minutes.",
       action: {
         type: "otp",
-        otpCode: otpCode,
+        otpCode,
       },
-    });
-  } else if (type === "2FA") {
-    return generateTransactionalEmail({
-      appName: process.env.APP_NAME,
+    }),
+  },
+  "2FA": {
+    subject: "2FA Authentication OTP",
+    getOptions: ({ recipientName, otpCode }) => ({
       title: "Your 2FA Verification Code",
       recipientName,
       bodyText: "Use the single-use code below to complete your login attempt.",
       noticeText: "This code will expire in 10 minutes.",
       action: {
         type: "otp",
-        otpCode: otpCode,
+        otpCode,
       },
-    });
-  } else if (type === "email-verification") {
-    return generateTransactionalEmail({
-      appName: process.env.APP_NAME,
+    }),
+  },
+  "email-verification": {
+    subject: "Account Verification",
+    getOptions: ({ recipientName, otpCode }) => ({
       title: "Your Email Verification Code",
       recipientName,
       bodyText: "Use the single-use code below to verify your email.",
       noticeText: "This code will expire in 10 minutes.",
       action: {
         type: "otp",
-        otpCode: otpCode,
+        otpCode,
       },
-    });
-  } else {
-    return generateTransactionalEmail({
-      appName: process.env.APP_NAME,
-      title: "Your Password Reset Verification Code",
-      recipientName,
-      bodyText: "Use the single-use code below to reset your password.",
-      noticeText: "This code will expire in 10 minutes.",
-      action: {
-        type: "otp",
-        otpCode: otpCode,
-      },
-    });
-  }
+    }),
+  },
+};
+
+// Fallback template (Password Reset) 
+const DEFAULT_PASSWORD_RESET_TEMPLATE: SendEmailTemplateConfig = {
+  subject: "Password Reset OTP Code",
+  getOptions: ({ recipientName, otpCode }) => ({
+    title: "Your Password Reset Verification Code",
+    recipientName,
+    bodyText: "Use the single-use code below to reset your password.",
+    noticeText: "This code will expire in 10 minutes.",
+    action: {
+      type: "otp",
+      otpCode,
+    },
+  }),
+};
+
+export async function sendEmail({
+  to: { email, recipientName },
+  type,
+  otpCode,
+  url,
+}: {
+  to: { email: string; recipientName: string };
+  type: EmailType;
+  otpCode?: string;
+  url?: string;
+}): Promise<void> {
+  const template = EMAIL_TEMPLATES[type] ?? DEFAULT_PASSWORD_RESET_TEMPLATE;
+
+  const emailHtml = generateEmailHtml(
+    template.getOptions({ recipientName, otpCode, url })
+  );
+
+  await sendTransacEmail({
+    subject: template.subject,
+    to: {
+      email,
+      name: recipientName,
+    },
+    htmlContent: emailHtml,
+  });
 }
-export function generateTransactionalEmail(
+
+function generateEmailHtml(
   options: TransactionalEmailOptions,
 ): string {
   const {
@@ -140,7 +201,7 @@ export function generateTransactionalEmail(
     action,
     preheaderText = title,
     noticeText,
-    appName = "Your App",
+    appName = process.env.APP_NAME,
   } = options;
 
   // Render Action Block (Button, OTP, or both)
