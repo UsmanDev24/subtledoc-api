@@ -83,6 +83,18 @@ export function generateHtml(
   } else if (type === "sign-in") {
     return generateTransactionalEmail({
       appName: process.env.APP_NAME,
+      title: "Your Single Use SignIn Code",
+      recipientName,
+      bodyText: "Use the single-use code below to complete your login attempt.",
+      noticeText: "This code will expire in 10 minutes.",
+      action: {
+        type: "otp",
+        otpCode: otpCode,
+      },
+    });
+  } else if (type === "2FA") {
+    return generateTransactionalEmail({
+      appName: process.env.APP_NAME,
       title: "Your 2FA Verification Code",
       recipientName,
       bodyText: "Use the single-use code below to complete your login attempt.",

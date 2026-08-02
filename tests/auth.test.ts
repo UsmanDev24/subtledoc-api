@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth/minimal";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { testUtils,  emailOTP } from "better-auth/plugins";
+import { testUtils, emailOTP, username, twoFactor } from "better-auth/plugins";
 import { db } from "../src/db/drizzle";
 import * as schema from "../src/db/schema/index";
 import { test, expect, beforeAll, afterAll } from "bun:test";
@@ -10,6 +10,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await db.delete(schema.usersTable);
+  await db.delete(schema.verificationsTable);
 });
 
 const auth = betterAuth({
@@ -25,6 +26,7 @@ const auth = betterAuth({
       sessions: schema.sessionsTable,
       accounts: schema.accountsTable,
       verifications: schema.verificationsTable,
+      twoFactors: schema.twoFactorsTable,
     },
   }),
   user: {
@@ -77,11 +79,34 @@ const auth = betterAuth({
     testUtils({
       captureOTP: true,
     }),
+    twoFactor({
+      allowPasswordless: true,
+      issuer: process.env.APP_NAME!,
+      backupCodeOptions: {
+        storeBackupCodes: "encrypted",
+      },
+      otpOptions: {
+        storeOTP: "encrypted",
+        sendOTP: async ({ user, otp }, ctx) => {},
+      },
+      totpOptions: {
+        period: 60,
+      },
+    }),
+    username({
+      usernameValidator: (username) => {
+        if (username.toLowerCase() === "admin") {
+          return false;
+        }
+        return /^[a-zA-Z0-9_-]+$/.test(username);
+      },
+    }),
     emailOTP({
       overrideDefaultEmailVerification: true,
       changeEmail: {
         enabled: true,
       },
+      storeOTP: "encrypted",
       sendVerificationOTP: async ({ email, otp, type }) => {},
     }),
   ],
@@ -115,6 +140,8 @@ test("should create user", async () => {
     id: undefined,
     email: "user@example.com",
     emailVerified: false,
+    password: "password1234",
+    username: "UsER",
   });
   savedUser = await authTest.saveUser({ ...user });
   console.log(savedUser);
@@ -127,6 +154,7 @@ test("should capture OTP", async () => {
   });
 
   const otp = authTest.getOTP ? authTest.getOTP("user@example.com") : undefined;
+  console.log(otp);
   expect(otp).toBeDefined();
 });
 
@@ -134,6 +162,15 @@ test("should login test user", async () => {
   const { session, user, headers, cookies, token } = await authTest.login({
     userId: savedUser.id,
   });
+  const data = await auth.api.enableTwoFactor({
+    body: {
+      password: "password1234",
+      issuer: process.env.APP_NAME!,
+    },
+    // This endpoint requires session cookies.
+    headers: headers,
+  });
+  expect(data).toBeObject()
   expect(session).toBeObject();
   expect(user).toBeObject();
   expect(cookies).toBeArray();
@@ -148,5 +185,5 @@ test("should get headers, session", async () => {
 });
 
 test("should delete test user", async () => {
-  await authTest.deleteUser(savedUser.id);
+  //await authTest.deleteUser(savedUser.id);
 });

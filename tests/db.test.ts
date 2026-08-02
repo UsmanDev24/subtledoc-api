@@ -1,8 +1,8 @@
 import { test, expect, describe, beforeAll, afterAll } from "bun:test";
 import { db } from "../src/db/drizzle";
 import * as schema from "../src/db/schema";
-import { and, DrizzleConfig, eq, getColumns } from "drizzle-orm";
-import { DB } from "better-auth/adapters/drizzle";
+import {getColumns } from "drizzle-orm";
+
 
 const { ...allUser } = getColumns(schema.usersTable);
 
@@ -18,7 +18,7 @@ let user: typeof schema.usersTable.$inferSelect,
 test("should create user ", async () => {
   [user] = await db
     .insert(schema.usersTable)
-    .values({ userName: "test", firstName: "test", email: "mail@" })
+    .values({ username: "test", firstName: "test", email: "mail@" })
     .returning({ ...allUser });
 
   expect(user).toBeObject();
@@ -97,7 +97,7 @@ test("should create group and become admin", async () => {
 test("create testuser2 and join group", async() => {
   [user2] = await db
     .insert(schema.usersTable)
-    .values({ userName: "me2", firstName: "you chose", email: "idk" })
+    .values({ username: "me2", firstName: "you chose", email: "idk" })
     .returning();
 
   await db.insert(schema.usersToGroupsTable).values({
