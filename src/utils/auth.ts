@@ -3,12 +3,14 @@ import { emailOTP, twoFactor, username } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
-import {  sendEmail } from "./brevo-client";
+import { sendEmail } from "./brevo-client";
+import { saveAvatar } from "./save-avatar";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
     camelCase: true,
+
     //debugLogs: process.env.NODE_ENV === "production" ? false : true,
     transaction: true,
     usePlural: true,
@@ -21,11 +23,19 @@ export const auth = betterAuth({
       twoFactors: schema.twoFactorsTable,
     },
   }),
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google", "email-password"],
+    },
+  },
   user: {
+    deleteUser: {
+      enabled: true,
+    },
     fields: {
       name: "fullName",
       emailVerified: "verified",
-      image: "avatarUrl",
     },
     additionalFields: {
       firstName: {
@@ -52,12 +62,30 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    cookiePrefix: " ",
+    cookiePrefix: process.env.APP_NAME!,
     crossSubDomainCookies: {
       enabled: true,
     },
     database: {
       generateId: false,
+    },
+    backgroundTasks: {
+      handler: (promise) => {
+        promise.catch((error) => {
+          console.error("Background task failed:", error);
+        });
+      },
+    },
+  },
+  databaseHooks: {
+    account: {
+      create: {
+        after: async (data, ctx) => {
+          if (data.providerId === "google") {
+            ctx?.context.runInBackgroundOrAwait(saveAvatar(data.userId));
+          }
+        },
+      },
     },
   },
 
@@ -116,10 +144,10 @@ export const auth = betterAuth({
             recipientName: email,
           },
           type: type,
-          otpCode: otp
+          otpCode: otp,
         });
       },
-      sendVerificationOnSignUp: true
+      sendVerificationOnSignUp: true,
     }),
   ],
   socialProviders: {

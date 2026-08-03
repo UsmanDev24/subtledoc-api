@@ -11,6 +11,8 @@ export const usersTable = p.pgTable("users", {
   fullName: p.varchar(),
   firstName: p.varchar(),
   lastName: p.varchar(),
+  image: p.varchar(),
+  avatarKey: p.varchar(),
   avatarUrl: p.varchar(),
   deletedAt: p.timestamp({withTimezone: true}),
   email: p.varchar().unique(),
