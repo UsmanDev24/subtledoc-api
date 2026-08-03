@@ -144,8 +144,9 @@ test("should create user", async () => {
     username: "UsER",
   });
   savedUser = await authTest.saveUser({ ...user });
-  console.log(savedUser);
-  expect(savedUser).toBeObject();
+
+  expect(savedUser.id).toBeDefined();
+  expect(savedUser.email).toBe("user@example.com");
 });
 
 test("should capture OTP", async () => {
@@ -154,36 +155,43 @@ test("should capture OTP", async () => {
   });
 
   const otp = authTest.getOTP ? authTest.getOTP("user@example.com") : undefined;
-  console.log(otp);
+
   expect(otp).toBeDefined();
+  expect(typeof otp).toBe("string");
+  expect(otp?.length).toBeGreaterThan(0);
 });
 
 test("should login test user", async () => {
-  const { session, user, headers, cookies, token } = await authTest.login({
+  const { session, user, headers, cookies } = await authTest.login({
     userId: savedUser.id,
   });
+  
   const data = await auth.api.enableTwoFactor({
     body: {
       password: "password1234",
       issuer: process.env.APP_NAME!,
     },
-    // This endpoint requires session cookies.
     headers: headers,
   });
-  expect(data).toBeObject()
-  expect(session).toBeObject();
-  expect(user).toBeObject();
-  expect(cookies).toBeArray();
+
+  expect(session.userId).toBe(savedUser.id);
+  expect(user.id).toBe(savedUser.id);
+  expect(user.email).toBe(savedUser.email);
+  expect(cookies.length).toBeGreaterThan(0);
+  expect(data).toHaveProperty("totpURI");
 });
 
 test("should get headers, session", async () => {
   const headers = await authTest.getAuthHeaders({ userId: savedUser.id });
-  // Use with auth API
-  const session = await auth.api.getSession({ headers });
+  const sessionData = await auth.api.getSession({ headers });
 
-  expect(session).toBeTypeOf("object");
+  expect(sessionData).not.toBeNull();
+  expect(sessionData?.user.id).toBe(savedUser.id);
+  expect(sessionData?.session.userId).toBe(savedUser.id);
 });
 
 test("should delete test user", async () => {
-  //await authTest.deleteUser(savedUser.id);
+  if (savedUser?.id && authTest.deleteUser) {
+    await authTest.deleteUser(savedUser.id);
+  }
 });
