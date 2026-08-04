@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { auth } from "./utils/auth";
+import { auth } from "./lib/auth";
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
 

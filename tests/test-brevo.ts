@@ -1,4 +1,4 @@
-import { sendEmail } from "../src/utils/brevo-client";
+import { sendEmail } from "../src/lib/brevo-client";
 
 await sendEmail({
   to: {
