@@ -20,6 +20,7 @@ export const docsSnapsTable = p.pgTable("docs_snaps", {
   content: p.text().notNull(),
   remark: p.varchar(),
   docId: p.uuid().references(() => docsTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
+  authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
   createdAt: p.timestamp({withTimezone: true}).defaultNow()
 }, t => [
   p.index().on(t.docId, t.id.desc())

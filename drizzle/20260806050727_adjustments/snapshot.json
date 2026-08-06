@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "4977a54f-7cfa-4075-b7b0-a2f418b2916b",
+  "id": "8e030d88-a885-4e06-95eb-429c41b54513",
   "prevIds": [
     "47e310f9-2938-465d-9e79-ef248bfe0ea7"
   ],
@@ -581,6 +581,19 @@
       "generated": null,
       "identity": null,
       "name": "docId",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "docs_snaps"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "authorId",
       "entityType": "columns",
       "schema": "public",
       "table": "docs_snaps"
@@ -3061,6 +3074,23 @@
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
       "name": "docs_snaps_docId_docs_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "docs_snaps"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "authorId"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "name": "docs_snaps_authorId_users_id_fkey",
       "entityType": "fks",
       "schema": "public",
       "table": "docs_snaps"
