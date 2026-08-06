@@ -20,14 +20,15 @@
     "@getbrevo/brevo": "^6.0.2",
     "better-auth": "^1.6.25",
     "drizzle-orm": "~1.0.0-rc.4-de6c356",
-    "hono": "^4.12.33",
-    "pg": "^8.22.0"
+    "hono": "^4.13.0",
+    "pg": "^8.22.0",
+    "valibot": "^1.4.2"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/pg": "^8.20.3",
     "drizzle-kit": "~1.0.0-rc.4-ca0f029",
-    "tsx": "^4.23.1"
+    "tsx": "^4.23.5"
   },
   "peerDependencies": {
     "typescript": "^6.0.3"
