@@ -10,7 +10,7 @@ beforeAll(async () => {
   await db.delete(schema.usersTable);
 });
 let user: typeof schema.usersTable.$inferSelect,
-  private_doc,
+  private_doc: typeof schema.docsTable.$inferSelect,
   tag1: typeof schema.tagsTable.$inferSelect,
   tag2: typeof schema.tagsTable.$inferSelect,
   doctoTag;
@@ -54,21 +54,24 @@ test("should create private doc and find full user", async () => {
       content: "to see 2nd time",
     })
     .returning({ ...docCol });
-
-  await db
+  await db.transaction(async (tx) => {
+    await tx
     .insert(schema.docsToTagsTable)
     .values({ docId: private_doc.id, tagId: tag1.id })
     .returning();
 
-  await db
+   const d = await tx
     .insert(schema.docsToTagsTable)
-    .values({ docId: private_doc.id, tagId: tag2.id })
+    .values({ docId: private_doc.id, tagId: tag1.id })
+    .onConflictDoNothing()
     .returning();
-
-  await db
+    console.log(d)
+  await tx
     .insert(schema.docsToTagsTable)
     .values({ docId: doc2.id, tagId: tag2.id })
     .returning();
+  })
+  
 
   const fuser = await db.query.usersTable.findFirst({
     where: { id: user.id },
