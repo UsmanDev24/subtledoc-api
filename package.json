@@ -16,6 +16,8 @@
     "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1108.0",
+    "@aws-sdk/lib-storage": "^3.1108.0",
     "@dotenvx/dotenvx": "^1.75.1",
     "@getbrevo/brevo": "^6.0.2",
     "@hono/standard-validator": "^0.4.0",
