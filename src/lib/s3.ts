@@ -11,6 +11,7 @@ import {
 
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const OCI_NAMESPACE = process.env.OCI_NAMESPACE! // Your unique OCI namespace
 const OCI_REGION = process.env.OCI_REGION!
@@ -45,7 +46,7 @@ async function listBuckets() {
   );
 }
 
-async function listObjects() {
+export async function listObjects() {
   return s3Client.send(
     new ListObjectsCommand({ Bucket: bucketName }),
   );
@@ -54,8 +55,22 @@ async function listObjects() {
 export async function getObject( Key: string) {
   return s3Client.send(new GetObjectCommand({
     Bucket: bucketName,
-    Key
+    Key,
   }))
+}
+
+export async function getMediaUrl( objectKey: string, mimeType: string, originalFileName: string, expiresInSeconds = 3600) {
+  const command = new GetObjectCommand({
+    Bucket: bucketName,
+    Key: objectKey,
+    ResponseContentType: mimeType,
+    ResponseContentDisposition: `inline; filename="${originalFileName}"`,
+    ResponseCacheControl: "private max-age=3600"
+  });
+
+  return await getSignedUrl(s3Client, command, {
+    expiresIn: expiresInSeconds,
+  });
 }
 export async function putObject(key: string, body: ReadableStream<Uint8Array<ArrayBuffer>>, type: string) {
   const upload = new Upload({
