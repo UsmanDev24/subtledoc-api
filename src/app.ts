@@ -2,23 +2,30 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { auth } from "./lib/auth";
+import { HTTPException } from "hono/http-exception";
+import { NotFoundError } from "./utils/custom-errors";
+//import { DocRoutes } from "./modules/docs/doc.routes";
+
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
 
 const app = new Hono<{
-	Variables: {
-		user: typeof auth.$Infer.Session.user | null;
-		session: typeof auth.$Infer.Session.session | null
-	}
+  Variables: {
+    user: typeof auth.$Infer.Session.user | null;
+    session: typeof auth.$Infer.Session.session | null;
+  };
 }>();
 app.use(logger());
 
-app.use("*", cors({
-  origin: (origin) => (ALLOWED_ORIGINS.includes(origin) ? origin : null), // replace with your origin
+app.use(
+  "*",
+  cors({
+    origin: (origin) => (ALLOWED_ORIGINS.includes(origin) ? origin : null), // replace with your origin
     exposeHeaders: ["Content-Length"],
     maxAge: 366000,
     credentials: true,
-}))
+  }),
+);
 
 app.use(
   "/api/v1/auth/*",
@@ -33,16 +40,16 @@ app.use(
 );
 
 app.use("*", async (c, next) => {
-	const session = await auth.api.getSession({ headers: c.req.raw.headers });
-  	if (!session) {
-    	c.set("user", null);
-    	c.set("session", null);
-    	await next();
-        return;
-  	}
-  	c.set("user", session.user);
-  	c.set("session", session.session);
-  	await next();
+  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  if (!session) {
+    c.set("user", null);
+    c.set("session", null);
+    await next();
+    return;
+  }
+  c.set("user", session.user);
+  c.set("session", session.session);
+  await next();
 });
 
 app.on(["POST", "GET"], "/api/v1/auth/*", (c) => {
@@ -52,7 +59,49 @@ app.on(["POST", "GET"], "/api/v1/auth/*", (c) => {
 app.get("/", async (c) => {
   return c.json({
     user: c.get("user"),
-    session: c.get("session")
-  })
-})
+    session: c.get("session"),
+  });
+});
+
+app.use(async (c, next) => {
+  const user = c.get("user");
+  if (!user) throw new NotFoundError();
+  await next();
+});
+
+//app.route("/api/v1/docs", DocRoutes);
+
+app.onError(async (err, c) => {
+  console.error(err)
+  if (err instanceof HTTPException) {
+    return err.getResponse();
+  }
+  if (err instanceof NotFoundError) {
+    err.statusCode;
+    return c.json(
+      {
+        success: false,
+        error: {
+          message: err.message,
+          statusCode: err.statusCode,
+        },
+      },
+      err.statusCode,
+    );
+  }
+  if (process.env.NODE_ENV === "production")
+    return c.json(
+      {
+        success: false,
+        err: {
+          message: "Internal Server Error",
+          statusCode: 500,
+        },
+      },
+      500,
+    );
+    
+  else return c.json(err);
+});
+
 export default app;
