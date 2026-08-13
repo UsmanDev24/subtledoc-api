@@ -4,7 +4,7 @@ import { logger } from "hono/logger";
 import { auth } from "./lib/auth";
 import { HTTPException } from "hono/http-exception";
 import { NotFoundError } from "./utils/custom-errors";
-//import { DocRoutes } from "./modules/docs/doc.routes";
+import { DocRoutes } from "./modules/docs/doc.routes";
 
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
@@ -69,7 +69,7 @@ app.use(async (c, next) => {
   await next();
 });
 
-//app.route("/api/v1/docs", DocRoutes);
+app.route("/api/v1/docs", DocRoutes);
 
 app.onError(async (err, c) => {
   console.error(err)
