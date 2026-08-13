@@ -1,0 +1,225 @@
+import {
+  deleteFilesUnderPrefix,
+  deleteObject,
+  getMediaUrl,
+  getObject,
+  putObject,
+} from "../../lib/s3";
+import { NotFoundError } from "../../utils/custom-errors";
+import { DrizzleTxManager, UnitOfWork } from "../shared/drizzle-tx-manager";
+import * as v from "valibot";
+import { DocsRepository } from "./doc.repo";
+import {
+  DocSnapInput,
+  DocSnap,
+  DocFile,
+  DocFileInput,
+  Doc,
+  DocInput,
+  DocUpdateInput,
+  DocWithTags,
+  DocWithTagsInput,
+  DocWithTagsUpdateInput,
+} from "./doc.schema";
+
+export class DocsService {
+  constructor(
+    private docsRepo = new DocsRepository(),
+    private txManager = new DrizzleTxManager(),
+  ) {}
+
+  async findAllWithTags(authorId: string): Promise<DocWithTags[]> {
+    return this.docsRepo.readAllWithTags(authorId);
+  }
+  async find(authorId: string, docId: string): Promise<Doc | null> {
+    const validated = v.parse(v.pipe(v.string(), v.uuid()), docId);
+    if (!validated) throw new NotFoundError();
+    return this.docsRepo.find(authorId, docId);
+  }
+
+  async readWithTags(authorId: string, docId: string) {
+    const validated = v.safeParse(v.pipe(v.string(), v.uuid()), docId);
+    if (!validated.success) throw new NotFoundError();
+    return this.docsRepo.readWithTags(authorId, docId);
+  }
+
+  async create(input: DocInput): Promise<Doc | null> {
+    return this.docsRepo.create(input);
+  }
+  async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
+    return this.txManager.run(async (uow) => {
+      const { title, content, remark, authorId, tags } = input;
+
+      const doc = await uow.docsRepo.create({
+        title,
+        content,
+        remark,
+        authorId,
+      });
+      if (!doc) return null;
+
+      if (tags && tags.length > 0) {
+        await this.attachTags(uow, authorId, doc.id, tags);
+      }
+
+      return uow.docsRepo.readWithTags(authorId, doc.id);
+    });
+  }
+
+  async updateWithTags(input: DocWithTagsUpdateInput) {
+    return this.txManager.run(async (uow) => {
+      const { id, authorId, title, content, remark, tags } = input;
+
+      const updatedDoc = await uow.docsRepo.update({
+        id,
+        authorId,
+        title,
+        content,
+        remark,
+      });
+      if (!updatedDoc) return null;
+
+      // If tags were explicitly provided in input, clear existing and re-attach
+      if (tags !== undefined) {
+        await uow.docsRepo.removeAllTags(updatedDoc.id);
+        if (tags.length > 0) {
+          await this.attachTags(uow, authorId, updatedDoc.id, tags);
+        }
+      }
+
+      return uow.docsRepo.readWithTags(authorId, id);
+    });
+  }
+
+  private async attachTags(
+    uow: UnitOfWork,
+    authorId: string,
+    docId: string,
+    tags: any[],
+  ) {
+    const tagsInput = snitizeTagsInput(tags);
+
+    const newAndExisTags = await uow.tagsRepo.createMany(
+      tagsInput.map((v) => ({ authorId, name: v.name, id: v.id })),
+    );
+
+    if (newAndExisTags.length !== tagsInput.length) {
+      throw new NotFoundError("Given Tags Ids Does Not Exit", 404);
+    }
+
+    await uow.docsRepo.addTags(
+      newAndExisTags.map((v) => ({ tagId: v.id, docId })),
+    );
+  }
+
+  async getFileUrl(ownerId: string, docId: string, fileKey: string) {
+    const file = await this.docsRepo.findFile(ownerId, docId, fileKey);
+    if (!file) throw new NotFoundError();
+    const objectKey = `user/${ownerId}/docs/${docId}/files/${fileKey}`;
+
+    const signedUrl = await getMediaUrl(objectKey, file.type, file.name ?? "");
+    return signedUrl;
+  }
+  async attachFile(input: DocFileInput) {
+    const key = crypto.randomUUID();
+    const objectKey = `user/${input.ownerId}/docs/${input.docId}/files/${key}`;
+    const putResult = await putObject(
+      objectKey,
+      input.file.stream(),
+      input.type,
+    );
+    return await this.docsRepo.attachFile({
+      ...input,
+      mediaKey: key,
+      name: input.file.name,
+    });
+  }
+
+  async deleteFile(ownerId: string, docId: string, fileKey: string) {
+    const file = await this.docsRepo.findFile(ownerId, docId, fileKey);
+    if (!file) throw new NotFoundError();
+    const objectKey = `user/${ownerId}/docs/${docId}/files/${fileKey}`;
+    const output = await deleteObject(objectKey);
+    return output;
+  }
+  
+  async getSnap(
+    authorId: string,
+    docId: string,
+    snapId: string,
+  ): Promise<DocSnap | null> {
+    return this.txManager.run(async (uow) => {
+      const doc = await uow.docsRepo.find(authorId, docId);
+      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+      const snap = await uow.docsRepo.findSnap({
+        authorId,
+        docId,
+        snapId,
+      });
+      return snap;
+    });
+  }
+
+  async createSnap(authorId: string, docId: string): Promise<DocSnap | null> {
+    return this.txManager.run(async (uow) => {
+      const doc = await uow.docsRepo.find(authorId, docId);
+      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+      const newSnap = await uow.docsRepo.createSnap({
+        docId,
+        content: doc.content,
+        remark: doc.remark,
+        authorId,
+      });
+      return newSnap;
+    });
+  }
+
+  async restoreSnap(authorId: string, docId: string, snapId: string) {
+    return this.txManager.run(async (uow) => {
+      const doc = await uow.docsRepo.find(authorId, docId);
+      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+      const restored = await uow.docsRepo.restoreSnap({
+        authorId,
+        docId,
+        snapId,
+      });
+      return restored;
+    });
+  }
+
+  async destroy(authorId: string, docId: string) {
+    return this.txManager.run(async (uow) => {
+      const doc = await uow.docsRepo.find(authorId, docId);
+      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+      await deleteFilesUnderPrefix(`user/${authorId}/docs/${docId}/`)
+      return uow.docsRepo.destroy(docId, authorId);
+    });
+  }
+}
+
+function snitizeTagsInput(
+  tagsInput: {
+    id?: string | undefined;
+    name: string;
+    authorId: string;
+  }[],
+) {
+  const snitizeTags: {
+    id?: string | undefined;
+    name: string;
+    authorId: string;
+  }[] = [];
+  tagsInput.reduce((a, v) => {
+    if (v.id && !a.has(v.id) && !a.has(v.name)) {
+      snitizeTags.push({ authorId: v.authorId, id: v.id, name: v.name });
+    } else if (!a.has(v.name)) {
+      snitizeTags.push({ authorId: v.authorId, name: v.name });
+    }
+    v.id ? a.add(v.id) : a.add(v.name);
+    a.add(v.name);
+
+    return a;
+  }, new Set());
+  return snitizeTags;
+}
+const d = new DocsService();

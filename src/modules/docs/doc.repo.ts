@@ -1,7 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 
-import { docsTable, docsSnapsTable, docFilesTable } from "../../db/schema";
+import {
+  docsTable,
+  docsSnapsTable,
+  docFilesTable,
+  docsToTagsTable,
+} from "../../db/schema";
 import {
   DocWithTags,
   Doc,
@@ -13,11 +18,16 @@ import {
   DocSnap,
 } from "./doc.schema";
 
-
 export interface DocsRepo {
   find(authorId: string, id: string): Promise<Doc | null>;
   readWithTags(authorId: string, id: string): Promise<DocWithTags | null>;
   attachFile(input: DocFileInput): Promise<DocFile | null>;
+  findFile(
+    ownerId: string,
+    docId: string,
+    mediaKey: string,
+  ): Promise<DocFile | null>;
+  getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
   dettachFile({
     id,
     ownerId,
@@ -27,6 +37,15 @@ export interface DocsRepo {
     ownerId: string;
     docId: string;
   }): Promise<DocFile | null>;
+  findSnap({
+    authorId,
+    docId,
+    snapId,
+  }: {
+    authorId: string;
+    docId: string;
+    snapId: string;
+  }): Promise<DocSnap | null>;
   createSnap({
     docId,
     content,
@@ -43,6 +62,10 @@ export interface DocsRepo {
     snapId: string;
   }): Promise<Doc | null>;
 
+  addTags(
+    input: { docId: string; tagId: string }[],
+  ): Promise<{ docId: string; tagId: string }[] | null>;
+  removeAllTags(docId: string): Promise<void>;
   create({ title, content, remark, authorId }: DocInput): Promise<Doc | null>;
   update({
     id,
@@ -66,6 +89,7 @@ export class DocsRepository implements DocsRepo {
         tags: {
           columns: {
             name: true,
+            id: true,
           },
         },
       },
@@ -94,6 +118,29 @@ export class DocsRepository implements DocsRepo {
     return doc ?? null;
   }
 
+  async findFile(ownerId: string, docId: string, mediaKey: string) {
+    const [file] = await this.db
+      .select()
+      .from(docFilesTable)
+      .where(
+        and(
+          eq(docFilesTable.ownerId, ownerId),
+          eq(docFilesTable.docId, docId),
+          eq(docFilesTable.mediaKey, mediaKey),
+        ),
+      );
+
+    return file ?? null;
+  }
+  async getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null> {
+    const files = await this.db.query.docFilesTable.findMany({
+      where: {
+        docId,
+        ownerId,
+      },
+    });
+    return files;
+  }
   async attachFile({
     ownerId,
     docId,
@@ -131,6 +178,27 @@ export class DocsRepository implements DocsRepo {
       )
       .returning();
     return docFile ?? null;
+  }
+  async findSnap({
+    authorId,
+    docId,
+    snapId,
+  }: {
+    authorId: string;
+    docId: string;
+    snapId: string;
+  }): Promise<DocSnap | null> {
+    const [snap] = await this.db
+      .select()
+      .from(docsSnapsTable)
+      .where(
+        and(
+          eq(docsSnapsTable.id, snapId),
+          eq(docsSnapsTable.docId, docId),
+          eq(docsSnapsTable.authorId, authorId),
+        ),
+      );
+    return snap ?? null;
   }
 
   async createSnap({
@@ -182,7 +250,22 @@ export class DocsRepository implements DocsRepo {
     });
     return transaction;
   }
-
+  async addTags(
+    input: { docId: string; tagId: string }[],
+  ): Promise<{ docId: string; tagId: string }[] | null> {
+    const docToTags = await this.db
+      .insert(docsToTagsTable)
+      .values(input)
+      .onConflictDoNothing()
+      .returning();
+    return docToTags;
+  }
+  async removeAllTags(docId: string): Promise<void> {
+    await this.db
+      .delete(docsToTagsTable)
+      .where(eq(docsToTagsTable.docId, docId));
+    return;
+  }
   async create({
     title,
     content,
