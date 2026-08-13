@@ -95,7 +95,7 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: process.env.EMAIL_VERIFICATION ==="true" ? true : false
   },
   plugins: [
     twoFactor({
@@ -147,7 +147,7 @@ export const auth = betterAuth({
           otpCode: otp,
         });
       },
-      sendVerificationOnSignUp: true,
+      sendVerificationOnSignUp: process.env.EMAIL_VERIFICATION ==="true" ? true : false,
     }),
   ],
   socialProviders: {
