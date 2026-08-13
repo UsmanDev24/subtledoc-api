@@ -171,3 +171,16 @@ export const docDocumentInsertSchema = v.object({
   remark: v.optional(v.string()),
 });
 
+export const docIdParamSchema = v.object({
+  docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID"))
+}) 
+
+export const docFileParamSchema = v.object({
+  docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
+  fileKey: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID"))
+})
+
+export const docSnapParamSchema = v.object({
+  docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
+  snapId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID"))
+})
