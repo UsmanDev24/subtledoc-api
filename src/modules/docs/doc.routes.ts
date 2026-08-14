@@ -151,7 +151,7 @@ docs
   .post("/:docId/snaps", sValidator("param", docIdParamSchema), async (c) => {
     const param = c.req.valid("param");
     const userId = c.get("user").id;
-    const docSnap = await docSvc.createSnap(param.docId, userId);
+    const docSnap = await docSvc.createSnap(userId, param.docId);
     return c.json(docSnap);
   })
   .get(
