@@ -29,13 +29,13 @@ export interface DocsRepo {
   ): Promise<DocFile | null>;
   getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
   dettachFile({
-    id,
     ownerId,
     docId,
+    fileKey,
   }: {
-    id: string;
     ownerId: string;
     docId: string;
+    fileKey: string;
   }): Promise<DocFile | null>;
   findSnap({
     authorId,
@@ -159,19 +159,20 @@ export class DocsRepository implements DocsRepo {
   }
 
   async dettachFile({
-    id,
     ownerId,
     docId,
+    fileKey
   }: {
-    id: string;
     ownerId: string;
     docId: string;
+    fileKey: string;
   }): Promise<DocFile | null> {
+
     const [docFile] = await this.db
       .delete(docFilesTable)
       .where(
         and(
-          eq(docFilesTable.id, id),
+          eq(docFilesTable.mediaKey, fileKey),
           eq(docFilesTable.ownerId, ownerId),
           eq(docFilesTable.docId, docId),
         ),
@@ -250,6 +251,7 @@ export class DocsRepository implements DocsRepo {
     });
     return transaction;
   }
+
   async addTags(
     input: { docId: string; tagId: string }[],
   ): Promise<{ docId: string; tagId: string }[] | null> {
@@ -260,12 +262,14 @@ export class DocsRepository implements DocsRepo {
       .returning();
     return docToTags;
   }
+
   async removeAllTags(docId: string): Promise<void> {
     await this.db
       .delete(docsToTagsTable)
       .where(eq(docsToTagsTable.docId, docId));
     return;
   }
+
   async create({
     title,
     content,

@@ -120,6 +120,7 @@ export class DocsService {
     const signedUrl = await getMediaUrl(objectKey, file.type, file.name ?? "");
     return signedUrl;
   }
+
   async attachFile(input: DocFileInput) {
     const key = crypto.randomUUID();
     const objectKey = `user/${input.ownerId}/docs/${input.docId}/files/${key}`;
@@ -138,15 +139,19 @@ export class DocsService {
         name: input.file.name,
       });
     });
-    return attached
+    return attached;
   }
 
   async deleteFile(ownerId: string, docId: string, fileKey: string) {
-    const file = await this.docsRepo.findFile(ownerId, docId, fileKey);
-    if (!file) throw new NotFoundError();
     const objectKey = `user/${ownerId}/docs/${docId}/files/${fileKey}`;
-    const output = await deleteObject(objectKey);
-    return output;
+    await deleteObject(objectKey);
+    const deletedFile = await this.docsRepo.dettachFile({
+      ownerId,
+      docId,
+      fileKey,
+    });
+    if (!deletedFile) throw new NotFoundError("File already Deleted Or Not Found");
+    return deletedFile
   }
   
   async getSnap(
