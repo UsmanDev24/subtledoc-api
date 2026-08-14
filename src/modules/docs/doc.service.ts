@@ -31,16 +31,16 @@ export class DocsService {
   async findAllWithTags(authorId: string): Promise<DocWithTags[]> {
     return this.docsRepo.readAllWithTags(authorId);
   }
-  async find(authorId: string, docId: string): Promise<Doc | null> {
-    const validated = v.parse(v.pipe(v.string(), v.uuid()), docId);
-    if (!validated) throw new NotFoundError();
-    return this.docsRepo.find(authorId, docId);
+  async find(authorId: string, docId: string): Promise<Doc> {
+    const doc = await this.docsRepo.find(authorId, docId);
+    if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${docId}`);
+    return doc;
   }
 
   async readWithTags(authorId: string, docId: string) {
-    const validated = v.safeParse(v.pipe(v.string(), v.uuid()), docId);
-    if (!validated.success) throw new NotFoundError();
-    return this.docsRepo.readWithTags(authorId, docId);
+    const doc = await this.docsRepo.readWithTags(authorId, docId);
+    if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${docId}`);
+    return doc;
   }
 
   async create(input: DocInput): Promise<Doc | null> {
