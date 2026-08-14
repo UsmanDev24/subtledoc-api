@@ -37,6 +37,12 @@ export interface DocsRepo {
     docId: string;
     fileKey: string;
   }): Promise<DocFile | null>;
+
+  getAllSnaps(
+    authorId: string,
+    docId: string
+  ): Promise<DocSnap[] | null>;
+
   findSnap({
     authorId,
     docId,
@@ -202,6 +208,16 @@ export class DocsRepository implements DocsRepo {
     return snap ?? null;
   }
 
+  async getAllSnaps( authorId: string, docId: string): Promise<DocSnap[] | null> {
+    const snaps = await this.db.query.docsSnapsTable.findMany({
+      where : {
+        docId,
+        authorId
+      }
+    })
+    return snaps?? null
+  }
+  
   async createSnap({
     docId,
     content,

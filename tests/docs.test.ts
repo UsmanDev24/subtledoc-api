@@ -168,6 +168,7 @@ test("should restore doc1 to snap1", async () => {
   expect(res.status).toBe(200);
 });
 
+
 test("should get orignal doc1 v1", async () => {
   const res = await app.request(
     "/api/v1/docs/"+doc1.id,
@@ -179,9 +180,23 @@ test("should get orignal doc1 v1", async () => {
     },
   );
   const doc = await res.json();
-  console.log(doc)
+  //console.log(doc)
   expect(doc.remark).toBe("v1")
   expect(res.status).toBe(200)
+});
+
+test("should get doc1 all snaps", async () => {
+  const res = await app.request(
+    `/api/v1/docs/${doc1.id}/snaps`,
+    {
+      method: "GET",
+      headers: {
+        Cookie: cookies,
+      },
+    },
+  );
+  console.log(await res.json())
+  expect(res.status).toBe(200);
 });
 
 test("should not get Doc with any UUID", async () => {

@@ -150,6 +150,11 @@ export class DocsService {
     return deletedFile
   }
 
+  async getAllSnaps(authorId: string, docId: string) {
+    const snaps = await this.docsRepo.getAllSnaps(authorId, docId);
+    return snaps;
+  }
+
   async getSnap(
     authorId: string,
     docId: string,
