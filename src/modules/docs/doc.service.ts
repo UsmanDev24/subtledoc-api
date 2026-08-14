@@ -128,11 +128,17 @@ export class DocsService {
       input.file.stream(),
       input.type,
     );
-    return await this.docsRepo.attachFile({
-      ...input,
-      mediaKey: key,
-      name: input.file.name,
+    const attached = await this.txManager.run(async (uow) => {
+      const doc = await uow.docsRepo.find(input.ownerId, input.docId);
+      if (!doc)
+        throw new NotFoundError(`Doc Does not exit with Id: ${input.docId}`);
+      return await uow.docsRepo.attachFile({
+        ...input,
+        mediaKey: key,
+        name: input.file.name,
+      });
     });
+    return attached
   }
 
   async deleteFile(ownerId: string, docId: string, fileKey: string) {
