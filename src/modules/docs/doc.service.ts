@@ -2,7 +2,6 @@ import {
   deleteFilesUnderPrefix,
   deleteObject,
   getMediaUrl,
-  getObject,
   putObject,
 } from "../../lib/s3";
 import { NotFoundError } from "../../utils/custom-errors";
@@ -10,13 +9,10 @@ import { DrizzleTxManager, UnitOfWork } from "../shared/drizzle-tx-manager";
 import * as v from "valibot";
 import { DocsRepository } from "./doc.repo";
 import {
-  DocSnapInput,
   DocSnap,
-  DocFile,
   DocFileInput,
   Doc,
   DocInput,
-  DocUpdateInput,
   DocWithTags,
   DocWithTagsInput,
   DocWithTagsUpdateInput,
@@ -77,7 +73,7 @@ export class DocsService {
         content,
         remark,
       });
-      if (!updatedDoc) return null;
+      if (!updatedDoc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
 
       // If tags were explicitly provided in input, clear existing and re-attach
       if (tags !== undefined) {
@@ -153,22 +149,19 @@ export class DocsService {
     if (!deletedFile) throw new NotFoundError("File already Deleted Or Not Found");
     return deletedFile
   }
-  
+
   async getSnap(
     authorId: string,
     docId: string,
     snapId: string,
-  ): Promise<DocSnap | null> {
-    return this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.find(authorId, docId);
-      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
-      const snap = await uow.docsRepo.findSnap({
-        authorId,
-        docId,
-        snapId,
-      });
-      return snap;
+  ): Promise<DocSnap> {
+    const snap = await this.docsRepo.findSnap({
+      authorId,
+      docId,
+      snapId,
     });
+    if (!snap) throw new NotFoundError("snap does not exist");
+    return snap;
   }
 
   async createSnap(authorId: string, docId: string): Promise<DocSnap | null> {
@@ -186,25 +179,23 @@ export class DocsService {
   }
 
   async restoreSnap(authorId: string, docId: string, snapId: string) {
-    return this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.find(authorId, docId);
-      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
-      const restored = await uow.docsRepo.restoreSnap({
-        authorId,
-        docId,
-        snapId,
-      });
-      return restored;
+    const restored = await this.docsRepo.restoreSnap({
+      authorId,
+      docId,
+      snapId,
     });
+    if (!restored)
+      throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+    return restored;
   }
 
   async destroy(authorId: string, docId: string) {
-    return this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.find(authorId, docId);
-      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
-      await deleteFilesUnderPrefix(`user/${authorId}/docs/${docId}/`)
-      return uow.docsRepo.destroy(docId, authorId);
-    });
+    await deleteFilesUnderPrefix(`user/${authorId}/docs/${docId}/`);
+
+    const deleted = await this.docsRepo.destroy(docId, authorId);
+    if (!deleted)
+      throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+    return deleted;
   }
 }
 
