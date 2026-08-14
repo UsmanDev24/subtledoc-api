@@ -64,14 +64,14 @@ test("Get user data", async () => {
   expect(USER.username).toBeString();
 });
 
-test("should create a doc with new tags", async () => {
+test("should create a doc doc1 with new tags", async () => {
   const res = await app.request("/api/v1/docs", {
     method: "POST",
     body: JSON.stringify({
       content: "Hello This is my fisrt doc",
       title: "My Doc 1",
       authorId: "",
-      remark: "good",
+      remark: "v1",
       tags: [
         {
           name: "good-first-tags",
@@ -93,9 +93,100 @@ test("should create a doc with new tags", async () => {
 
   expect(res.status).toBe(200);
 });
-test("should not get Doc 1", async () => {
+
+let doc1snap1 : {
+    createdAt: Date;
+    updatedAt: Date;
+    id: string;
+    title: string | null;
+    content: string;
+    remark: string | null;
+    authorId: string;
+};
+
+test("should create doc1 first snap", async () => {
   const res = await app.request(
-    "/api/v1/docs/b4e9ad8d-ac5e-4ff7-9f2a-bd1399d5c627",
+    `/api/v1/docs/${doc1.id}/snaps`,
+    {
+      method: "POST",
+      headers: {
+        Cookie: cookies,
+      },
+    },
+  );
+  doc1snap1 = await res.json()
+  expect(res.status).toBe(200);
+});
+
+test("should update doc1 ", async () => {
+  const res = await app.request(
+    `/api/v1/docs/${doc1.id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        content: "I updated it for first time",
+        authorId: " ",
+        id: " ",
+        remark: "v2",
+        tags: undefined, // This will keep previous tags
+      }),
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookies,
+      },
+    },
+  );
+  const resJson =await res.json()
+  expect(resJson.remark).toBe("v2")
+  expect(res.status).toBe(200);
+});
+
+test("should create doc1 2nd snap", async () => {
+  const res = await app.request(
+    `/api/v1/docs/${doc1.id}/snaps`,
+    {
+      method: "POST",
+      headers: {
+        Cookie: cookies,
+      },
+    },
+  );
+  expect(res.status).toBe(200);
+});
+
+
+test("should restore doc1 to snap1", async () => {
+  const res = await app.request(
+    `/api/v1/docs/${doc1.id}/snaps/${doc1snap1.id}/restore`,
+    {
+      method: "POST",
+      headers: {
+        Cookie: cookies,
+      },
+    },
+  );
+  expect(res.status).toBe(200);
+});
+
+test("should get orignal doc1 v1", async () => {
+  const res = await app.request(
+    "/api/v1/docs/"+doc1.id,
+    {
+      method: "GET",
+      headers: {
+        Cookie: cookies,
+      },
+    },
+  );
+  const doc = await res.json();
+  console.log(doc)
+  expect(doc.remark).toBe("v1")
+  expect(res.status).toBe(200)
+});
+
+test("should not get Doc with any UUID", async () => {
+  const res = await app.request(
+    "/api/v1/docs/b4e9ad8d-ac5e-4ff7-9f2a-bd1399d5c623",
     {
       method: "GET",
       headers: {
@@ -104,7 +195,7 @@ test("should not get Doc 1", async () => {
     },
   );
   const docs = await res.text();
-  //console.dir(JSON.parse(docs), { depth: null });
+  console.dir(JSON.parse(docs), { depth: null });
   expect(docs).toBeNull;
 });
 
