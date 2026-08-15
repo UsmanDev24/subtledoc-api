@@ -1,3 +1,4 @@
+
 # ✍️ ACL-Scribe Backend (Work In Progress)
 
 > A high-performance, security-first document management API built with Bun, Hono, and `better-auth`. Engineered with granular Access Control Lists (ACL) and group-based permission logic.
@@ -38,3 +39,18 @@
 ### Prerequisites
 
 Ensure you have [Bun](https://bun.sh/) installed locally:
+
+## ⚖️ License
+
+This project is licensed under the **[PolyForm Free Trial 1.0.0 License](https://polyformproject.org/licenses/free-trial/1.0.0)**.
+
+### What this means:
+
+* **🟢 Evaluation Use**: You (or your company) may download, run, and modify this software to evaluate whether it suits your needs — for up to **32 consecutive calendar days**.
+* **🔴 No Redistribution**: You may not distribute copies of this software or your modifications to anyone else. This includes public forks — forking counts as distribution under this license.
+* **🔴 No Contribution Pipeline (for now)**: Public pull requests aren't currently supported, since submitting one typically requires a public fork, which isn't permitted. Found a bug or have an idea? Please open an Issue describing it instead.
+* **🔴 After 32 Days**: Continued use beyond the 32-day evaluation window is not covered by this license. If the software works for you, please get in touch before continuing to use it.
+* **⚠️ Immediate Termination**: Unlike some open licenses, this one has no grace period — any violation of these terms ends your license immediately.
+* **✉️ Beyond Evaluation**: For production use, commercial use, extended use, or anything beyond the 32-day trial, contact [usman@usman-ghani.dev](mailto:usman@usman-ghani.dev) to discuss terms.
+
+This license may change in future releases — check back here for the current terms before relying on this project long-term.

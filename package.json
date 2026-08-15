@@ -2,7 +2,7 @@
   "name": "acl-scribe-backend",
   "version": "0.0.1",
   "type": "module",
-  "license": "AGPL-3.0-only",
+  "license": "PolyForm Free Trial 1.0.0 License",
   "author": "Usman Ghani",
   "private": true,
   "scripts": {
