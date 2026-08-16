@@ -94,29 +94,7 @@ test("should create a doc doc1 with new tags", async () => {
   expect(res.status).toBe(200);
 });
 
-let doc1snap1 : {
-    createdAt: Date;
-    updatedAt: Date;
-    id: string;
-    title: string | null;
-    content: string;
-    remark: string | null;
-    authorId: string;
-};
 
-test("should create doc1 first snap", async () => {
-  const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps`,
-    {
-      method: "POST",
-      headers: {
-        Cookie: cookies,
-      },
-    },
-  );
-  doc1snap1 = await res.json()
-  expect(res.status).toBe(200);
-});
 
 test("should update doc1 ", async () => {
   const res = await app.request(
@@ -128,6 +106,7 @@ test("should update doc1 ", async () => {
         authorId: " ",
         id: " ",
         remark: "v2",
+        takeSnap: true,
         tags: undefined, // This will keep previous tags
       }),
       headers: {
@@ -156,8 +135,17 @@ test("should create doc1 2nd snap", async () => {
 
 
 test("should restore doc1 to snap1", async () => {
+  const getSanps = await app.request(`/api/v1/docs/${doc1.id}/snaps`, {
+    method: "GET",
+      headers: {
+        Cookie: cookies,
+      },
+  })
+  
+  const snaps = await getSanps.json();
+  console.log(snaps)
   const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps/${doc1snap1.id}/restore`,
+    `/api/v1/docs/${doc1.id}/snaps/${snaps[0].id}/restore`,
     {
       method: "POST",
       headers: {

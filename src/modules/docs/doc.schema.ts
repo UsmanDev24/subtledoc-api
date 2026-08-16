@@ -49,6 +49,7 @@ export type DocWithTagsInput = v.InferInput<typeof docWithTagsInsertSchema>;
 
 export const docWithTagsUpdateSchema = v.object({
   ...docUpdateSchema.entries,
+  takeSnap: v.optional(v.boolean()) ,
   tags: v.optional(
     v.array({
       ...tagInsertSechema,

@@ -64,7 +64,18 @@ export class DocsService {
 
   async updateWithTags(input: DocWithTagsUpdateInput) {
     return this.txManager.run(async (uow) => {
-      const { id, authorId, title, content, remark, tags } = input;
+      const { id, authorId, title, content, remark, tags, takeSnap } = input;
+      
+      if (takeSnap) {
+        const doc = await uow.docsRepo.find(authorId, id);
+        if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
+        const newSnap = await uow.docsRepo.createSnap({
+          docId: id,
+          content: doc.content,
+          remark: doc.remark,
+          authorId,
+        });
+      }
 
       const updatedDoc = await uow.docsRepo.update({
         id,
@@ -146,7 +157,8 @@ export class DocsService {
       docId,
       fileKey,
     });
-    if (!deletedFile) throw new NotFoundError("File already Deleted Or Not Found");
+    if (!deletedFile) 
+      throw new NotFoundError("File already Deleted Or Not Found")
     return deletedFile
   }
 
