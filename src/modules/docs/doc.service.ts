@@ -199,7 +199,7 @@ export class DocsService {
     authorId: string,
     docId: string,
     snapId: string,
-    before: "takesnap" | undefined,
+    backup: boolean | undefined,
   ) {
     return this.txManager.run(async (uow) => {
       const restoreFrom = await uow.docsRepo.findSnap({
@@ -210,7 +210,7 @@ export class DocsService {
       if (!restoreFrom)
         throw new NotFoundError("Doc Or Snap does not exist");
 
-      if (before === "takesnap") {
+      if (backup) {
         const doc = await uow.docsRepo.find(authorId, docId);
         if (!doc) throw new NotFoundError();
         

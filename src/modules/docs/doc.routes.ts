@@ -10,6 +10,7 @@ import {
   docWithTagsInsertSchema,
   docWithTagsUpdateSchema,
 } from "./doc.schema";
+import * as v from "valibot";
 import { auth } from "../../lib/auth";
 
 const docSvc = new DocsService();
@@ -172,16 +173,20 @@ docs
   )
 
   .post(
-    "/:docId/snaps/:snapId/restore/:before?",
+    "/:docId/snaps/:snapId/restore",
+    sValidator("query", v.object({
+      backup: v.optional(v.pipe(v.string(), v.toBoolean()))
+    }) ),
     sValidator("param", docSnapParamSchema),
     async (c) => {
+      const query = c.req.valid("query")
       const param = c.req.valid("param");
       const userId = c.get("user").id;
       const docSnap = await docSvc.restoreSnap(
         userId,
         param.docId,
         param.snapId,
-        param.before
+        query.backup
       );
       return c.json(docSnap);
     },

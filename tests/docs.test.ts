@@ -132,7 +132,7 @@ test("should restore doc1 to snap1", async () => {
   const snaps = await getSanps.json();
   // As now only one snap is taken
   const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps/${snaps[0].id}/restore/takesnap`,
+    `/api/v1/docs/${doc1.id}/snaps/${snaps[0].id}/restore?backup=true`,
     {
       method: "POST",
       headers: {
