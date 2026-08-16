@@ -23,7 +23,7 @@ export const docsSnapsTable = p.pgTable("docs_snaps", {
   authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
   createdAt: p.timestamp({withTimezone: true}).defaultNow()
 }, t => [
-  p.index().on(t.docId, t.id.desc())
+  p.index().on(t.docId, t.authorId, t.id.desc())
 ])
 
 // By using UUIDv7 for id + indexing (docId, id DESC):

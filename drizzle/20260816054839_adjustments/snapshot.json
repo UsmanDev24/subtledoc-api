@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "8e030d88-a885-4e06-95eb-429c41b54513",
+  "id": "476b2bf0-d759-479e-adc5-57a4f66d4851",
   "prevIds": [
     "47e310f9-2938-465d-9e79-ef248bfe0ea7"
   ],
@@ -2500,6 +2500,13 @@
           "opclass": null
         },
         {
+          "value": "authorId",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
           "value": "id",
           "isExpression": false,
           "asc": false,
@@ -2512,7 +2519,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "docs_snaps_docId_id_index",
+      "name": "docs_snaps_docId_authorId_id_index",
       "entityType": "indexes",
       "schema": "public",
       "table": "docs_snaps"
