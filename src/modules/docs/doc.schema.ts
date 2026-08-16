@@ -183,5 +183,6 @@ export const docFileParamSchema = v.object({
 
 export const docSnapParamSchema = v.object({
   docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
-  snapId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID"))
+  snapId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
+  before: v.optional(v.literal("takesnap"))
 })

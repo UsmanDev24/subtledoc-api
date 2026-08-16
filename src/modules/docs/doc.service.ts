@@ -65,7 +65,7 @@ export class DocsService {
   async updateWithTags(input: DocWithTagsUpdateInput) {
     return this.txManager.run(async (uow) => {
       const { id, authorId, title, content, remark, tags, takeSnap } = input;
-      
+
       if (takeSnap) {
         const doc = await uow.docsRepo.find(authorId, id);
         if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
@@ -157,9 +157,9 @@ export class DocsService {
       docId,
       fileKey,
     });
-    if (!deletedFile) 
-      throw new NotFoundError("File already Deleted Or Not Found")
-    return deletedFile
+    if (!deletedFile)
+      throw new NotFoundError("File already Deleted Or Not Found");
+    return deletedFile;
   }
 
   async getAllSnaps(authorId: string, docId: string) {
@@ -195,15 +195,41 @@ export class DocsService {
     });
   }
 
-  async restoreSnap(authorId: string, docId: string, snapId: string) {
-    const restored = await this.docsRepo.restoreSnap({
-      authorId,
-      docId,
-      snapId,
+  async restoreSnap(
+    authorId: string,
+    docId: string,
+    snapId: string,
+    before: "takesnap" | undefined,
+  ) {
+    return this.txManager.run(async (uow) => {
+      const restoreFrom = await uow.docsRepo.findSnap({
+        authorId,
+        docId,
+        snapId,
+      });
+      if (!restoreFrom)
+        throw new NotFoundError("Doc Or Snap does not exist");
+
+      if (before === "takesnap") {
+        const doc = await uow.docsRepo.find(authorId, docId);
+        if (!doc) throw new NotFoundError();
+        
+        await uow.docsRepo.createSnap({
+          docId,
+          content: doc.content,
+          remark: doc.remark,
+          authorId,
+        });
+      }
+
+      const restored = await uow.docsRepo.update({
+        authorId,
+        id: docId,
+        content: restoreFrom.content,
+        remark: restoreFrom.remark,
+      });
+      return restored;
     });
-    if (!restored)
-      throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
-    return restored;
   }
 
   async destroy(authorId: string, docId: string) {

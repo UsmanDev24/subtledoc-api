@@ -172,7 +172,7 @@ docs
   )
 
   .post(
-    "/:docId/snaps/:snapId/restore",
+    "/:docId/snaps/:snapId/restore/:before?",
     sValidator("param", docSnapParamSchema),
     async (c) => {
       const param = c.req.valid("param");
@@ -181,6 +181,7 @@ docs
         userId,
         param.docId,
         param.snapId,
+        param.before
       );
       return c.json(docSnap);
     },

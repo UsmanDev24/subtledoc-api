@@ -120,19 +120,6 @@ test("should update doc1 ", async () => {
   expect(res.status).toBe(200);
 });
 
-test("should create doc1 2nd snap", async () => {
-  const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps`,
-    {
-      method: "POST",
-      headers: {
-        Cookie: cookies,
-      },
-    },
-  );
-  expect(res.status).toBe(200);
-});
-
 
 test("should restore doc1 to snap1", async () => {
   const getSanps = await app.request(`/api/v1/docs/${doc1.id}/snaps`, {
@@ -143,12 +130,9 @@ test("should restore doc1 to snap1", async () => {
   })
   
   const snaps = await getSanps.json();
-  // After adding authorId in composite index of docs_snap table and 
-  // applying the refactored migrations the order of snaps list changed
-  // I do not know what is reason behind this, even I do not alter the doc-repo.
-  console.log(snaps)
+  // As now only one snap is taken
   const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps/${snaps[1].id}/restore`,
+    `/api/v1/docs/${doc1.id}/snaps/${snaps[0].id}/restore/takesnap`,
     {
       method: "POST",
       headers: {
@@ -186,7 +170,8 @@ test("should get doc1 all snaps", async () => {
       },
     },
   );
-  console.log(await res.json())
+  const snaps = await res.json()
+  expect(snaps).toHaveLength(2)
   expect(res.status).toBe(200);
 });
 
