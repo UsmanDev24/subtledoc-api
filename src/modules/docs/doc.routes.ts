@@ -149,12 +149,29 @@ docs
   );
 
 docs
-  .get("/:docId/snaps", sValidator("param", docIdParamSchema), async (c) => {
-    const param = c.req.valid("param");
-    const userId = c.get("user").id;
-    const docSnap = await docSvc.getAllSnaps(userId, param.docId);
-    return c.json(docSnap);
-  })
+  .get(
+    "/:docId/snaps",
+    sValidator(
+      "query",
+      v.object({
+        offset: v.optional(v.pipe(v.string(), v.toNumber())),
+        limit: v.optional(v.pipe(v.string(), v.toNumber())),
+      }),
+    ),
+    sValidator("param", docIdParamSchema),
+    async (c) => {
+      const param = c.req.valid("param");
+      const query = c.req.valid("query");
+      const userId = c.get("user").id;
+      const docSnap = await docSvc.getAllSnaps(
+        userId,
+        param.docId,
+        query.limit,
+        query.offset,
+      );
+      return c.json(docSnap);
+    },
+  )
   .post("/:docId/snaps", sValidator("param", docIdParamSchema), async (c) => {
     const param = c.req.valid("param");
     const userId = c.get("user").id;
@@ -174,19 +191,22 @@ docs
 
   .post(
     "/:docId/snaps/:snapId/restore",
-    sValidator("query", v.object({
-      backup: v.optional(v.pipe(v.string(), v.toBoolean()))
-    }) ),
+    sValidator(
+      "query",
+      v.object({
+        backup: v.optional(v.pipe(v.string(), v.toBoolean())),
+      }),
+    ),
     sValidator("param", docSnapParamSchema),
     async (c) => {
-      const query = c.req.valid("query")
+      const query = c.req.valid("query");
       const param = c.req.valid("param");
       const userId = c.get("user").id;
       const docSnap = await docSvc.restoreSnap(
         userId,
         param.docId,
         param.snapId,
-        query.backup
+        query.backup,
       );
       return c.json(docSnap);
     },

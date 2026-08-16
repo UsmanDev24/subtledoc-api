@@ -162,7 +162,7 @@ test("should get orignal doc1 v1", async () => {
 
 test("should get doc1 all snaps", async () => {
   const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps`,
+    `/api/v1/docs/${doc1.id}/snaps?limit=4`,
     {
       method: "GET",
       headers: {

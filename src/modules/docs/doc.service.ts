@@ -162,8 +162,18 @@ export class DocsService {
     return deletedFile;
   }
 
-  async getAllSnaps(authorId: string, docId: string) {
-    const snaps = await this.docsRepo.getAllSnaps(authorId, docId);
+  async getAllSnaps(
+    authorId: string,
+    docId: string,
+    limit?: number,
+    offset?: number
+  ) {
+    const snaps = await this.docsRepo.getAllSnaps(
+      authorId,
+      docId,
+      limit,
+      offset,
+    );
     return snaps;
   }
 
@@ -207,13 +217,12 @@ export class DocsService {
         docId,
         snapId,
       });
-      if (!restoreFrom)
-        throw new NotFoundError("Doc Or Snap does not exist");
+      if (!restoreFrom) throw new NotFoundError("Doc Or Snap does not exist");
 
       if (backup) {
         const doc = await uow.docsRepo.find(authorId, docId);
         if (!doc) throw new NotFoundError();
-        
+
         await uow.docsRepo.createSnap({
           docId,
           content: doc.content,

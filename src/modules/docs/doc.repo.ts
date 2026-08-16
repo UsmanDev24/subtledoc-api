@@ -40,7 +40,9 @@ export interface DocsRepo {
 
   getAllSnaps(
     authorId: string,
-    docId: string
+    docId: string,
+    limit?: number,
+    offset?: number,
   ): Promise<DocSnap[] | null>;
 
   findSnap({
@@ -167,13 +169,12 @@ export class DocsRepository implements DocsRepo {
   async dettachFile({
     ownerId,
     docId,
-    fileKey
+    fileKey,
   }: {
     ownerId: string;
     docId: string;
     fileKey: string;
   }): Promise<DocFile | null> {
-
     const [docFile] = await this.db
       .delete(docFilesTable)
       .where(
@@ -208,16 +209,23 @@ export class DocsRepository implements DocsRepo {
     return snap ?? null;
   }
 
-  async getAllSnaps( authorId: string, docId: string): Promise<DocSnap[] | null> {
+  async getAllSnaps(
+    authorId: string,
+    docId: string,
+    limit?: number,
+    offset?: number,
+  ): Promise<DocSnap[] | null> {
     const snaps = await this.db.query.docsSnapsTable.findMany({
-      where : {
+      where: {
         docId,
-        authorId
-      }
-    })
-    return snaps?? null
+        authorId,
+      },
+      offset,
+      limit,
+    });
+    return snaps ?? null;
   }
-  
+
   async createSnap({
     docId,
     content,
