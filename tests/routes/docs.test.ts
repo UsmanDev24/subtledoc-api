@@ -1,24 +1,14 @@
-import app from "../src/app";
-
+import app from "../../src/app";
+import {  COOKIES } from "./signup.test"
 import { test, describe, expect, beforeAll } from "bun:test";
-import { db } from "../src/db/drizzle";
-import { usersTable } from "../src/db/schema";
+import { db } from "../../src/db/drizzle";
+import { usersTable } from "../../src/db/schema";
 import {
-  docWithTagsInsertSchema,
   type DocWithTags,
-} from "../src/modules/docs/doc.schema";
-import { type Tag } from "../src/modules/tags/tags.schema";
-import { listObjects } from "../src/lib/s3";
+} from "../../src/modules/docs/doc.schema";
 
-beforeAll(async () => {
-  await db.delete(usersTable);
-});
-let cookies: string;
-let USER: {
-  username: string;
-  email: string;
-  id: string;
-};
+
+
 let doc1: DocWithTags;
 let doc2: DocWithTags;
 let tags1: {
@@ -26,43 +16,8 @@ let tags1: {
   id?: string | undefined | null;
   authorId?: string | undefined | null;
 }[] = [];
-test("Create new user", async () => {
-  const res = await app.request("/api/v1/auth/sign-up/email", {
-    method: "POST",
-    body: JSON.stringify({
-      name: "John Doe", // required
-      email: "john.doe@example.com", // required
-      password: "password1234", // required
-      image: "https://example.com/image.png",
-      firstName: "John",
-      lastName: "Doe",
-      username: "John-Doe",
-    }),
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
 
-  cookies = res.headers.getSetCookie().join(";");
-  expect(res.headers.getSetCookie()).toHaveLength(2);
-});
 
-test("Get user data", async () => {
-  const res = await app.request("/", {
-    headers: {
-      Cookie: cookies,
-    },
-  });
-  const sessiondata: {
-    user: {
-      username: string;
-      email: string;
-      id: string;
-    };
-  } = JSON.parse(await res.text());
-  USER = sessiondata.user;
-  expect(USER.username).toBeString();
-});
 
 test("should create a doc doc1 with new tags", async () => {
   const res = await app.request("/api/v1/docs", {
@@ -84,7 +39,7 @@ test("should create a doc doc1 with new tags", async () => {
       ],
     }),
     headers: {
-      Cookie: cookies,
+      Cookie: COOKIES,
       "Content-Type": "application/json",
     },
   });
@@ -111,7 +66,7 @@ test("should update doc1 ", async () => {
       }),
       headers: {
         "Content-Type": "application/json",
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
     },
   );
@@ -125,7 +80,7 @@ test("should restore doc1 to snap1", async () => {
   const getSanps = await app.request(`/api/v1/docs/${doc1.id}/snaps`, {
     method: "GET",
       headers: {
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
   })
   
@@ -136,7 +91,7 @@ test("should restore doc1 to snap1", async () => {
     {
       method: "POST",
       headers: {
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
     },
   );
@@ -150,7 +105,7 @@ test("should get orignal doc1 v1", async () => {
     {
       method: "GET",
       headers: {
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
     },
   );
@@ -166,7 +121,7 @@ test("should get doc1 all snaps", async () => {
     {
       method: "GET",
       headers: {
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
     },
   );
@@ -181,7 +136,7 @@ test("should not get Doc with any UUID", async () => {
     {
       method: "GET",
       headers: {
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
     },
   );
@@ -201,7 +156,7 @@ test("shoud create a doc with existing tags", async () => {
       tags: [...tags1, { name: "tag2-for-doc-2", authorId: " " }],
     }),
     headers: {
-      Cookie: cookies,
+      Cookie: COOKIES,
       "Content-Type": "application/json",
     },
   });
@@ -228,7 +183,7 @@ test("Should Update doc with Existing Tags and double tags Input", async () => {
       ],
     }),
     headers: {
-      Cookie: cookies,
+      Cookie: COOKIES,
       "Content-Type": "application/json",
     },
   });
@@ -249,7 +204,7 @@ test("should attach file to doc", async () => {
     method: "POST",
     body: formData,
     headers: {
-      Cookie: cookies,
+      Cookie: COOKIES,
     },
   });
   const uploadResult = JSON.parse(await res.text());
@@ -257,7 +212,7 @@ test("should attach file to doc", async () => {
     `/api/v1/docs/${doc2.id}/files/images/${uploadResult.mediaKey}`,
     {
       headers: {
-        Cookie: cookies,
+        Cookie: COOKIES,
       },
     },
   );
@@ -270,7 +225,7 @@ test("should delete doc2 with all files and tags", async () => {
   const res = await app.request("/api/v1/docs/"+doc2.id, {
     method: "DELETE",
     headers: {
-      Cookie: cookies,
+      Cookie: COOKIES,
     },
   });
   const docs = await res.text();
@@ -282,7 +237,7 @@ test("Get All Docs", async () => {
   const res = await app.request("/api/v1/docs", {
     method: "GET",
     headers: {
-      Cookie: cookies,
+      Cookie: COOKIES,
     },
   });
   const docs = await res.text();
