@@ -10,9 +10,15 @@ import { tagsTable, docsToTagsTable } from "../../db/schema";
 // This is becaues during updated doc when client send tags, new tags will be created
 export const tagInsertSechema = createInsertSchema(tagsTable, {
   authorId: v.pipe(v.string()),
-  
 });
 
+export const tagUpdateSchema = createUpdateSchema(tagsTable, {
+  authorId: v.pipe(v.string()),
+  id: v.pipe(v.string(), v.uuid()),
+  name: v.pipe(v.string())
+})
+
+export type TagUpdateInput = v.InferInput< typeof tagUpdateSchema>
 export type TagInput = v.InferInput<typeof tagInsertSechema>;
 export type Tag = {
   id: string;

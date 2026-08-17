@@ -1,11 +1,14 @@
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { db as defaultDb, DBOrTx } from "../../db/drizzle";
 import { tagsTable } from "../../db/schema";
-import { TagInput, Tag, TagWithDocs } from "./tags.schema";
-
+import type { TagInput, Tag, TagWithDocs, TagUpdateInput } from "./tags.schema";
 
 export interface TagsRepo {
   find(authorId: string, id: string): Promise<Tag | null>;
+  findByName(authorId: string, name: string): Promise<Tag | null>;
+  getAll(authorId: string): Promise<Tag[] | null>;
+  create(input: TagInput): Promise<Tag>;
+  update(input: TagUpdateInput): Promise<Tag | null>;
   createMany(input: TagInput[]): Promise<Tag[]>;
   readWithDocs(authorId: string, id: string): Promise<TagWithDocs | null>;
   delete(authorId: string, id: string): Promise<Tag | null>;
@@ -20,9 +23,38 @@ export class TagsRepository {
     });
     return tag ?? null;
   }
+  
+  async findByName(authorId: string, name: string): Promise<Tag | null>{
+    const tag = await this.db.query.tagsTable.findFirst({
+      where: { authorId, name },
+    });
+    return tag ?? null;
+  }
+
+  async getAll(authorId: string): Promise<Tag[] | null> {
+    const tags = await this.db.query.tagsTable.findMany({
+      where: { authorId },
+    });
+    return tags ?? null;
+  }
+
+  async create(input: TagInput): Promise<Tag> {
+    const [tag] = await this.db.insert(tagsTable).values(input).returning();
+    return tag;
+  }
+
+  async update(input: TagUpdateInput): Promise<Tag | null> {
+    const [tag] = await this.db
+      .update(tagsTable)
+      .set({ name: input.name})
+      .where(
+        and(eq(tagsTable.id, input.id), eq(tagsTable.authorId, input.authorId)),
+      )
+      .returning();
+    return tag ?? null;
+  }
 
   async createMany(input: TagInput[]): Promise<Tag[]> {
-    
     return await this.db.transaction(async (tx) => {
       // 1. Separate inputs into items with explicit IDs vs items without IDs
       const itemsWithId = input.filter(
@@ -39,7 +71,6 @@ export class TagsRepository {
           .select()
           .from(tagsTable)
           .where(inArray(tagsTable.id, ids));
-          
       }
 
       // 3. Upsert tags without IDs on composite key (authorId, name)
