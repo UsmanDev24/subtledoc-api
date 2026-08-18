@@ -3,9 +3,9 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { auth } from "./lib/auth";
 import { HTTPException } from "hono/http-exception";
-import { NotFoundError } from "./utils/custom-errors";
+import { NotFoundError, BadRequestError } from "./utils/custom-errors";
 import { DocRoutes } from "./modules/docs/doc.routes";
-
+//import { TagsRoutes } from "./modules/tags/tags.routes";
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
 
@@ -70,13 +70,14 @@ app.use(async (c, next) => {
 });
 
 app.route("/api/v1/docs", DocRoutes);
+//app.route("/api/v1/tags", TagsRoutes)
 
 app.onError(async (err, c) => {
-  console.error(err)
+  console.error(err.message)
   if (err instanceof HTTPException) {
     return err.getResponse();
   }
-  if (err instanceof NotFoundError) {
+  if (err instanceof NotFoundError || err instanceof BadRequestError) {
     err.statusCode;
     return c.json(
       {

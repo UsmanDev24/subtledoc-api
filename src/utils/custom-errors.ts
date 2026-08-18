@@ -10,3 +10,13 @@ export class NotFoundError extends Error {
   }
 }
 
+export class BadRequestError extends Error {
+  constructor(
+    public message: string = "Bad Request | Check Request CareFully",
+    public statusCode: 404 | 400 | 401 | 403 = 400,
+  ) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
+
