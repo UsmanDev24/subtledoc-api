@@ -11,7 +11,7 @@ export interface TagsRepo {
   update(input: TagUpdateInput): Promise<Tag | null>;
   createMany(input: TagInput[]): Promise<Tag[]>;
   readWithDocs(authorId: string, id: string): Promise<TagWithDocs | null>;
-  delete(authorId: string, id: string): Promise<Tag | null>;
+  destroy(authorId: string, id: string): Promise<Tag | null>;
 }
 
 export class TagsRepository {
@@ -39,7 +39,7 @@ export class TagsRepository {
   }
 
   async create(input: TagInput): Promise<Tag> {
-    const [tag] = await this.db.insert(tagsTable).values(input).returning();
+    const [tag] = await this.db.insert(tagsTable).values(input).onConflictDoNothing().returning();
     return tag;
   }
 
@@ -103,7 +103,7 @@ export class TagsRepository {
     return tagWithDocs ?? null;
   }
 
-  async delete(authorId: string, id: string): Promise<Tag | null> {
+  async destroy(authorId: string, id: string): Promise<Tag | null> {
     const [tag] = await this.db
       .delete(tagsTable)
       .where(and(eq(tagsTable.authorId, authorId), eq(tagsTable.id, id)))
