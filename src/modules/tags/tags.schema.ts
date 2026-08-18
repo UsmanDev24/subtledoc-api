@@ -14,8 +14,11 @@ export const tagInsertSechema = createInsertSchema(tagsTable, {
 
 export const tagUpdateSchema = createUpdateSchema(tagsTable, {
   authorId: v.pipe(v.string()),
-  id: v.pipe(v.string(), v.uuid()),
+  id: v.pipe(v.string()),
   name: v.pipe(v.string())
+})
+export const tagParamSchema = v.object({
+  tagId: v.pipe(v.string(), v.uuid())
 })
 
 export type TagUpdateInput = v.InferInput< typeof tagUpdateSchema>
