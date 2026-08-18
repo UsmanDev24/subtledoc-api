@@ -1,11 +1,6 @@
-import { test, describe, expect, beforeAll } from "bun:test";
-import { db } from "../../src/db/drizzle";
-import { usersTable } from "../../src/db/schema";
+import { test, expect, } from "bun:test";
 import app from "../../src/app";
 
-beforeAll(async () => {
-  await db.delete(usersTable);
-});
 
 let COOKIES: string;
 let USER: {
@@ -52,4 +47,3 @@ test("Get user data", async () => {
   expect(USER.username).toBeString();
 });
 
-export { USER, COOKIES}

@@ -1,13 +1,16 @@
 import app from "../../src/app";
-import {  COOKIES } from "./signup.test"
+
 import { test, describe, expect, beforeAll } from "bun:test";
-import { db } from "../../src/db/drizzle";
-import { usersTable } from "../../src/db/schema";
 import {
   type DocWithTags,
 } from "../../src/modules/docs/doc.schema";
+import { genSession } from "../helpers/signup";
 
+let COOKIES: string;
 
+beforeAll( async () => {
+  COOKIES = await genSession()
+})
 
 let doc1: DocWithTags;
 let doc2: DocWithTags;
