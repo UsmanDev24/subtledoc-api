@@ -23,8 +23,8 @@ export class TagsRepository {
     });
     return tag ?? null;
   }
-  
-  async findByName(authorId: string, name: string): Promise<Tag | null>{
+
+  async findByName(authorId: string, name: string): Promise<Tag | null> {
     const tag = await this.db.query.tagsTable.findFirst({
       where: { authorId, name },
     });
@@ -39,14 +39,18 @@ export class TagsRepository {
   }
 
   async create(input: TagInput): Promise<Tag> {
-    const [tag] = await this.db.insert(tagsTable).values(input).onConflictDoNothing().returning();
+    const [tag] = await this.db
+      .insert(tagsTable)
+      .values(input)
+      .onConflictDoNothing()
+      .returning();
     return tag;
   }
 
   async update(input: TagUpdateInput): Promise<Tag | null> {
     const [tag] = await this.db
       .update(tagsTable)
-      .set({ name: input.name})
+      .set({ name: input.name })
       .where(
         and(eq(tagsTable.id, input.id), eq(tagsTable.authorId, input.authorId)),
       )
