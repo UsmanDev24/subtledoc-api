@@ -20,7 +20,8 @@ const OCI_REGION = process.env.OCI_REGION!;
 const endpoint =
   process.env.NODE_ENV === "production"
     ? `https://${OCI_NAMESPACE}.compat.objectstorage.${OCI_REGION}.oraclecloud.com`
-    : "http://localhost:4566";
+    : process.env.OCI_ENDPOINT??"http://localhost:4566";
+
 export const s3Client = new S3Client({
   region: OCI_REGION,
   endpoint,
@@ -33,7 +34,7 @@ export const s3Client = new S3Client({
 
 const bucketName = process.env.OCI_BUCKETNAME!;
 
-async function createBucket(Bucket = bucketName) {
+export async function createBucket(Bucket = bucketName) {
   return s3Client.send(new CreateBucketCommand({ Bucket }));
 }
 
@@ -146,11 +147,11 @@ async function deleteBucket(Bucket: string) {
 
 async function initBucket() {
   const isBucket = await isBucketExit();
-  console.log(isBucket);
   if (!isBucket) {
     await createBucket(bucketName);
     console.log("Bucket created");
   }
 }
+
 
 //--------------------------------------------------------
