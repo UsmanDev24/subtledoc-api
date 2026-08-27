@@ -27,8 +27,8 @@
 
 ## ⚡ Key Features (In Development)
 
-- [ ] **Authentication & Identity:** Secure user signup, login, and session handling via `better-auth`.
-- [ ] **Document Management (`docs`):** Core CRUD endpoints for managing user documents.
+- [x] **Authentication & Identity:** Secure user signup, login, and session handling via `better-auth`.
+- [x] **Document Management (`docs`):** Core CRUD endpoints for managing user documents.
 - [ ] **Group Management (`groupDocs`):** Shared workspaces and group-based document access.
 - [ ] **Granular ACL Engine:** Policy checks verifying user/group permissions prior to database mutations.
 
