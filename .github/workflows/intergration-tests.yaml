@@ -27,12 +27,13 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v6
 
-      - name: Intall Packages
+      - name: Install Packages
         run: bun install
 
       - name: Migrate DataBase
         run : bun run dkit-test migrate
         env:
+          DOTENV_PRIVATE_KEY_TEST: ${{ secrets.DOTENV_PRIVATE_KEY_TEST }}
           DATABASE_URL: postgresql://test:pass1234@postgres:5432/test?schema=public
 
       - name: Create Test Bucket
@@ -47,3 +48,4 @@ jobs:
           DOTENV_PRIVATE_KEY_TEST: ${{ secrets.DOTENV_PRIVATE_KEY_TEST }}
           DATABASE_URL: postgresql://test:pass1234@postgres:5432/test?schema=public
           OCI_ENDPOINT: http://s3:4566
+          HONO_LOGGER: "true"
