@@ -1,0 +1,51 @@
+name: Intergration Tests for API
+on: 
+  push:
+
+jobs:
+  Run-Tests:
+    runs-on: ubuntu-latest
+    container: 
+      image: oven/bun:1.3
+    services:
+      postgres:
+        image: postgres:alpine
+        env:
+          POSTGRES_PASSWORD: pass1234
+          POSTGRES_USER: test
+          POSTGRES_DB: test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 4s
+          --health-timeout 2s
+          --health-retries 2
+      
+      s3:
+        image: ministackorg/ministack:latest
+        
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v6
+
+      - name: Install Packages
+        run: bun install
+
+      - name: Migrate DataBase
+        run : bun run dkit-test migrate
+        env:
+          DOTENV_PRIVATE_KEY_TEST: ${{ secrets.DOTENV_PRIVATE_KEY_TEST }}
+          DATABASE_URL: postgresql://test:pass1234@postgres:5432/test?schema=public
+
+      - name: Create Test Bucket
+        run: bun run init-test-bucket
+        env:
+          DOTENV_PRIVATE_KEY_TEST: ${{ secrets.DOTENV_PRIVATE_KEY_TEST }}
+          OCI_ENDPOINT: http://s3:4566 
+
+      - name: Run Tests
+        run: bun run test
+        env:
+          DOTENV_PRIVATE_KEY_TEST: ${{ secrets.DOTENV_PRIVATE_KEY_TEST }}
+          DATABASE_URL: postgresql://test:pass1234@postgres:5432/test?schema=public
+          OCI_ENDPOINT: http://s3:4566
+          HONO_LOGGER: "true"

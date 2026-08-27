@@ -12,6 +12,7 @@
     "dkit-prod": "NODE_ENV=production dotenvx run -f .env.prod -- bunx --bun drizzle-kit",
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
+    "init-test-bucket": "dotenvx run -f .env.test -- bun ./src/utils/init-bucket.ts",
     "test": "dotenvx run -f .env.test -- bun test",
     "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts"
   },

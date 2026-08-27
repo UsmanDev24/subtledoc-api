@@ -15,7 +15,8 @@ const app = new Hono<{
     session: typeof auth.$Infer.Session.session | null;
   };
 }>();
-app.use(logger());
+
+if (process.env.HONO_LOGGER === "true") app.use(logger());
 
 app.use(
   "*",
