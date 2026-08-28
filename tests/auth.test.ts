@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth/minimal";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { testUtils, emailOTP, username, twoFactor } from "better-auth/plugins";
 import { db } from "../src/db/drizzle";
 import * as schema from "../src/db/schema/index";

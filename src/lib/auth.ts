@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth/minimal";
 import { emailOTP, twoFactor, username } from "better-auth/plugins";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
 import { sendEmail } from "./brevo-client";
