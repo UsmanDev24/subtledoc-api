@@ -63,12 +63,21 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.usersTable.id
     })
   },
+  twoFactorsTable: {
+    users: r.one.usersTable({
+      from: r.twoFactorsTable.userId,
+      to: r.usersTable.id
+    })
+  },
   usersTable: {
     docs: r.many.docsTable(),
     tags: r.many.tagsTable(),
     files: r.many.docFilesTable(),
+    
     sessions: r.many.sessionsTable(),
     accounts: r.many.accountsTable(),
+    twoFactors: r.many.twoFactorsTable(),
+
     storage: r.one.usersStorageTable({
       from: r.usersTable.id,
       to: r.usersStorageTable.userId
