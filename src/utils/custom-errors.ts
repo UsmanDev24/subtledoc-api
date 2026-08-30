@@ -31,3 +31,22 @@ export class BadRequestError extends AppError {
     super(message, statusCode, errorCode);
   }
 }
+export class UserQuotaExceededError extends AppError {
+  constructor(
+    public message: string = "User Quota Exceeded | Free Up Space Or Upgrade Plan",
+    public statusCode: 507 = 507,
+    public errorCode: string = "USER_QUOTA_EXCEEDED",
+  ) {
+    super(message, statusCode, errorCode);
+  }
+}
+
+export class GlobalStorageFullError extends AppError {
+  constructor(
+    public message: string = "Global Storage Full | Try Again Later",
+    public statusCode: 503 = 503,
+    public errorCode: string = "GLOBAL_STORAGE_FULL",
+  ) {
+    super(message, statusCode, errorCode);
+  }
+}
