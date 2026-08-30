@@ -3,7 +3,7 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { auth } from "./lib/auth";
 import { HTTPException } from "hono/http-exception";
-import { NotFoundError, BadRequestError } from "./utils/custom-errors";
+import { AppError, NotFoundError } from "./utils/custom-errors";
 import { DocRoutes } from "./modules/docs/doc.routes";
 import { TagsRoutes } from "./modules/tags/tags.routes";
 
@@ -71,21 +71,21 @@ app.use(async (c, next) => {
 });
 
 app.route("/api/v1/docs", DocRoutes);
-app.route("/api/v1/tags", TagsRoutes)
+app.route("/api/v1/tags", TagsRoutes);
 
 app.onError(async (err, c) => {
-  console.error(err.message)
+  console.error(err.message);
   if (err instanceof HTTPException) {
     return err.getResponse();
   }
-  if (err instanceof NotFoundError || err instanceof BadRequestError) {
-    err.statusCode;
+  if (err instanceof AppError) {
     return c.json(
       {
         success: false,
         error: {
           message: err.message,
           statusCode: err.statusCode,
+          errorCode: err.errorCode,
         },
       },
       err.statusCode,
@@ -102,7 +102,6 @@ app.onError(async (err, c) => {
       },
       500,
     );
-    
   else return c.json(err);
 });
 

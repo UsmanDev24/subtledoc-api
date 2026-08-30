@@ -1,22 +1,33 @@
+type AppErrorStatusCode = 400 | 401 | 403 | 404 | 503 | 507;
 
+export abstract class AppError extends Error {
+  constructor(
+    public message: string,
+    public statusCode: AppErrorStatusCode,
+    public errorCode: string,
+  ) {
+    super(message);
+    this.statusCode = statusCode;
+    this.errorCode = errorCode;
+  }
+}
 
-export class NotFoundError extends Error {
+export class NotFoundError extends AppError {
   constructor(
     public message: string = "Not Found | Does Not Exist",
-    public statusCode: 404 | 400 | 401 | 403 = 404,
+    public statusCode: 404 = 404,
+    public errorCode: string = "NOT_FOUND",
   ) {
-    super(message);
-    this.statusCode = statusCode;
+    super(message, statusCode, errorCode);
   }
 }
 
-export class BadRequestError extends Error {
+export class BadRequestError extends AppError {
   constructor(
     public message: string = "Bad Request | Check Request CareFully",
-    public statusCode: 404 | 400 | 401 | 403 = 400,
+    public statusCode: 400 = 400,
+    public errorCode: string = "BAD_REQUEST",
   ) {
-    super(message);
-    this.statusCode = statusCode;
+    super(message, statusCode, errorCode);
   }
 }
-
