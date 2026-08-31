@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sum } from "drizzle-orm";
 import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 
 import {
@@ -149,6 +149,15 @@ export class DocsRepository implements DocsRepo {
     });
     return files;
   }
+
+  async getBytesUsed(ownerId: string): Promise<number> {
+    const [totalBytes] = await this.db
+      .select({ value : sum(docFilesTable.size) })
+      .from(docFilesTable)
+      .where(eq(docFilesTable.ownerId, ownerId));
+    return Number(totalBytes.value) 
+  }
+
   async attachFile({
     ownerId,
     docId,

@@ -196,13 +196,9 @@ test("Should Update doc with Existing Tags and double tags Input", async () => {
 
 test("should attach file to doc", async () => {
   const formData = new FormData();
-  const imageBlob = await (
-    await fetch(
-      "https://hips.hearstapps.com/hmg-prod/images/white-cat-breeds-kitten-in-grass-67bf648a54a3b.jpg?crop=0.8888888888888888xw:1xh;center,top&resize=1200:*",
-    )
-  ).blob();
-  const image = new File([imageBlob], "cat.png");
-  formData.append("file", image);
+  const image1 = Bun.file("tests/test-assets/unsplash-test-4.jpg")
+  console.log("Image 1 size: ",image1.size)
+  formData.append("file", image1, "unsplash-test-4.jpg");
   const res = await app.request(`/api/v1/docs/${doc2.id}/files/images`, {
     method: "POST",
     body: formData,
@@ -224,6 +220,22 @@ test("should attach file to doc", async () => {
   expect(imageRes.status).toBe(200);
 });
 
+test("should get 'User Quota Exceeded Error' while attaching 2nd Image", async () => {
+  const formData = new FormData();
+  const image1 = Bun.file("tests/test-assets/unsplash-test-5.jpg")
+  console.log("Image 2 size: ",image1.size)
+  formData.append("file", image1, "unsplash-test-1.jpg");
+  const res = await app.request(`/api/v1/docs/${doc2.id}/files/images`, {
+    method: "POST",
+    body: formData,
+    headers: {
+      Cookie: COOKIES,
+    },
+  });
+  
+  
+  expect(res.status).toBe(507);
+});
 test("should delete doc2 with all files and tags", async () => {
   const res = await app.request("/api/v1/docs/"+doc2.id, {
     method: "DELETE",
