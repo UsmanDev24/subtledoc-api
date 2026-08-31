@@ -124,7 +124,7 @@ export class DocsService {
       newAndExisTags.map((v) => ({ tagId: v.id, docId })),
     );
   }
-
+  
   async getFileUrl(ownerId: string, docId: string, fileKey: string) {
     const file = await this.docsRepo.findFile(ownerId, docId, fileKey);
     if (!file) throw new NotFoundError();
@@ -184,7 +184,16 @@ export class DocsService {
         name: input.file.name,
       });
     });
-    return attached;
+  }
+
+  async dettachFile(ownerId: string, docId: string, fileKey: string) {
+    const file = await this.docsRepo.dettachFile({
+      ownerId,
+      docId,
+      fileKey,
+    });
+    if (!file) throw new NotFoundError();
+    return file;
   }
 
   async deleteFile(ownerId: string, docId: string, fileKey: string) {
@@ -193,10 +202,10 @@ export class DocsService {
 
     const deletedFile = await this.txManager.run(async (uow) => {
       const file = await uow.docsRepo.dettachFile({
-      ownerId,
-      docId,
-      fileKey,
-    });
+        ownerId,
+        docId,
+        fileKey,
+      });
       if (!file) throw new NotFoundError();
       await uow.bucketUsageRepo.updateUsage(-file.size);
       await uow.usersRepo.updateUsedStorage(ownerId, -file.size);
@@ -210,7 +219,7 @@ export class DocsService {
     authorId: string,
     docId: string,
     limit?: number,
-    offset?: number
+    offset?: number,
   ) {
     const snaps = await this.docsRepo.getAllSnaps(
       authorId,
