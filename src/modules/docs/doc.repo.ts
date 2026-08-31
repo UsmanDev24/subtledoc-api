@@ -28,6 +28,7 @@ export interface DocsRepo {
     mediaKey: string,
   ): Promise<DocFile | null>;
   getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
+  getBytesUsed(ownerId: string): Promise<number>
   dettachFile({
     ownerId,
     docId,
