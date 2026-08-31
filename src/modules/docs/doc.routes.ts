@@ -134,6 +134,18 @@ docs
       return c.json(result);
     },
   )
+  .post("/:docId/files/:fileKey/detach",
+    sValidator("param", docFileParamSchema),
+    async (c) => {
+      const param = c.req.valid("param");
+      const userId = c.get("user")?.id;
+
+      await docSvc.dettachFile(userId, param.docId, param.fileKey);
+      return c.json({
+        success: true,
+      });
+    },
+  )
   .delete(
     "/:docId/files/:fileKey",
     sValidator("param", docFileParamSchema),
