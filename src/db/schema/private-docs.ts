@@ -8,6 +8,7 @@ export const docsTable = p.pgTable("docs", {
   id: p.uuid().primaryKey().default(sql`uuidv7()`),
   title: p.varchar(),
   content: p.text().notNull(),
+  preview: p.text(),
   remark: p.varchar(),
   authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
   ...timestamps,
@@ -18,6 +19,7 @@ export const docsTable = p.pgTable("docs", {
 export const docsSnapsTable = p.pgTable("docs_snaps", {
   id: p.uuid().primaryKey().default(sql`uuidv7()`),
   content: p.text().notNull(),
+  preview: p.text(),
   remark: p.varchar(),
   docId: p.uuid().references(() => docsTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
   authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),

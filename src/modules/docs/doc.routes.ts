@@ -24,7 +24,7 @@ const docs = new Hono<{
 docs
   .get("/", async (c) => {
     const userId = c.get("user").id;
-    const docs = await docSvc.findAllWithTags(userId);
+    const docs = await docSvc.getAllPreviews(userId);
     return c.json(docs);
   })
   .post("/", sValidator("json", docWithTagsInsertSchema), async (c) => {
@@ -38,7 +38,7 @@ docs
   .get("/:docId", sValidator("param", docIdParamSchema), async (c) => {
     const param = c.req.valid("param");
     const userId = c.get("user").id;
-    const docWithTags = await docSvc.readWithTags(userId, param.docId);
+    const docWithTags = await docSvc.getComplete(userId, param.docId);
     return c.json(docWithTags);
   })
   .patch(

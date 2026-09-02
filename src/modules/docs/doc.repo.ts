@@ -1,4 +1,4 @@
-import { and, eq, sum } from "drizzle-orm";
+import { and, eq, getColumns, sum } from "drizzle-orm";
 import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 
 import {
@@ -16,19 +16,23 @@ import {
   DocFile,
   DocSnapInput,
   DocSnap,
+  DocPreview,
 } from "./doc.schema";
 
 export interface DocsRepo {
-  find(authorId: string, id: string): Promise<Doc | null>;
-  readWithTags(authorId: string, id: string): Promise<DocWithTags | null>;
+  findAllPreviews(authorId: string): Promise<DocPreview[]>;
+  findPreview(authorId: string, id: string): Promise<DocPreview | null>;
+  existsById(id: string, authorId: string): Promise<boolean>;
+  findWithContent(authorId: string, id: string): Promise<Doc | null>
+  findComplete(authorId: string, id: string): Promise<DocWithTags | null>;
   attachFile(input: DocFileInput): Promise<DocFile | null>;
   findFile(
     ownerId: string,
     docId: string,
     mediaKey: string,
   ): Promise<DocFile | null>;
-  getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
-  getBytesUsed(ownerId: string): Promise<number>
+  findAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
+  getBytesUsed(ownerId: string): Promise<number>;
   dettachFile({
     ownerId,
     docId,
@@ -39,7 +43,7 @@ export interface DocsRepo {
     fileKey: string;
   }): Promise<DocFile | null>;
 
-  getAllSnaps(
+  findAllSnaps(
     authorId: string,
     docId: string,
     limit?: number,
@@ -89,31 +93,17 @@ export interface DocsRepo {
 export class DocsRepository implements DocsRepo {
   constructor(private db: DBOrTx = defaultDb) {}
 
-  async readAllWithTags(authorId: string) {
+  async findAllPreviews(authorId: string): Promise<DocPreview[]> {
     const docs = await this.db.query.docsTable.findMany({
       where: {
         authorId,
       },
-      with: {
-        tags: {
-          columns: {
-            name: true,
-            id: true,
-          },
-        },
-      },
+      columns: { content: false },
     });
     return docs;
   }
-  async find(authorId: string, id: string): Promise<Doc | null> {
-    const [doc] = await this.db
-      .select()
-      .from(docsTable)
-      .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)));
-    return doc ?? null;
-  }
 
-  async readWithTags(
+  async findComplete(
     authorId: string,
     id: string,
   ): Promise<DocWithTags | null> {
@@ -125,6 +115,31 @@ export class DocsRepository implements DocsRepo {
       with: { tags: true },
     });
     return doc ?? null;
+  }
+
+  async findPreview(authorId: string, id: string): Promise<DocPreview | null> {
+    const { content, ...docPreview } = getColumns(docsTable);
+    const [doc] = await this.db
+      .select(docPreview)
+      .from(docsTable)
+      .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)));
+    return doc ?? null;
+  }
+
+  async findWithContent(authorId: string, id: string): Promise<Doc | null> {
+    const [doc] = await this.db
+      .select()
+      .from(docsTable)
+      .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)));
+    return doc ?? null;
+  }
+
+  async existsById(authorId: string, id: string): Promise<boolean> {
+    const result = await this.db
+      .select({ id: docsTable.id })
+      .from(docsTable)
+      .where(and(eq(docsTable.id, id), eq(docsTable.authorId, authorId)));
+    return result.length > 0;
   }
 
   async findFile(ownerId: string, docId: string, mediaKey: string) {
@@ -141,7 +156,10 @@ export class DocsRepository implements DocsRepo {
 
     return file ?? null;
   }
-  async getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null> {
+  async findAllFiles(
+    ownerId: string,
+    docId: string,
+  ): Promise<DocFile[] | null> {
     const files = await this.db.query.docFilesTable.findMany({
       where: {
         docId,
@@ -153,10 +171,10 @@ export class DocsRepository implements DocsRepo {
 
   async getBytesUsed(ownerId: string): Promise<number> {
     const [totalBytes] = await this.db
-      .select({ value : sum(docFilesTable.size) })
+      .select({ value: sum(docFilesTable.size) })
       .from(docFilesTable)
       .where(eq(docFilesTable.ownerId, ownerId));
-    return Number(totalBytes.value) 
+    return Number(totalBytes.value);
   }
 
   async attachFile({
@@ -219,7 +237,7 @@ export class DocsRepository implements DocsRepo {
     return snap ?? null;
   }
 
-  async getAllSnaps(
+  async findAllSnaps(
     authorId: string,
     docId: string,
     limit?: number,
