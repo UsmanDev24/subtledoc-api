@@ -89,19 +89,12 @@ export interface DocsRepo {
 export class DocsRepository implements DocsRepo {
   constructor(private db: DBOrTx = defaultDb) {}
 
-  async readAllWithTags(authorId: string) {
+  async findAllPreviews(authorId: string): Promise<DocPreview[]> {
     const docs = await this.db.query.docsTable.findMany({
       where: {
         authorId,
       },
-      with: {
-        tags: {
-          columns: {
-            name: true,
-            id: true,
-          },
-        },
-      },
+      columns: { content: false },
     });
     return docs;
   }

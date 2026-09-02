@@ -30,8 +30,8 @@ export class DocsService {
     private txManager = new DrizzleTxManager(),
   ) {}
 
-  async findAllWithTags(authorId: string): Promise<DocWithTags[]> {
-    return this.docsRepo.readAllWithTags(authorId);
+  async getAllPreviews(authorId: string) {
+    return this.docsRepo.findAllPreviews(authorId);
   }
   async find(authorId: string, docId: string): Promise<Doc> {
     const doc = await this.docsRepo.find(authorId, docId);

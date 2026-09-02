@@ -59,12 +59,21 @@ export const docWithTagsUpdateSchema = v.object({
 export type DocWithTagsUpdateInput = v.InferInput<
   typeof docWithTagsUpdateSchema
 >;
-
+export type DocPreview = {
+  id?: string | undefined;
+  title?: string | null | undefined;
+  preview?: string | null | undefined;
+  remark?: string | null | undefined;
+  authorId: string;
+  createdAt?: Date | undefined;
+  updatedAt?: Date | undefined;
+}
 export type DocWithTags = {
   createdAt?: Date | undefined;
   updatedAt?: Date | undefined;
   id?: string | undefined;
   title?: string | null | undefined;
+  preview?: string | null | undefined;
   content: string;
   remark?: string | null | undefined;
   authorId: string;
