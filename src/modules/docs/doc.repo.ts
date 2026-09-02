@@ -31,8 +31,8 @@ export interface DocsRepo {
     docId: string,
     mediaKey: string,
   ): Promise<DocFile | null>;
-  getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
-  getBytesUsed(ownerId: string): Promise<number>
+  findAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
+  getBytesUsed(ownerId: string): Promise<number>;
   dettachFile({
     ownerId,
     docId,
@@ -43,7 +43,7 @@ export interface DocsRepo {
     fileKey: string;
   }): Promise<DocFile | null>;
 
-  getAllSnaps(
+  findAllSnaps(
     authorId: string,
     docId: string,
     limit?: number,
@@ -156,7 +156,10 @@ export class DocsRepository implements DocsRepo {
 
     return file ?? null;
   }
-  async getAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null> {
+  async findAllFiles(
+    ownerId: string,
+    docId: string,
+  ): Promise<DocFile[] | null> {
     const files = await this.db.query.docFilesTable.findMany({
       where: {
         docId,
@@ -168,10 +171,10 @@ export class DocsRepository implements DocsRepo {
 
   async getBytesUsed(ownerId: string): Promise<number> {
     const [totalBytes] = await this.db
-      .select({ value : sum(docFilesTable.size) })
+      .select({ value: sum(docFilesTable.size) })
       .from(docFilesTable)
       .where(eq(docFilesTable.ownerId, ownerId));
-    return Number(totalBytes.value) 
+    return Number(totalBytes.value);
   }
 
   async attachFile({
@@ -234,7 +237,7 @@ export class DocsRepository implements DocsRepo {
     return snap ?? null;
   }
 
-  async getAllSnaps(
+  async findAllSnaps(
     authorId: string,
     docId: string,
     limit?: number,

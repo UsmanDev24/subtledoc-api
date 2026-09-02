@@ -224,7 +224,7 @@ export class DocsService {
     limit?: number,
     offset?: number,
   ) {
-    const snaps = await this.docsRepo.getAllSnaps(
+    const snaps = await this.docsRepo.findAllSnaps(
       authorId,
       docId,
       limit,
