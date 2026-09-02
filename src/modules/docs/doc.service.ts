@@ -21,6 +21,7 @@ import {
   DocWithTags,
   DocWithTagsInput,
   DocWithTagsUpdateInput,
+  DocPreview,
 } from "./doc.schema";
 import { getBucketSize, getUserStorageLimit } from "../../utils/bucket-limits";
 
@@ -33,14 +34,15 @@ export class DocsService {
   async getAllPreviews(authorId: string) {
     return this.docsRepo.findAllPreviews(authorId);
   }
-  async find(authorId: string, docId: string): Promise<Doc> {
-    const doc = await this.docsRepo.find(authorId, docId);
+
+  async getPreview(authorId: string, docId: string): Promise<DocPreview> {
+    const doc = await this.docsRepo.findPreview(authorId, docId);
     if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${docId}`);
     return doc;
   }
 
-  async readWithTags(authorId: string, docId: string) {
-    const doc = await this.docsRepo.readWithTags(authorId, docId);
+  async getComplete(authorId: string, docId: string) {
+    const doc = await this.docsRepo.findComplete(authorId, docId);
     if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${docId}`);
     return doc;
   }
@@ -48,6 +50,7 @@ export class DocsService {
   async create(input: DocInput): Promise<Doc | null> {
     return this.docsRepo.create(input);
   }
+  
   async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
     return this.txManager.run(async (uow) => {
       const { title, content, remark, authorId, tags } = input;
@@ -64,7 +67,7 @@ export class DocsService {
         await this.attachTags(uow, authorId, doc.id, tags);
       }
 
-      return uow.docsRepo.readWithTags(authorId, doc.id);
+      return uow.docsRepo.findComplete(authorId, doc.id);
     });
   }
 
@@ -73,7 +76,7 @@ export class DocsService {
       const { id, authorId, title, content, remark, tags, takeSnap } = input;
 
       if (takeSnap) {
-        const doc = await uow.docsRepo.find(authorId, id);
+        const doc = await uow.docsRepo.findWithContent(authorId, id);
         if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
         const newSnap = await uow.docsRepo.createSnap({
           docId: id,
@@ -100,7 +103,7 @@ export class DocsService {
         }
       }
 
-      return uow.docsRepo.readWithTags(authorId, id);
+      return uow.docsRepo.findComplete(authorId, id);
     });
   }
 
@@ -140,7 +143,7 @@ export class DocsService {
 
     // Phase 1: reserve quota + validate, no external I/O yet
     await this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.find(input.ownerId, input.docId);
+      const doc = await uow.docsRepo.existsById(input.ownerId, input.docId);
       if (!doc) {
         throw new NotFoundError(`Doc does not exist with Id: ${input.docId}`);
       }
@@ -246,7 +249,7 @@ export class DocsService {
 
   async createSnap(authorId: string, docId: string): Promise<DocSnap | null> {
     return this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.find(authorId, docId);
+      const doc = await uow.docsRepo.findWithContent(authorId, docId);
       if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
       const newSnap = await uow.docsRepo.createSnap({
         docId,
@@ -273,7 +276,7 @@ export class DocsService {
       if (!restoreFrom) throw new NotFoundError("Doc Or Snap does not exist");
 
       if (backup) {
-        const doc = await uow.docsRepo.find(authorId, docId);
+        const doc = await uow.docsRepo.findWithContent(authorId, docId);
         if (!doc) throw new NotFoundError();
 
         await uow.docsRepo.createSnap({

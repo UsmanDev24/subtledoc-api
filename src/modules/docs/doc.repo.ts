@@ -1,4 +1,4 @@
-import { and, eq, sum } from "drizzle-orm";
+import { and, eq, getColumns, sum } from "drizzle-orm";
 import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 
 import {
@@ -16,11 +16,15 @@ import {
   DocFile,
   DocSnapInput,
   DocSnap,
+  DocPreview,
 } from "./doc.schema";
 
 export interface DocsRepo {
-  find(authorId: string, id: string): Promise<Doc | null>;
-  readWithTags(authorId: string, id: string): Promise<DocWithTags | null>;
+  findAllPreviews(authorId: string): Promise<DocPreview[]>;
+  findPreview(authorId: string, id: string): Promise<DocPreview | null>;
+  existsById(id: string, authorId: string): Promise<boolean>;
+  findWithContent(authorId: string, id: string): Promise<Doc | null>
+  findComplete(authorId: string, id: string): Promise<DocWithTags | null>;
   attachFile(input: DocFileInput): Promise<DocFile | null>;
   findFile(
     ownerId: string,
@@ -98,15 +102,8 @@ export class DocsRepository implements DocsRepo {
     });
     return docs;
   }
-  async find(authorId: string, id: string): Promise<Doc | null> {
-    const [doc] = await this.db
-      .select()
-      .from(docsTable)
-      .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)));
-    return doc ?? null;
-  }
 
-  async readWithTags(
+  async findComplete(
     authorId: string,
     id: string,
   ): Promise<DocWithTags | null> {
@@ -118,6 +115,31 @@ export class DocsRepository implements DocsRepo {
       with: { tags: true },
     });
     return doc ?? null;
+  }
+
+  async findPreview(authorId: string, id: string): Promise<DocPreview | null> {
+    const { content, ...docPreview } = getColumns(docsTable);
+    const [doc] = await this.db
+      .select(docPreview)
+      .from(docsTable)
+      .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)));
+    return doc ?? null;
+  }
+
+  async findWithContent(authorId: string, id: string): Promise<Doc | null> {
+    const [doc] = await this.db
+      .select()
+      .from(docsTable)
+      .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)));
+    return doc ?? null;
+  }
+
+  async existsById(authorId: string, id: string): Promise<boolean> {
+    const result = await this.db
+      .select({ id: docsTable.id })
+      .from(docsTable)
+      .where(and(eq(docsTable.id, id), eq(docsTable.authorId, authorId)));
+    return result.length > 0;
   }
 
   async findFile(ownerId: string, docId: string, mediaKey: string) {
