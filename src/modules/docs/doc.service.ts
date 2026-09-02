@@ -76,7 +76,7 @@ export class DocsService {
       const { id, authorId, title, content, remark, tags, takeSnap } = input;
 
       if (takeSnap) {
-        const doc = await uow.docsRepo.findWithContent(authorId, id);
+        const doc = await uow.docsRepo.find(authorId, id);
         if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
         const newSnap = await uow.docsRepo.createSnap({
           docId: id,
@@ -249,7 +249,7 @@ export class DocsService {
 
   async createSnap(authorId: string, docId: string): Promise<DocSnap | null> {
     return this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.findWithContent(authorId, docId);
+      const doc = await uow.docsRepo.find(authorId, docId);
       if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
       const newSnap = await uow.docsRepo.createSnap({
         docId,
@@ -276,7 +276,7 @@ export class DocsService {
       if (!restoreFrom) throw new NotFoundError("Doc Or Snap does not exist");
 
       if (backup) {
-        const doc = await uow.docsRepo.findWithContent(authorId, docId);
+        const doc = await uow.docsRepo.find(authorId, docId);
         if (!doc) throw new NotFoundError();
 
         await uow.docsRepo.createSnap({

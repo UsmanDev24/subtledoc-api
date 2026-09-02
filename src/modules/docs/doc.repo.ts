@@ -23,7 +23,7 @@ export interface DocsRepo {
   findAllPreviews(authorId: string): Promise<DocPreview[]>;
   findPreview(authorId: string, id: string): Promise<DocPreview | null>;
   existsById(id: string, authorId: string): Promise<boolean>;
-  findWithContent(authorId: string, id: string): Promise<Doc | null>
+  find(authorId: string, id: string): Promise<Doc | null>
   findComplete(authorId: string, id: string): Promise<DocWithTags | null>;
   attachFile(input: DocFileInput): Promise<DocFile | null>;
   findFile(
@@ -126,7 +126,7 @@ export class DocsRepository implements DocsRepo {
     return doc ?? null;
   }
 
-  async findWithContent(authorId: string, id: string): Promise<Doc | null> {
+  async find(authorId: string, id: string): Promise<Doc | null> {
     const [doc] = await this.db
       .select()
       .from(docsTable)
