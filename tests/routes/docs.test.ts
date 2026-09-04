@@ -56,7 +56,7 @@ test("should create a doc doc1 with new tags", async () => {
 
 test("should update doc1 ", async () => {
   const res = await app.request(
-    `/api/v1/docs/${doc1.id}`,
+    `/api/v1/docs/${doc1.id}?backup=true`,
     {
       method: "PATCH",
       body: JSON.stringify({
@@ -64,7 +64,6 @@ test("should update doc1 ", async () => {
         authorId: " ",
         id: " ",
         remark: "v2",
-        takeSnap: true,
         tags: undefined, // This will keep previous tags
       }),
       headers: {

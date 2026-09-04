@@ -6,6 +6,7 @@ import {
   docFileParamSchema,
   docIdParamSchema,
   docImageInsertSchema,
+  docPatchQuerySchema,
   docSnapParamSchema,
   docWithTagsInsertSchema,
   docWithTagsUpdateSchema,
@@ -45,13 +46,15 @@ docs
     "/:docId",
     sValidator("param", docIdParamSchema),
     sValidator("json", docWithTagsUpdateSchema),
+    sValidator("query", docPatchQuerySchema),
     async (c) => {
       const data = c.req.valid("json");
       const param = c.req.valid("param");
+      const { withTags, backup } = c.req.valid("query");
       const userId = c.get("user").id;
       data.authorId = userId;
       data.id = param.docId;
-      const updatedDoc = await docSvc.updateWithTags(data);
+      const updatedDoc = await docSvc.updateWithTags(data, backup);
       return c.json(updatedDoc);
     },
   )
@@ -134,7 +137,8 @@ docs
       return c.json(result);
     },
   )
-  .post("/:docId/files/:fileKey/detach",
+  .post(
+    "/:docId/files/:fileKey/detach",
     sValidator("param", docFileParamSchema),
     async (c) => {
       const param = c.req.valid("param");

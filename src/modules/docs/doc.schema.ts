@@ -49,7 +49,6 @@ export type DocWithTagsInput = v.InferInput<typeof docWithTagsInsertSchema>;
 
 export const docWithTagsUpdateSchema = v.object({
   ...docUpdateSchema.entries,
-  takeSnap: v.optional(v.boolean()) ,
   tags: v.optional(
     v.array({
       ...tagInsertSechema,
@@ -201,4 +200,9 @@ export const docFileParamSchema = v.object({
 export const docSnapParamSchema = v.object({
   docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
   snapId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
-})
+});
+
+export const docPatchQuerySchema = v.object({
+  withTags: v.optional(v.pipe(v.string(), v.toBoolean())),
+  backup: v.optional(v.pipe(v.string(), v.toBoolean())),
+});

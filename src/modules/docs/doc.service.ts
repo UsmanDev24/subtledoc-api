@@ -82,9 +82,9 @@ export class DocsService {
     backup: boolean | undefined,
   ) {
     const { completeDoc, newSnap } = await this.txManager.run(async (uow) => {
-      const { id, authorId, title, tags, content, preview, remark, takeSnap } = input;
+      const { id, authorId, title, tags, content, preview, remark } = input;
       let newSnap;
-      if (takeSnap) {
+      if (backup === true) {
         const doc = await uow.docsRepo.find(authorId, id);
         if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
         newSnap = await uow.docsRepo.createSnap({
