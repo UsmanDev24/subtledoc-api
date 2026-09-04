@@ -1,16 +1,14 @@
 import app from "../../src/app";
 
 import { test, describe, expect, beforeAll } from "bun:test";
-import {
-  type DocWithTags,
-} from "../../src/modules/docs/doc.schema";
+import { type DocWithTags } from "../../src/modules/docs/doc.schema";
 import { genSession } from "../helpers/signup";
 
 let COOKIES: string;
 
-beforeAll( async () => {
-  COOKIES = await genSession()
-})
+beforeAll(async () => {
+  COOKIES = await genSession();
+});
 
 let doc1: DocWithTags;
 let doc2: DocWithTags;
@@ -19,8 +17,6 @@ let tags1: {
   id?: string | undefined | null;
   authorId?: string | undefined | null;
 }[] = [];
-
-
 
 test("should create a doc doc1 with new tags", async () => {
   const res = await app.request("/api/v1/docs", {
@@ -52,40 +48,34 @@ test("should create a doc doc1 with new tags", async () => {
   expect(res.status).toBe(200);
 });
 
-
-
 test("should update doc1 ", async () => {
-  const res = await app.request(
-    `/api/v1/docs/${doc1.id}?backup=true`,
-    {
-      method: "PATCH",
-      body: JSON.stringify({
-        content: "I updated it for first time",
-        authorId: " ",
-        id: " ",
-        remark: "v2",
-        tags: undefined, // This will keep previous tags
-      }),
-      headers: {
-        "Content-Type": "application/json",
-        Cookie: COOKIES,
-      },
+  const res = await app.request(`/api/v1/docs/${doc1.id}?backup=true`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      content: "I updated it for first time",
+      authorId: " ",
+      id: " ",
+      remark: "v2",
+      tags: undefined, // This will keep previous tags
+    }),
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: COOKIES,
     },
-  );
-  const resJson =await res.json()
-  expect(resJson.remark).toBe("v2")
+  });
+  const resJson = await res.json();
+  expect(resJson.remark).toBe("v2");
   expect(res.status).toBe(200);
 });
-
 
 test("should restore doc1 to snap1", async () => {
   const getSanps = await app.request(`/api/v1/docs/${doc1.id}/snaps`, {
     method: "GET",
-      headers: {
-        Cookie: COOKIES,
-      },
-  })
-  
+    headers: {
+      Cookie: COOKIES,
+    },
+  });
+
   const snaps = await getSanps.json();
   // As now only one snap is taken
   const res = await app.request(
@@ -100,35 +90,28 @@ test("should restore doc1 to snap1", async () => {
   expect(res.status).toBe(200);
 });
 
-
 test("should get orignal doc1 v1", async () => {
-  const res = await app.request(
-    "/api/v1/docs/"+doc1.id,
-    {
-      method: "GET",
-      headers: {
-        Cookie: COOKIES,
-      },
+  const res = await app.request("/api/v1/docs/" + doc1.id, {
+    method: "GET",
+    headers: {
+      Cookie: COOKIES,
     },
-  );
+  });
   const doc = await res.json();
   //console.log(doc)
-  expect(doc.remark).toBe("v1")
-  expect(res.status).toBe(200)
+  expect(doc.remark).toBe("v1");
+  expect(res.status).toBe(200);
 });
 
 test("should get doc1 all snaps", async () => {
-  const res = await app.request(
-    `/api/v1/docs/${doc1.id}/snaps?limit=4`,
-    {
-      method: "GET",
-      headers: {
-        Cookie: COOKIES,
-      },
+  const res = await app.request(`/api/v1/docs/${doc1.id}/snaps?limit=4`, {
+    method: "GET",
+    headers: {
+      Cookie: COOKIES,
     },
-  );
-  const snaps = await res.json()
-  expect(snaps).toHaveLength(2)
+  });
+  const snaps = await res.json();
+  expect(snaps).toHaveLength(2);
   expect(res.status).toBe(200);
 });
 
@@ -195,8 +178,8 @@ test("Should Update doc with Existing Tags and double tags Input", async () => {
 
 test("should attach file to doc", async () => {
   const formData = new FormData();
-  const image1 = Bun.file("tests/test-assets/unsplash-test-4.jpg")
-  console.log("Image 1 size: ",image1.size)
+  const image1 = Bun.file("tests/test-assets/unsplash-test-4.jpg");
+  console.log("Image 1 size: ", image1.size);
   formData.append("file", image1, "unsplash-test-4.jpg");
   const res = await app.request(`/api/v1/docs/${doc2.id}/files/images`, {
     method: "POST",
@@ -221,8 +204,8 @@ test("should attach file to doc", async () => {
 
 test("should get 'User Quota Exceeded Error' while attaching 2nd Image", async () => {
   const formData = new FormData();
-  const image1 = Bun.file("tests/test-assets/unsplash-test-5.jpg")
-  console.log("Image 2 size: ",image1.size)
+  const image1 = Bun.file("tests/test-assets/unsplash-test-5.jpg");
+  console.log("Image 2 size: ", image1.size);
   formData.append("file", image1, "unsplash-test-1.jpg");
   const res = await app.request(`/api/v1/docs/${doc2.id}/files/images`, {
     method: "POST",
@@ -231,12 +214,11 @@ test("should get 'User Quota Exceeded Error' while attaching 2nd Image", async (
       Cookie: COOKIES,
     },
   });
-  
-  
+
   expect(res.status).toBe(507);
 });
 test("should delete doc2 with all files and tags", async () => {
-  const res = await app.request("/api/v1/docs/"+doc2.id, {
+  const res = await app.request("/api/v1/docs/" + doc2.id, {
     method: "DELETE",
     headers: {
       Cookie: COOKIES,
