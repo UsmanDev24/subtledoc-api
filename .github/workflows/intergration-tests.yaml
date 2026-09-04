@@ -22,7 +22,14 @@ jobs:
       
       s3:
         image: ministackorg/ministack:latest
-        
+      redis:
+        image: redis:alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 4s
+          --health-timeout 2s
+          --health-retries 2
+
     steps:
       - name: Check out repository code
         uses: actions/checkout@v6
@@ -48,4 +55,5 @@ jobs:
           DOTENV_PRIVATE_KEY_TEST: ${{ secrets.DOTENV_PRIVATE_KEY_TEST }}
           DATABASE_URL: postgresql://test:pass1234@postgres:5432/test?schema=public
           OCI_ENDPOINT: http://s3:4566
+          REDIS_URL: redis://redis:6379
           HONO_LOGGER: "true"
