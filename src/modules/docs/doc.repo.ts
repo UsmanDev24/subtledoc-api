@@ -17,6 +17,7 @@ import {
   DocSnapInput,
   DocSnap,
   DocPreview,
+  DocSnapPreview,
 } from "./doc.schema";
 
 export interface DocsRepo {
@@ -48,7 +49,7 @@ export interface DocsRepo {
     docId: string,
     limit?: number,
     offset?: number,
-  ): Promise<DocSnap[] | null>;
+  ): Promise<DocSnapPreview[] | null>;
 
   findSnap({
     authorId,
@@ -64,7 +65,7 @@ export interface DocsRepo {
     content,
     remark,
     authorId,
-  }: DocSnapInput): Promise<DocSnap | null>;
+  }: DocSnapInput): Promise<DocSnap>;
   restoreSnap({
     authorId,
     docId,
@@ -88,6 +89,13 @@ export interface DocsRepo {
     authorId,
   }: DocUpdateInput): Promise<Doc | null>;
   destroy(id: string, authorId: string): Promise<Doc | null>;
+
+  setSnapPreviews?(authorId: string,
+    docId: string,
+    snap: DocSnapPreview): Promise<void>;
+  setDocPreviews?(authorId: string, doc: DocPreview): Promise<void>;
+  delDocsCache?(authorId: string, docId: string): Promise<void>;
+  destroyAllCache?(authorId: string, docId: string): Promise<void>;
 }
 
 export class DocsRepository implements DocsRepo {
@@ -242,11 +250,14 @@ export class DocsRepository implements DocsRepo {
     docId: string,
     limit?: number,
     offset?: number,
-  ): Promise<DocSnap[] | null> {
+  ): Promise<DocSnapPreview[] | null> {
     const snaps = await this.db.query.docsSnapsTable.findMany({
       where: {
         docId,
         authorId,
+      },
+      columns: {
+        content: false
       },
       offset,
       limit,
@@ -259,7 +270,7 @@ export class DocsRepository implements DocsRepo {
     content,
     remark,
     authorId,
-  }: DocSnapInput): Promise<DocSnap | null> {
+  }: DocSnapInput): Promise<DocSnap> {
     const [newSnap] = await this.db
       .insert(docsSnapsTable)
       .values({
@@ -310,7 +321,6 @@ export class DocsRepository implements DocsRepo {
     const docToTags = await this.db
       .insert(docsToTagsTable)
       .values(input)
-      .onConflictDoNothing()
       .returning();
     return docToTags;
   }
@@ -326,6 +336,7 @@ export class DocsRepository implements DocsRepo {
     title,
     content,
     remark,
+    preview,
     authorId,
   }: DocInput): Promise<Doc | null> {
     const [newDoc] = await this.db
@@ -334,6 +345,7 @@ export class DocsRepository implements DocsRepo {
         title,
         content,
         remark,
+        preview,
         authorId,
       })
       .returning();
@@ -346,10 +358,11 @@ export class DocsRepository implements DocsRepo {
     content,
     remark,
     authorId,
+    preview,
   }: DocUpdateInput): Promise<Doc | null> {
     const [updatedDoc] = await this.db
       .update(docsTable)
-      .set({ title, content, remark })
+      .set({ title, content, remark,  preview })
       .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)))
       .returning();
     return updatedDoc ?? null;

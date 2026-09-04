@@ -31,7 +31,7 @@ export const docUpdateSchema = createUpdateSchema(docsTable, {
   authorId: v.pipe(v.string()),
   id: v.pipe(v.string()), // while updating docId is required
 });
-export type DocUpdateInput = v.InferInput<typeof docUpdateSchema>
+export type DocUpdateInput = v.InferInput<typeof docUpdateSchema>;
 
 // ============================================================================
 // 2. DOCS WITH TAGS
@@ -60,18 +60,18 @@ export type DocWithTagsUpdateInput = v.InferInput<
   typeof docWithTagsUpdateSchema
 >;
 export type DocPreview = {
-  id?: string | undefined;
+  id: string;
   title?: string | null | undefined;
   preview?: string | null | undefined;
   remark?: string | null | undefined;
   authorId: string;
   createdAt?: Date | undefined;
   updatedAt?: Date | undefined;
-}
+};
 export type DocWithTags = {
   createdAt?: Date | undefined;
   updatedAt?: Date | undefined;
-  id?: string | undefined;
+  id: string;
   title?: string | null | undefined;
   preview?: string | null | undefined;
   content: string;
@@ -109,12 +109,20 @@ export type DocFileInput = v.InferInput<typeof docfileInsertSchema>;
 
 export const docSnapSelectSchema = createSelectSchema(docsSnapsTable);
 export type DocSnap = v.InferOutput<typeof docSnapSelectSchema>;
+export type DocSnapPreview = {
+  id: string;
+  preview: string | null;
+  remark: string | null;
+  docId: string;
+  authorId: string;
+  createdAt: Date | null;
+};
 
 export const docSnapInsertSchema = createInsertSchema(docsSnapsTable, {
   authorId: v.pipe(v.string()),
-  docId: v.pipe(v.string())
+  docId: v.pipe(v.string()),
 });
-export type DocSnapInput = v.InferInput<typeof docSnapInsertSchema>
+export type DocSnapInput = v.InferInput<typeof docSnapInsertSchema>;
 
 // ============================================================================
 // 5. ASSETS & UPLOADS (Images & Documents)
@@ -134,9 +142,9 @@ export const docImageInsertSchema = v.object({
     v.file(),
     v.mimeType(
       [...ALLOWED_IMAGE_MIME_TYPES],
-      "Invalid image format. Allowed: PNG, JPG, WEBP, GIF, SVG."
+      "Invalid image format. Allowed: PNG, JPG, WEBP, GIF, SVG.",
     ),
-    v.maxSize(3 * 1024 * 1024, "Image must be under 3 MB.")
+    v.maxSize(3 * 1024 * 1024, "Image must be under 3 MB."),
   ),
   remark: v.optional(v.string()),
 });
@@ -182,13 +190,13 @@ export const docDocumentInsertSchema = v.object({
 });
 
 export const docIdParamSchema = v.object({
-  docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID"))
-}) 
+  docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
+});
 
 export const docFileParamSchema = v.object({
   docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
-  fileKey: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID"))
-})
+  fileKey: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
+});
 
 export const docSnapParamSchema = v.object({
   docId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),

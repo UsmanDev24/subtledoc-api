@@ -53,12 +53,13 @@ export class DocsService {
   
   async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
     return this.txManager.run(async (uow) => {
-      const { title, content, remark, authorId, tags } = input;
+      const { title, content, preview, remark, authorId, tags } = input;
 
       const doc = await uow.docsRepo.create({
         title,
         content,
         remark,
+        preview,
         authorId,
       });
       if (!doc) return null;
@@ -90,6 +91,7 @@ export class DocsService {
         id,
         authorId,
         title,
+        preview : input.preview,
         content,
         remark,
       });
