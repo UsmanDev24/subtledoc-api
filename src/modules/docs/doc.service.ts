@@ -12,7 +12,7 @@ import {
 } from "../../utils/custom-errors";
 import { DrizzleTxManager, UnitOfWork } from "../shared/drizzle-tx-manager";
 import * as v from "valibot";
-import { DocsRepository } from "./doc.repo";
+import { DocsRepo, DocsRepository } from "./doc.repo";
 import {
   DocSnap,
   DocFileInput,
@@ -24,10 +24,15 @@ import {
   DocPreview,
 } from "./doc.schema";
 import { getBucketSize, getUserStorageLimit } from "../../utils/bucket-limits";
+import { DocsCacheRepository } from "./doc.cache";
+
+const CACHE_ENABLED = process.env.CACHE_ENABLED === "true";
 
 export class DocsService {
   constructor(
-    private docsRepo = new DocsRepository(),
+    private docsRepo: DocsRepo = CACHE_ENABLED
+      ? new DocsCacheRepository()
+      : new DocsRepository(),
     private txManager = new DrizzleTxManager(),
   ) {}
 
@@ -50,7 +55,7 @@ export class DocsService {
   async create(input: DocInput): Promise<Doc | null> {
     return this.docsRepo.create(input);
   }
-  
+
   async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
     return this.txManager.run(async (uow) => {
       const { title, content, preview, remark, authorId, tags } = input;
@@ -72,14 +77,17 @@ export class DocsService {
     });
   }
 
-  async updateWithTags(input: DocWithTagsUpdateInput) {
-    return this.txManager.run(async (uow) => {
-      const { id, authorId, title, content, remark, tags, takeSnap } = input;
-
+  async updateWithTags(
+    input: DocWithTagsUpdateInput,
+    backup: boolean | undefined,
+  ) {
+    const { completeDoc, newSnap } = await this.txManager.run(async (uow) => {
+      const { id, authorId, title, tags, content, preview, remark, takeSnap } = input;
+      let newSnap;
       if (takeSnap) {
         const doc = await uow.docsRepo.find(authorId, id);
         if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
-        const newSnap = await uow.docsRepo.createSnap({
+        newSnap = await uow.docsRepo.createSnap({
           docId: id,
           content: doc.content,
           remark: doc.remark,
@@ -91,7 +99,7 @@ export class DocsService {
         id,
         authorId,
         title,
-        preview : input.preview,
+        preview,
         content,
         remark,
       });
@@ -105,8 +113,30 @@ export class DocsService {
         }
       }
 
-      return uow.docsRepo.findComplete(authorId, id);
+      const completeDoc = await uow.docsRepo.findComplete(authorId, id);
+      return { completeDoc, newSnap };
     });
+
+    if (
+      completeDoc &&
+      this.docsRepo.setDocPreviews &&
+      this.docsRepo.setSnapPreviews &&
+      this.docsRepo.delDocsCache
+    ) {
+      const { content, tags, ...docPreview } = completeDoc;
+      await this.docsRepo.delDocsCache(input.authorId, input.id);
+      await this.docsRepo.setDocPreviews(input.authorId, docPreview);
+      if (newSnap) {
+        const { content, ...snapPreview } = newSnap;
+        await this.docsRepo.setSnapPreviews(
+          input.authorId,
+          input.id,
+          snapPreview,
+        );
+      }
+    }
+
+    return completeDoc;
   }
 
   private async attachTags(
@@ -129,7 +159,7 @@ export class DocsService {
       newAndExisTags.map((v) => ({ tagId: v.id, docId })),
     );
   }
-  
+
   async getFileUrl(ownerId: string, docId: string, fileKey: string) {
     const file = await this.docsRepo.findFile(ownerId, docId, fileKey);
     if (!file) throw new NotFoundError();
@@ -249,18 +279,24 @@ export class DocsService {
     return snap;
   }
 
-  async createSnap(authorId: string, docId: string): Promise<DocSnap | null> {
-    return this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.find(authorId, docId);
-      if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
-      const newSnap = await uow.docsRepo.createSnap({
-        docId,
-        content: doc.content,
-        remark: doc.remark,
-        authorId,
-      });
-      return newSnap;
-    });
+  async createSnap(authorId: string, docId: string) {
+    const { content, ...snapPreview } = await this.txManager.run(
+      async (uow) => {
+        const doc = await uow.docsRepo.find(authorId, docId);
+        if (!doc)
+          throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
+        const newSnap = await uow.docsRepo.createSnap({
+          docId,
+          content: doc.content,
+          remark: doc.remark,
+          authorId,
+        });
+        return newSnap;
+      },
+    );
+    if (this.docsRepo.setSnapPreviews)
+      await this.docsRepo.setSnapPreviews(authorId, docId, snapPreview);
+    return { ...snapPreview, content };
   }
 
   async restoreSnap(
@@ -269,19 +305,19 @@ export class DocsService {
     snapId: string,
     backup: boolean | undefined,
   ) {
-    return this.txManager.run(async (uow) => {
+    const { restored, newSnap } = await this.txManager.run(async (uow) => {
       const restoreFrom = await uow.docsRepo.findSnap({
         authorId,
         docId,
         snapId,
       });
       if (!restoreFrom) throw new NotFoundError("Doc Or Snap does not exist");
-
+      let newSnap;
       if (backup) {
         const doc = await uow.docsRepo.find(authorId, docId);
         if (!doc) throw new NotFoundError();
 
-        await uow.docsRepo.createSnap({
+        newSnap = await uow.docsRepo.createSnap({
           docId,
           content: doc.content,
           remark: doc.remark,
@@ -295,8 +331,23 @@ export class DocsService {
         content: restoreFrom.content,
         remark: restoreFrom.remark,
       });
-      return restored;
+      return { restored, newSnap };
     });
+    if (
+      restored &&
+      this.docsRepo.setDocPreviews &&
+      this.docsRepo.setSnapPreviews &&
+      this.docsRepo.delDocsCache
+    ) {
+      const { content, ...docPreview } = restored;
+      await this.docsRepo.delDocsCache(authorId, docId);
+      await this.docsRepo.setDocPreviews(authorId, docPreview);
+      if (newSnap) {
+        const { content, ...snapPreview } = newSnap;
+        await this.docsRepo.setSnapPreviews(authorId, docId, snapPreview);
+      }
+    }
+    return restored;
   }
 
   async destroy(authorId: string, docId: string) {
@@ -312,7 +363,8 @@ export class DocsService {
       }
       return doc;
     });
-
+    if (this.docsRepo.destroyAllCache)
+      await this.docsRepo.destroyAllCache(authorId, docId);
     return doc;
   }
 }
