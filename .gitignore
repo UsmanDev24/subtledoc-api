@@ -15,17 +15,14 @@ logs
 _.log
 report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
-# dotenv environment variable files
-# caches
 .eslintcache
 .cache
 *.tsbuildinfo
 
-# IntelliJ based IDEs
 .idea
 .vscode
+ministack-data
 
-# Finder (MacOS) folder config
 .DS_Store
 .env.keys
 /generated/prisma
@@ -33,3 +30,5 @@ src/public
 src/generated/prisma
 test.html
 learn.js
+cat.doc
+secrets.env
