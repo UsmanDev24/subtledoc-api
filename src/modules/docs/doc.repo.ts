@@ -269,6 +269,7 @@ export class DocsRepository implements DocsRepo {
     docId,
     content,
     remark,
+    preview,
     authorId,
   }: DocSnapInput): Promise<DocSnap> {
     const [newSnap] = await this.db
@@ -277,6 +278,7 @@ export class DocsRepository implements DocsRepo {
         authorId,
         docId,
         content,
+        preview,
         remark,
       })
       .returning();
@@ -306,7 +308,7 @@ export class DocsRepository implements DocsRepo {
       if (restoreFrom) {
         const [restored] = await tx
           .update(docsTable)
-          .set({ content: restoreFrom.content, remark: restoreFrom.remark })
+          .set({ content: restoreFrom.content, remark: restoreFrom.remark, preview:restoreFrom.preview })
           .where(and(eq(docsTable.id, docId), eq(docsTable.authorId, authorId)))
           .returning();
         return restored;

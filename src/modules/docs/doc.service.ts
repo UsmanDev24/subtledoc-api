@@ -91,6 +91,7 @@ export class DocsService {
           docId: id,
           content: doc.content,
           remark: doc.remark,
+          preview: doc.preview,
           authorId,
         });
       }
@@ -289,6 +290,7 @@ export class DocsService {
           docId,
           content: doc.content,
           remark: doc.remark,
+          preview: doc.preview,
           authorId,
         });
         return newSnap;
@@ -321,6 +323,7 @@ export class DocsService {
           docId,
           content: doc.content,
           remark: doc.remark,
+          preview: doc.preview,
           authorId,
         });
       }
@@ -329,6 +332,7 @@ export class DocsService {
         authorId,
         id: docId,
         content: restoreFrom.content,
+        preview: restoreFrom.preview,
         remark: restoreFrom.remark,
       });
       return { restored, newSnap };
