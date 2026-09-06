@@ -348,7 +348,8 @@ describe("Document API - Aggressive Cache & Snapshot Testing", () => {
     expect(snaps).toHaveLength(2);
     console.log(snaps)
     // Capture initial snapshot ID (v1 state) for restore test
-    initialSnapId = snaps[0].id;
+    // snaps are returned in desending order with latest first
+    initialSnapId = snaps[1].id;
   });
 
   // 6. RESTORE SNAPSHOT & TEST CACHE OVERWRITE
