@@ -58,32 +58,32 @@ export const docWithTagsUpdateSchema = v.object({
 export type DocWithTagsUpdateInput = v.InferInput<
   typeof docWithTagsUpdateSchema
 >;
+export type d = v.InferOutput<typeof docWithTagsInsertSchema>;
+
 export type DocPreview = {
+  createdAt: Date;
+  updatedAt: Date;
   id: string;
-  title?: string | null | undefined;
-  preview?: string | null | undefined;
-  remark?: string | null | undefined;
+  title: string | null;
+  preview: string | null;
+  remark: string | null;
   authorId: string;
-  createdAt?: Date | undefined;
-  updatedAt?: Date | undefined;
 };
+
 export type DocWithTags = {
-  createdAt?: Date | undefined;
-  updatedAt?: Date | undefined;
+  createdAt: Date;
+  updatedAt: Date;
   id: string;
-  title?: string | null | undefined;
-  preview?: string | null | undefined;
+  title: string | null;
   content: string;
-  remark?: string | null | undefined;
+  preview: string | null;
+  remark: string | null;
   authorId: string;
-  tags?:
-    | {
-        name: string;
-        id?: string | undefined | null;
-        authorId?: string | undefined | null;
-      }[]
-    | undefined
-    | [];
+  tags: {
+    name: string;
+    id: string;
+    authorId: string;
+  }[];
 };
 
 // ============================================================================
@@ -114,7 +114,7 @@ export type DocSnapPreview = {
   remark: string | null;
   docId: string;
   authorId: string;
-  createdAt: Date | null;
+  createdAt: Date;
 };
 
 export const docSnapInsertSchema = createInsertSchema(docsSnapsTable, {
