@@ -36,6 +36,7 @@ export const tagsTable = p.pgTable("tags", {
   id: p.uuid().primaryKey().default(sql`uuidv7()`),
   name: p.varchar().notNull(),
   authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
+  ...timestamps
 }, t => [
   p.unique().on(t.authorId, t.name).nullsNotDistinct(),
 ]);
@@ -44,9 +45,11 @@ export const docsToTagsTable = p.pgTable(
   "docs_to_tags", {
   docId: p.uuid().references(() => docsTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
   tagId : p.uuid().references(() => tagsTable.id, { onDelete: "cascade", onUpdate: "cascade", }).notNull(),
+  createdAt: p.timestamp({ withTimezone: true }).defaultNow().notNull(),
 },
   (t) => [
-    p.primaryKey({name: "docs_to_tags_id", columns: [t.docId, t.tagId]}),
-    p.index().on(t.tagId)
+    p.primaryKey({name: "docs_to_tags_id", columns: [t.tagId, t.docId]}),
+    p.index().on(t.docId, t.createdAt.asc()),
+    p.index().on(t.tagId, t.createdAt.desc()),
   ],
 );
