@@ -2,12 +2,23 @@ import { defineRelations } from "drizzle-orm";
 import * as schema from "./schema/index";
 
 export const relations = defineRelations(schema, (r) => ({
+  docsToTagsTable: {
+    doc: r.one.docsTable({
+      from: r.docsToTagsTable.docId,
+      to: r.docsTable.id
+    }),
+    tag: r.one.tagsTable({
+      from : r.docsToTagsTable.tagId,
+      to: r.tagsTable.id
+    })
+  },
   tagsTable: {
     author: r.one.usersTable({
       from: r.tagsTable.authorId,
       to: r.usersTable.id,
     }),
     docs: r.many.docsTable(),
+    docsToTags: r.many.docsToTagsTable(),
   },
   docFilesTable: {
     owner: r.one.usersTable({
@@ -29,7 +40,8 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.tagsTable.id.through(r.docsToTagsTable.tagId),
     }),
     snaps: r.many.docsSnapsTable(),
-    files: r.many.docFilesTable()
+    files: r.many.docFilesTable(),
+    docsToTags: r.many.docsToTagsTable(),
   },
 
   docsSnapsTable: {
