@@ -97,6 +97,8 @@ describe("Document API - CRUD, Tags & Snapshots", () => {
       tags: [
         { name: "good-first-tags", authorId: "" },
         { name: "test-tag", authorId: "" },
+        { name: "Books", authorId: ''},
+        { name: "books", authorId: ''},
       ],
     });
 
@@ -180,10 +182,9 @@ describe("Document API - CRUD, Tags & Snapshots", () => {
         ...doc1Tags,
         ...doc1Tags,
         { name: "tag2-for-doc-2", authorId: " " },
-        { name: "tag2-for-doc-2", authorId: " " },
+        { name: "TAG2-For-doc-2", authorId: " " },
       ],
     });
-
     expect(res.status).toBe(200);
   });
 

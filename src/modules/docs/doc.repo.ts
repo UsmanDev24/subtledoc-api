@@ -1,4 +1,4 @@
-import { and, eq, getColumns, sum } from "drizzle-orm";
+import { and, eq, getColumns, inArray, sum } from "drizzle-orm";
 import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 
 import {
@@ -80,6 +80,9 @@ export interface DocsRepo {
     input: { docId: string; tagId: string }[],
   ): Promise<{ docId: string; tagId: string }[] | null>;
   removeAllTags(docId: string): Promise<void>;
+  removeTags(
+    input: string[],
+  ): Promise<{ docId: string; tagId: string }[] | null>;
   create({ title, content, remark, authorId }: DocInput): Promise<Doc | null>;
   update({
     id,
@@ -323,6 +326,16 @@ export class DocsRepository implements DocsRepo {
     const docToTags = await this.db
       .insert(docsToTagsTable)
       .values(input)
+      .returning();
+    return docToTags;
+  }
+  
+  async removeTags(
+    tagIds: string[],
+  ): Promise<{ docId: string; tagId: string }[] | null> {
+    const docToTags = await this.db
+      .delete(docsToTagsTable)
+      .where(inArray(docsToTagsTable.tagId, tagIds))
       .returning();
     return docToTags;
   }

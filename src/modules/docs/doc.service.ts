@@ -79,7 +79,7 @@ export class DocsService {
       if (!doc) return null;
 
       if (tags && tags.length > 0) {
-        await this.attachTags(uow, authorId, doc.id, tags);
+        await this.attachTags(uow, authorId, doc.id, tags, []);
       }
 
       return uow.docsRepo.findComplete(authorId, doc.id);
@@ -93,9 +93,9 @@ export class DocsService {
     const { completeDoc, newSnap } = await this.txManager.run(async (uow) => {
       const { id, authorId, title, tags, content, preview, remark } = input;
       let newSnap;
+      const doc = await uow.docsRepo.findComplete(authorId, id);
+      if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
       if (backup === true) {
-        const doc = await uow.docsRepo.find(authorId, id);
-        if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
         newSnap = await uow.docsRepo.createSnap({
           docId: id,
           content: doc.content,
@@ -115,12 +115,10 @@ export class DocsService {
       });
       if (!updatedDoc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
 
-      // If tags were explicitly provided in input, clear existing and re-attach
+      // If tags were explicitly provided in input
       if (tags !== undefined) {
-        await uow.docsRepo.removeAllTags(updatedDoc.id);
-        if (tags.length > 0) {
-          await this.attachTags(uow, authorId, updatedDoc.id, tags);
-        }
+        if (tags.length === 0) await uow.docsRepo.removeAllTags(doc.id);
+        else await this.attachTags(uow, authorId, doc.id, tags, doc.tags);
       }
 
       const completeDoc = await uow.docsRepo.findComplete(authorId, id);
@@ -153,21 +151,26 @@ export class DocsService {
     uow: UnitOfWork,
     authorId: string,
     docId: string,
-    tags: any[],
+    givenTags: TagInput[],
+    existingTags: ExistingTag[],
   ) {
-    const tagsInput = snitizeTagsInput(tags);
-
-    const newAndExisTags = await uow.tagsRepo.createMany(
-      tagsInput.map((v) => ({ authorId, name: v.name, id: v.id })),
+    const { toAttach, toDetach } = diffTags(
+      existingTags,
+      sanitizeTagsInput(givenTags),
     );
-
-    if (newAndExisTags.length !== tagsInput.length) {
-      throw new NotFoundError("Given Tags Ids Does Not Exit", 404);
-    }
-
-    await uow.docsRepo.addTags(
-      newAndExisTags.map((v) => ({ tagId: v.id, docId })),
+    await uow.docsRepo.removeTags(toDetach.map((t) => t.id));
+    const createdTags = await uow.tagsRepo.createMany(
+      toAttach.map((t) => {
+        return { authorId, name: t.name, id: t.id };
+      }),
     );
+    if (createdTags.length !== toAttach.length) throw new NotFoundError();
+    const attached = await uow.docsRepo.addTags(
+      createdTags.map((t) => {
+        return { docId, tagId: t.id };
+      }),
+    );
+    return attached;
   }
 
   async getFileUrl(ownerId: string, docId: string, fileKey: string) {
@@ -382,29 +385,83 @@ export class DocsService {
   }
 }
 
-function snitizeTagsInput(
-  tagsInput: {
-    id?: string | undefined;
-    name: string;
-    authorId: string;
-  }[],
-) {
-  const snitizeTags: {
-    id?: string | undefined;
-    name: string;
-    authorId: string;
-  }[] = [];
-  tagsInput.reduce((a, v) => {
-    if (v.id && !a.has(v.id) && !a.has(v.name)) {
-      snitizeTags.push({ authorId: v.authorId, id: v.id, name: v.name });
-    } else if (!a.has(v.name)) {
-      snitizeTags.push({ authorId: v.authorId, name: v.name });
-    }
-    v.id ? a.add(v.id) : a.add(v.name);
-    a.add(v.name);
+export function sanitizeTagsInput(tagsInput: TagInput[]): TagInput[] {
+  const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
+  const sanitized: TagInput[] = [];
 
-    return a;
-  }, new Set());
-  return snitizeTags;
+  for (const tag of tagsInput) {
+    const normalizedName = tag.name.trim().toLowerCase();
+
+    // Skip duplicate IDs or duplicate Names
+    if (tag.id && seenIds.has(tag.id)) continue;
+    if (seenNames.has(normalizedName)) continue;
+
+    if (tag.id) seenIds.add(tag.id);
+    seenNames.add(normalizedName);
+
+    sanitized.push(tag);
+  }
+
+  return sanitized;
 }
-const d = new DocsService();
+
+type ExistingTag = {
+  id: string;
+  name: string;
+  authorId: string;
+};
+
+type TagInput = {
+  id?: string | undefined;
+  name: string;
+  authorId: string;
+};
+
+type TagDiffResult = {
+  toAttach: TagInput[];
+  toDetach: ExistingTag[];
+};
+
+export function diffTags(
+  existingTags: ExistingTag[],
+  tagsInput: TagInput[],
+): TagDiffResult {
+  // 1. Index existing tags for O(1) lookups by ID and composite key
+  const existingById = new Map<string, ExistingTag>();
+  const existingByKey = new Map<string, ExistingTag>();
+
+  for (const tag of existingTags) {
+    existingById.set(tag.id, tag);
+    existingByKey.set(`${tag.authorId}:${tag.name.toLowerCase()}`, tag);
+  }
+
+  const matchedExistingIds = new Set<string>();
+  const toAttach: TagInput[] = [];
+
+  // 2. Identify input tags to attach vs existing tags to retain
+  for (const input of tagsInput) {
+    let matchedTag: ExistingTag | undefined;
+
+    if (input.id) {
+      matchedTag = existingById.get(input.id);
+    } else {
+      // Fallback match by authorId + name if input lacks an ID
+      const key = `${input.authorId}:${input.name.toLowerCase()}`;
+      matchedTag = existingByKey.get(key);
+    }
+
+    if (matchedTag) {
+      matchedExistingIds.add(matchedTag.id);
+    } else {
+      toAttach.push(input);
+    }
+  }
+
+  // 3. Any existing tag not matched by the incoming request must be detached
+  const toDetach = existingTags.filter(
+    (tag) => !matchedExistingIds.has(tag.id),
+  );
+
+  return { toAttach, toDetach };
+}
