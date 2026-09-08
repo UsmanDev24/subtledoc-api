@@ -97,14 +97,28 @@ export class TagsRepository {
     authorId: string,
     id: string,
   ): Promise<TagWithDocs | null> {
-    const tagWithDocs = await this.db.query.tagsTable.findFirst({
+    const tag = await this.db.query.tagsTable.findFirst({
       where: {
         id,
         authorId,
       },
-      with: { docs: true },
+      with: {
+        docsToTags: {
+          orderBy: { createdAt: "desc" },
+          columns: {},
+          with: {
+            doc: { columns: { content: false } },
+          },
+        },
+      },
     });
-    return tagWithDocs ?? null;
+    if (!tag) return null;
+    const { docsToTags, ...rest } = tag;
+
+    return {
+      ...rest,
+      docs: docsToTags.map((dt) => dt.doc).filter((doc) => doc !== null),
+    };
   }
 
   async destroy(authorId: string, id: string): Promise<Tag | null> {
