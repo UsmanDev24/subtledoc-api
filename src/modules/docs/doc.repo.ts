@@ -24,7 +24,7 @@ export interface DocsRepo {
   findAllPreviews(authorId: string): Promise<DocPreview[]>;
   findPreview(authorId: string, id: string): Promise<DocPreview | null>;
   existsById(id: string, authorId: string): Promise<boolean>;
-  find(authorId: string, id: string): Promise<Doc | null>
+  find(authorId: string, id: string): Promise<Doc | null>;
   findComplete(authorId: string, id: string): Promise<DocWithTags | null>;
   attachFile(input: DocFileInput): Promise<DocFile | null>;
   findFile(
@@ -93,9 +93,11 @@ export interface DocsRepo {
   }: DocUpdateInput): Promise<Doc | null>;
   destroy(id: string, authorId: string): Promise<Doc | null>;
 
-  setSnapPreviews?(authorId: string,
+  setSnapPreviews?(
+    authorId: string,
     docId: string,
-    snap: DocSnapPreview): Promise<void>;
+    snap: DocSnapPreview,
+  ): Promise<void>;
   setDocPreviews?(authorId: string, doc: DocPreview): Promise<void>;
   delDocsCache?(authorId: string, docId: string): Promise<void>;
   destroyAllCache?(authorId: string, docId: string): Promise<void>;
@@ -270,7 +272,7 @@ export class DocsRepository implements DocsRepo {
         authorId,
       },
       columns: {
-        content: false
+        content: false,
       },
       offset,
       limit,
@@ -321,7 +323,11 @@ export class DocsRepository implements DocsRepo {
       if (restoreFrom) {
         const [restored] = await tx
           .update(docsTable)
-          .set({ content: restoreFrom.content, remark: restoreFrom.remark, preview:restoreFrom.preview })
+          .set({
+            content: restoreFrom.content,
+            remark: restoreFrom.remark,
+            preview: restoreFrom.preview,
+          })
           .where(and(eq(docsTable.id, docId), eq(docsTable.authorId, authorId)))
           .returning();
         return restored;
@@ -339,7 +345,7 @@ export class DocsRepository implements DocsRepo {
       .returning();
     return docToTags;
   }
-  
+
   async removeTags(
     tagIds: string[],
   ): Promise<{ docId: string; tagId: string }[] | null> {
@@ -387,7 +393,7 @@ export class DocsRepository implements DocsRepo {
   }: DocUpdateInput): Promise<Doc | null> {
     const [updatedDoc] = await this.db
       .update(docsTable)
-      .set({ title, content, remark,  preview })
+      .set({ title, content, remark, preview })
       .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)))
       .returning();
     return updatedDoc ?? null;
