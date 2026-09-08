@@ -93,6 +93,31 @@ export class TagsRepository {
       return [...existingTags, ...newTags];
     });
   }
+
+  async findDocIds(authorId: string, tagId: string): Promise<string[]> {
+    const result = await this.db.query.tagsTable.findFirst({
+      where: {
+        id: tagId,
+        authorId,
+      },
+      with: {
+        docsToTags: {
+          orderBy: { createdAt: "desc" },
+          columns: {},
+          with: {
+            doc: { columns: { id: true } },
+          },
+        },
+      },
+    });
+    if (!result || result.docsToTags.length === 0) return [];
+    const ids = result.docsToTags
+      .map((dt) => dt.doc)
+      .filter((doc) => doc !== null)
+      .map((doc) => doc.id);
+    return ids;
+  }
+
   async readWithDocs(
     authorId: string,
     id: string,
