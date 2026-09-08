@@ -119,13 +119,23 @@ export class DocsRepository implements DocsRepo {
     id: string,
   ): Promise<DocWithTags | null> {
     const doc = await this.db.query.docsTable.findFirst({
-      where: {
-        authorId: authorId,
-        id: id,
+      where: { authorId, id },
+      with: {
+        docsToTags: {
+          orderBy: { createdAt: "asc" },
+          columns: {},
+          with: {
+            tag: { columns: { createdAt: false, updatedAt: false } },
+          },
+        },
       },
-      with: { tags: true },
     });
-    return doc ?? null;
+    if (!doc) return null;
+    const { docsToTags, ...rest } = doc;
+    return {
+      ...rest,
+      tags: docsToTags.map((dt) => dt.tag).filter((tag) => tag !== null),
+    };
   }
 
   async findPreview(authorId: string, id: string): Promise<DocPreview | null> {
