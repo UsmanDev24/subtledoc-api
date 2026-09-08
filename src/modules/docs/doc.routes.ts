@@ -54,6 +54,7 @@ docs
       const userId = c.get("user").id;
       data.authorId = userId;
       data.id = param.docId;
+      if (!data.tags && !backup) return c.json(await docSvc.update(data));
       const updatedDoc = await docSvc.updateWithTags(data, backup);
       return c.json(updatedDoc);
     },

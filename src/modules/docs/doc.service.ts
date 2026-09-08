@@ -22,6 +22,7 @@ import {
   DocWithTagsInput,
   DocWithTagsUpdateInput,
   DocPreview,
+  DocUpdateInput,
 } from "./doc.schema";
 import { getBucketSize, getUserStorageLimit } from "../../utils/bucket-limits";
 import { DocsCacheRepository } from "./doc.cache";
@@ -54,6 +55,14 @@ export class DocsService {
 
   async create(input: DocInput): Promise<Doc | null> {
     return this.docsRepo.create(input);
+  }
+
+  async update(input: DocUpdateInput) {
+    const updatedDoc = await this.docsRepo.update(input);
+    if (!updatedDoc) throw new NotFoundError();
+    if (this.docsRepo.delDocsCache)
+      await this.docsRepo.delDocsCache(input.authorId, input.id);
+    return updatedDoc;
   }
 
   async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
