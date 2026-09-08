@@ -15,30 +15,30 @@ export const tagInsertSechema = createInsertSchema(tagsTable, {
 export const tagUpdateSchema = createUpdateSchema(tagsTable, {
   authorId: v.pipe(v.string()),
   id: v.pipe(v.string()),
-  name: v.pipe(v.string())
-})
+  name: v.pipe(v.string()),
+});
 export const tagParamSchema = v.object({
-  tagId: v.pipe(v.string(), v.uuid())
-})
+  tagId: v.pipe(v.string(), v.uuid()),
+});
+export const tagSelectSchema = createSelectSchema(tagsTable);
 
-export type TagUpdateInput = v.InferInput< typeof tagUpdateSchema>
+export type TagUpdateInput = v.InferInput<typeof tagUpdateSchema>;
 export type TagInput = v.InferInput<typeof tagInsertSechema>;
-export type Tag = {
+export type Tag = v.InferOutput<typeof tagSelectSchema>;
+
+export type TagWithDocs = {
+  createdAt: Date;
+  updatedAt: Date;
   id: string;
   name: string;
   authorId: string;
-};
-export type TagWithDocs = {
-  authorId: string;
   docs: {
     authorId: string;
-    content: string;
     createdAt: Date;
+    preview: string | null;
     id: string;
     remark: string | null;
     title: string | null;
     updatedAt: Date;
   }[];
-  id: string;
-  name: string;
 };
