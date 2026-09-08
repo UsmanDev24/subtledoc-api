@@ -5,7 +5,7 @@ import { type TagInput, type TagUpdateInput } from "./tags.schema";
 export class TagsService {
   constructor(private tagsRepo: TagsRepo = new TagsRepository()) {}
   async getAll(authorId: string) {
-    return this.tagsRepo.getAll(authorId);
+    return this.tagsRepo.findAll(authorId);
   }
 
   async create(input: TagInput) {
@@ -16,7 +16,7 @@ export class TagsService {
   }
 
   async readWithDocs(authorId: string, tagId: string) {
-    const tagWithDocs = await this.tagsRepo.readWithDocs(authorId, tagId);
+    const tagWithDocs = await this.tagsRepo.findWithDocs(authorId, tagId);
     if (!tagWithDocs) throw new NotFoundError();
     return tagWithDocs;
   }

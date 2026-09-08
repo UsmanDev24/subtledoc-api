@@ -159,7 +159,7 @@ export class DocsService {
       sanitizeTagsInput(givenTags),
     );
     await uow.docsRepo.removeTags(toDetach.map((t) => t.id));
-    const createdTags = await uow.tagsRepo.createMany(
+    const createdTags = await uow.tagsRepo.findOrCreateMany(
       toAttach.map((t) => {
         return { authorId, name: t.name, id: t.id };
       }),

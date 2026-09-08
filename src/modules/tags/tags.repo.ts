@@ -6,11 +6,12 @@ import type { TagInput, Tag, TagWithDocs, TagUpdateInput } from "./tags.schema";
 export interface TagsRepo {
   find(authorId: string, id: string): Promise<Tag | null>;
   findByName(authorId: string, name: string): Promise<Tag | null>;
-  getAll(authorId: string): Promise<Tag[] | null>;
+  findAll(authorId: string): Promise<Tag[] | null>;
   create(input: TagInput): Promise<Tag>;
   update(input: TagUpdateInput): Promise<Tag | null>;
-  createMany(input: TagInput[]): Promise<Tag[]>;
-  readWithDocs(authorId: string, id: string): Promise<TagWithDocs | null>;
+  findDocIds(authorId: string, tagId: string): Promise<string[]>
+  findOrCreateMany(input: TagInput[]): Promise<Tag[]>;
+  findWithDocs(authorId: string, id: string): Promise<TagWithDocs | null>;
   destroy(authorId: string, id: string): Promise<Tag | null>;
 }
 
@@ -31,7 +32,7 @@ export class TagsRepository {
     return tag ?? null;
   }
 
-  async getAll(authorId: string): Promise<Tag[] | null> {
+  async findAll(authorId: string): Promise<Tag[] | null> {
     const tags = await this.db.query.tagsTable.findMany({
       where: { authorId },
     });
@@ -58,7 +59,7 @@ export class TagsRepository {
     return tag ?? null;
   }
 
-  async createMany(input: TagInput[]): Promise<Tag[]> {
+  async findOrCreateMany(input: TagInput[]): Promise<Tag[]> {
     return await this.db.transaction(async (tx) => {
       // 1. Separate inputs into items with explicit IDs vs items without IDs
       const itemsWithId = input.filter(
@@ -118,7 +119,7 @@ export class TagsRepository {
     return ids;
   }
 
-  async readWithDocs(
+  async findWithDocs(
     authorId: string,
     id: string,
   ): Promise<TagWithDocs | null> {
