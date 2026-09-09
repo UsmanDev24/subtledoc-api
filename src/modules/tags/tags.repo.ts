@@ -1,7 +1,7 @@
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { db as defaultDb, DBOrTx } from "../../db/drizzle";
 import { tagsTable } from "../../db/schema";
-import type { TagInput, Tag, TagWithDocs, TagUpdateInput } from "./tags.schema";
+import type { TagInput, Tag, TagWithDocs, TagUpdateInput, TagWithDocsIds } from "./tags.schema";
 
 export interface TagsRepo {
   find(authorId: string, id: string): Promise<Tag | null>;
@@ -9,13 +9,13 @@ export interface TagsRepo {
   findAll(authorId: string): Promise<Tag[] | null>;
   create(input: TagInput): Promise<Tag>;
   update(input: TagUpdateInput): Promise<Tag | null>;
-  findDocIds(authorId: string, tagId: string): Promise<string[]>
+  findWithDocIds(authorId: string, tagId: string): Promise<TagWithDocsIds | null>;
   findOrCreateMany(input: TagInput[]): Promise<Tag[]>;
   findWithDocs(authorId: string, id: string): Promise<TagWithDocs | null>;
   destroy(authorId: string, id: string): Promise<Tag | null>;
 }
 
-export class TagsRepository {
+export class TagsRepository implements TagsRepo {
   constructor(private db: DBOrTx = defaultDb) {}
 
   async find(authorId: string, id: string): Promise<Tag | null> {
@@ -95,7 +95,7 @@ export class TagsRepository {
     });
   }
 
-  async findDocIds(authorId: string, tagId: string): Promise<string[]> {
+  async findWithDocIds(authorId: string, tagId: string): Promise<TagWithDocsIds | null> {
     const result = await this.db.query.tagsTable.findFirst({
       where: {
         id: tagId,
@@ -111,12 +111,16 @@ export class TagsRepository {
         },
       },
     });
-    if (!result || result.docsToTags.length === 0) return [];
+    if (!result) return null;
+    const { docsToTags, ...rest } = result;
     const ids = result.docsToTags
       .map((dt) => dt.doc)
       .filter((doc) => doc !== null)
       .map((doc) => doc.id);
-    return ids;
+    return {
+      ...rest,
+      docIds: ids
+    };
   }
 
   async findWithDocs(

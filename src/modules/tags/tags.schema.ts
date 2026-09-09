@@ -42,3 +42,11 @@ export type TagWithDocs = {
     updatedAt: Date;
   }[];
 };
+export type TagWithDocsIds = {
+  createdAt: Date;
+  updatedAt: Date;
+  id: string;
+  name: string;
+  authorId: string;
+  docIds: string[];
+};
