@@ -66,7 +66,7 @@ export class DocsService {
   }
 
   async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
-    return this.txManager.run(async (uow) => {
+    const completeDoc = await this.txManager.run(async (uow) => {
       const { title, content, preview, remark, authorId, tags } = input;
 
       const doc = await uow.docsRepo.create({
@@ -81,9 +81,13 @@ export class DocsService {
       if (tags && tags.length > 0) {
         await this.attachTags(uow, authorId, doc.id, tags, []);
       }
-
       return uow.docsRepo.findComplete(authorId, doc.id);
     });
+    if (completeDoc && this.docsRepo.setDocPreviews) {
+      const { content, tags,  ...docPreview } = completeDoc;
+      await this.docsRepo.setDocPreviews(input.authorId, docPreview);
+    }
+    return completeDoc;
   }
 
   async updateWithTags(
