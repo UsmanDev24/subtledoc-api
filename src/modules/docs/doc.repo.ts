@@ -81,7 +81,7 @@ export interface DocsRepo {
   ): Promise<{ docId: string; tagId: string }[] | null>;
   removeAllTags(docId: string): Promise<void>;
   removeTags(
-    input: string[],
+    input: string[], docId: string
   ): Promise<{ docId: string; tagId: string }[] | null>;
   create({ title, content, remark, authorId }: DocInput): Promise<Doc | null>;
   update({
@@ -348,10 +348,16 @@ export class DocsRepository implements DocsRepo {
 
   async removeTags(
     tagIds: string[],
+    docId: string,
   ): Promise<{ docId: string; tagId: string }[] | null> {
     const docToTags = await this.db
       .delete(docsToTagsTable)
-      .where(inArray(docsToTagsTable.tagId, tagIds))
+      .where(
+        and(
+          inArray(docsToTagsTable.tagId, tagIds),
+          eq(docsToTagsTable.docId, docId),
+        ),
+      )
       .returning();
     return docToTags;
   }
