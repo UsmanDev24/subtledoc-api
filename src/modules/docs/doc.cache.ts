@@ -208,23 +208,31 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
       );
     }
   }
-
-  async delDocsCache(authorId: string, docId: string) {
+  // This will only delete one doc from this.completeDocsKey
+  async delDocCompleteCache(authorId: string, docId: string) {
     const docCompleteKey = this.completeDocsKey(authorId);
     await this.hDelOne(docCompleteKey, docId);
   }
 
-  async destroyAllCache(authorId: string, docId: string) {
-    const docPreviewkey = this.previewsKey(authorId);
-    const snapPreviewskey = this.snapPreviewskey(authorId, docId);
+    
+  async destroyDocCache(authorId: string, docId: string): Promise<void> {
+    const previewsKey = this.previewsKey(authorId);
+    const completeDocsKey = this.completeDocsKey(authorId);
+    const snapPreviewsKey = this.snapPreviewskey(authorId, docId);
+    const completeSnapKey = this.completeSnapKey(authorId, docId);
 
-    await this.cache.unlink([
-      docPreviewkey,
-      snapPreviewskey,
-      this.orderKey(snapPreviewskey),
-      this.orderKey(docPreviewkey),
-      this.completeDocsKey(authorId),
-      this.completeSnapKey(authorId, docId),
+    await Promise.all([
+    
+      this.hDelOne(previewsKey, docId),
+      this.hDelOne(completeDocsKey, docId),
+      
+      this.cache.unlink([
+        snapPreviewsKey,
+        this.orderKey(snapPreviewsKey),
+        completeSnapKey,
+        this.orderKey(completeSnapKey),
+      ]),
     ]);
   }
+
 }

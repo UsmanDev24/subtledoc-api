@@ -60,8 +60,8 @@ export class DocsService {
   async update(input: DocUpdateInput) {
     const updatedDoc = await this.docsRepo.update(input);
     if (!updatedDoc) throw new NotFoundError();
-    if (this.docsRepo.delDocsCache)
-      await this.docsRepo.delDocsCache(input.authorId, input.id);
+    if (this.docsRepo.delDocCompleteCache)
+      await this.docsRepo.delDocCompleteCache(input.authorId, input.id);
     return updatedDoc;
   }
 
@@ -133,10 +133,10 @@ export class DocsService {
       completeDoc &&
       this.docsRepo.setDocPreviews &&
       this.docsRepo.setSnapPreviews &&
-      this.docsRepo.delDocsCache
+      this.docsRepo.delDocCompleteCache
     ) {
       const { content, tags, ...docPreview } = completeDoc;
-      await this.docsRepo.delDocsCache(input.authorId, input.id);
+      await this.docsRepo.delDocCompleteCache(input.authorId, input.id);
       await this.docsRepo.setDocPreviews(input.authorId, docPreview);
       if (newSnap) {
         const { content, ...snapPreview } = newSnap;
@@ -357,10 +357,10 @@ export class DocsService {
       restored &&
       this.docsRepo.setDocPreviews &&
       this.docsRepo.setSnapPreviews &&
-      this.docsRepo.delDocsCache
+      this.docsRepo.delDocCompleteCache
     ) {
       const { content, ...docPreview } = restored;
-      await this.docsRepo.delDocsCache(authorId, docId);
+      await this.docsRepo.delDocCompleteCache(authorId, docId);
       await this.docsRepo.setDocPreviews(authorId, docPreview);
       if (newSnap) {
         const { content, ...snapPreview } = newSnap;
@@ -383,8 +383,8 @@ export class DocsService {
       }
       return doc;
     });
-    if (this.docsRepo.destroyAllCache)
-      await this.docsRepo.destroyAllCache(authorId, docId);
+    if (this.docsRepo.destroyDocCache)
+      await this.docsRepo.destroyDocCache(authorId, docId);
     return doc;
   }
 }

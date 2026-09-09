@@ -99,8 +99,8 @@ export interface DocsRepo {
     snap: DocSnapPreview,
   ): Promise<void>;
   setDocPreviews?(authorId: string, doc: DocPreview): Promise<void>;
-  delDocsCache?(authorId: string, docId: string): Promise<void>;
-  destroyAllCache?(authorId: string, docId: string): Promise<void>;
+  delDocCompleteCache?(authorId: string, docId: string): Promise<void>;
+  destroyDocCache?(authorId: string, docId: string): Promise<void>
 }
 
 export class DocsRepository implements DocsRepo {
