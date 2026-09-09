@@ -34,8 +34,8 @@ tags
   .get("/:tagId", sValidator("param", tagParamSchema), async (c) => {
     const { tagId } = c.req.valid("param");
     const userId = c.get("user").id;
-    const tagWithDocs = await tagsSvc.readWithDocs(userId, tagId);
-    return c.json(tagWithDocs);
+    const tag = await tagsSvc.get(userId, tagId);
+    return c.json(tag);
   })
   .patch(
     "/:tagId",
@@ -60,4 +60,10 @@ tags
     return c.json(deleted);
   });
 
-export {tags as TagsRoutes}
+tags.get("/:tagId/docs", sValidator("param", tagParamSchema), async (c) => {
+  const { tagId } = c.req.valid("param");
+  const userId = c.get("user").id;
+  const tagWithDocs = await tagsSvc.getWithDocs(userId, tagId);
+  return c.json(tagWithDocs);
+});
+export { tags as TagsRoutes };

@@ -8,6 +8,18 @@ export class TagsService {
     return this.tagsRepo.findAll(authorId);
   }
 
+  async get(authorId: string, id: string) {
+    const tag = await this.tagsRepo.find(authorId, id);
+    if (!tag) throw new NotFoundError("Tag Does Not Exist");
+    return tag;
+  }
+
+  async getByName(authorId: string, name: string) {
+    const tag = await this.tagsRepo.findByName(authorId, name);
+    if (!tag) throw new NotFoundError("Tag Does Not Exist");
+    return tag;
+  }
+
   async create(input: TagInput) {
     const newTag = await this.tagsRepo.create(input);
     if (!newTag)
@@ -15,7 +27,7 @@ export class TagsService {
     return newTag;
   }
 
-  async readWithDocs(authorId: string, tagId: string) {
+  async getWithDocs(authorId: string, tagId: string) {
     const tagWithDocs = await this.tagsRepo.findWithDocs(authorId, tagId);
     if (!tagWithDocs) throw new NotFoundError();
     return tagWithDocs;
@@ -27,7 +39,7 @@ export class TagsService {
       if (!updated) throw new NotFoundError();
       return updated;
     } catch (error) {
-      console.error(error)
+      console.error(error);
       throw new BadRequestError("Tag Name Already Exist");
     }
   }
