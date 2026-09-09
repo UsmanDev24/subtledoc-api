@@ -40,7 +40,6 @@ export class TagsCacheRepository extends TagsRepository implements TagsRepo {
     const cacheKey = this.previewsKey(authorId);
     const cached = await this.hGetAllList<DocPreview>(cacheKey, tag.docIds);
     if (cached.length === tag.docIds.length) {
-      console.dir(cached, {depth: null})
       return { ...tag, docs: cached };
     }
 

@@ -1,9 +1,14 @@
 import { BadRequestError, NotFoundError } from "../../utils/custom-errors";
+import { TagsCacheRepository } from "./tags.cache";
 import { TagsRepository, TagsRepo } from "./tags.repo";
 import { type TagInput, type TagUpdateInput } from "./tags.schema";
-
+const CACHE_ENABLED = process.env.CACHE_ENABLED === "true";
 export class TagsService {
-  constructor(private tagsRepo: TagsRepo = new TagsRepository()) {}
+  constructor(
+    private tagsRepo: TagsRepo = CACHE_ENABLED
+      ? new TagsCacheRepository()
+      : new TagsRepository()
+  ) {}
   async getAll(authorId: string) {
     return this.tagsRepo.findAll(authorId);
   }
