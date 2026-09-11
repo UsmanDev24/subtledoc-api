@@ -84,7 +84,7 @@ export class DocsService {
       return uow.docsRepo.findComplete(authorId, doc.id);
     });
     if (completeDoc && this.docsRepo.setDocPreviews) {
-      const { content, tags,  ...docPreview } = completeDoc;
+      const { content, tags, ...docPreview } = completeDoc;
       await this.docsRepo.setDocPreviews(input.authorId, docPreview);
     }
     return completeDoc;
@@ -162,7 +162,13 @@ export class DocsService {
       existingTags,
       sanitizeTagsInput(givenTags),
     );
-    await uow.docsRepo.removeTags(toDetach.map((t) => t.id), docId);
+
+    if (toDetach.length > 0)
+      await uow.docsRepo.removeTags(
+        toDetach.map((t) => t.id),
+        docId,
+      );
+    if (toAttach.length === 0) return null;
     const createdTags = await uow.tagsRepo.findOrCreateMany(
       toAttach.map((t) => {
         return { authorId, name: t.name, id: t.id };
