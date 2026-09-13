@@ -22,6 +22,9 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .idea
 .vscode
 ministack-data
+ministack-data-prod
+ministack-data-dev
+build
 
 .DS_Store
 .env.keys
@@ -32,3 +35,5 @@ test.html
 learn.js
 cat.doc
 secrets.env
+compose.dev-svc.yaml
+compose.prod-svc.yaml
