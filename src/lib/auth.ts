@@ -52,6 +52,13 @@ export const auth = betterAuth({
         returned: true,
         required: false,
       },
+      kdfSalt: {
+        type: "string",
+        required: true,
+        returned: true,
+        input: true,
+        fieldName: "kdfSalt"
+      }
     },
   },
   session: {

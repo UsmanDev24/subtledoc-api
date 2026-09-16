@@ -43,6 +43,13 @@ const auth = betterAuth({
         returned: true,
         required: false,
       },
+      kdfSalt: {
+        type: "string",
+        required: true,
+        returned: true,
+        input: true,
+        fieldName: "kdfSalt"
+      },
       lastName: {
         type: "string",
         input: true,
@@ -141,6 +148,7 @@ test("should create user", async () => {
     email: "user@example.com",
     emailVerified: false,
     password: "password1234",
+    kdfSalt: "justsalt",
     username: "UsER",
   });
   savedUser = await authTest.saveUser({ ...user });

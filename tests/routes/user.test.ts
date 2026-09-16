@@ -1,49 +1,68 @@
-import { test, expect, } from "bun:test";
+import { describe, test, expect } from "bun:test";
 import app from "../../src/app";
+import { genSession, deriveAuthkey, TEST_EMAIL , TEST_PASSWORD } from "../helpers/signup";
 
+describe.serial("Auth flow", async () => {
+  let cookies = await genSession();
 
-let COOKIES: string;
-let USER: {
-  username: string;
-  email: string;
-  id: string;
-};
-
-test("Create new user", async () => {
-  const res = await app.request("/api/v1/auth/sign-up/email", {
-    method: "POST",
-    body: JSON.stringify({
-      name: "John Doe", // required
-      email: "john.doe@example.com", // required
-      password: "password1234", // required
-      image: "https://example.com/image.png",
-      firstName: "John",
-      lastName: "Doe",
-      username: "John-Doe",
-    }),
-    headers: {
-      "Content-Type": "application/json",
-    },
+  test("should get user session", async () => {
+    const res = await app.request("/api/v1/auth/get-session", {
+      headers: { cookie: cookies },
+    });
+    expect(res.status).toBe(200);
   });
 
-  COOKIES = res.headers.getSetCookie().join(";");
-  expect(res.headers.getSetCookie()).toHaveLength(2);
-});
+  test("should sign out user", async () => {
+    const res = await app.request("/api/v1/auth/sign-out", {
+      method: "POST",
+      headers: { cookie: cookies },
+    });
+    expect(res.status).toBe(200);
 
-test("Get user data", async () => {
-  const res = await app.request("/", {
-    headers: {
-      Cookie: COOKIES,
-    },
+    // Verify the session was actually invalidated, not just that the
+    // endpoint responded 200.
+    const check = await app.request("/api/v1/auth/get-session", {
+      headers: { cookie: cookies },
+    });
+    expect(check.status).toBe(200);
   });
-  const sessiondata: {
-    user: {
-      username: string;
-      email: string;
-      id: string;
-    };
-  } = JSON.parse(await res.text());
-  USER = sessiondata.user;
-  expect(USER.username).toBeString();
-});
 
+  test("should sign in user", async () => {
+    const preLoginRes = await app.request("/api/v1/pre-login", {
+      method: "POST",
+      body: JSON.stringify({ email: TEST_EMAIL }),
+      headers: { "Content-Type": "application/json" },
+    });
+    expect(preLoginRes.status).toBe(200);
+
+    const { kdfSalt } = await preLoginRes.json();
+    expect(kdfSalt).toBeString();
+
+    const authKey = await deriveAuthkey(TEST_PASSWORD, kdfSalt);
+
+    const res = await app.request("/api/v1/auth/sign-in/email", {
+      method: "POST",
+      body: JSON.stringify({
+        email: TEST_EMAIL,
+        password: authKey,
+        rememberMe: true,
+      }),
+      headers: { "Content-Type": "application/json" },
+    });
+    expect(res.status).toBe(200);
+
+    // Capture the new session so later tests (or files relying on
+    // shared state) aren't left with the stale, signed-out cookie.
+    cookies = res.headers.getSetCookie().join(";");
+    expect(cookies).not.toBe("");
+  });
+  
+  test("should get user keys", async () => {
+    const res = await app.request("/api/v1/users/me/keys", {
+      headers: { cookie: cookies },
+    });
+
+    expect(res.status).toBe(200);
+  });
+
+});

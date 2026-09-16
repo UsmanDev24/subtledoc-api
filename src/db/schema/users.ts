@@ -7,6 +7,7 @@ export const usersTable = p.pgTable("users", {
   username: p.varchar().unique(),
   displayUsername: p.varchar(),
   usernamekey: p.integer().unique(),
+  kdfSalt: p.varchar().notNull(),
   verified: p.boolean().default(false),
   fullName: p.varchar(),
   firstName: p.varchar(),
@@ -18,6 +19,16 @@ export const usersTable = p.pgTable("users", {
   email: p.varchar().unique(),
   twoFactorEnabled: p.boolean().default(false),
   ...timestamps
+});
+
+export const userKeysTable = p.pgTable("user_keys", {
+  userId: p.uuid().primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+  boxPub: p.varchar({ length: 64 }).notNull(),          // Hex Curve25519 Public Key
+  signPub: p.varchar({ length: 64 }),                   // Hex Ed25519 Public Key
+  kdfSalt: p.varchar({ length: 32 }).notNull(),         // Hex Salt for Argon2id KDF
+  encryptedBoxPriv: p.text().notNull(),                 // Encrypted boxPriv payload
+  boxPrivNonce: p.varchar({ length: 48 }).notNull(),    // 24-byte Hex Nonce
+  ...timestamps,
 });
 
 export const sessionsTable = p.pgTable(
