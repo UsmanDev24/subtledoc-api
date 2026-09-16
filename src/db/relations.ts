@@ -120,9 +120,6 @@ export const relations = defineRelations(schema, (r) => ({
     waitingMembers: r.many.usersToGroupsTable({
       where: { approved: false },
     }),
-    groupDocs: r.many.groupDocsTable(),
-    
-
   },
 
   usersToGroupsTable: {
@@ -133,69 +130,6 @@ export const relations = defineRelations(schema, (r) => ({
     memberDetail: r.one.usersTable({
       from: r.usersToGroupsTable.memberId,
       to: r.usersTable.id,
-    }),
-  },
-
-  groupAdminsThreadsTable: {
-    
-  },
-
-  groupFilesTable: {
-
-  },
-
-  groupDocsThreadsTable: {
-
-  },
-  groupDocFilesTable : {
-
-  },
-
-  groupDocsTable: {
-    content: r.many.groupDocPartsTable(),
-    group: r.one.groupsTable({
-      from: r.groupDocsTable.groupId,
-      to: r.groupsTable.id,
-    }),
-    admin: r.one.usersToGroupsTable({
-      from: r.groupDocsTable.adminId,
-      to: r.usersToGroupsTable.memberId,
-      where: {
-        admin: true,
-      },
-    }),
-  },
-
-  groupDocPartCommentsTable: {
-
-  },
-
-  groupDocPartsTable: {
-    groupDoc: r.one.groupDocsTable({
-      from: r.groupDocPartsTable.groupDocId,
-      to: r.groupDocsTable.id,
-    }),
-    author: r.one.usersToGroupsTable({
-      from: r.groupDocPartsTable.authorId,
-      to: r.usersToGroupsTable.memberId,
-      alias: "groupDoc_author",
-    }),
-    editor: r.one.usersToGroupsTable({
-      from: r.groupDocPartsTable.editedBy,
-      to: r.usersToGroupsTable.memberId,
-      alias: "groupDoc_editor",
-    }),
-    snaps: r.many.groupDocPartSnapsTable(),
-  },
-
-  groupDocPartSnapsTable: {
-    parentdoc: r.one.groupDocPartsTable({
-      from: r.groupDocPartSnapsTable.parentId,
-      to: r.groupDocPartsTable.id,
-    }),
-    editor: r.one.usersToGroupsTable({
-      from: r.groupDocPartSnapsTable.editedBy,
-      to: r.usersToGroupsTable.memberId,
     }),
   },
 }));
