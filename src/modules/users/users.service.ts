@@ -24,7 +24,7 @@ export class UsersService{
     if (!salt) {
       await sodium.ready;
       const rawSalt = sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES);
-      const kdfSalt = sodium.to_hex(rawSalt);
+      const kdfSalt = sodium.to_base64(rawSalt);
       return {
         kdfSalt,
       };

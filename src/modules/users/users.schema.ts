@@ -28,7 +28,6 @@ export type UserKeys = {
   createdAt: Date;
   encryptedBoxPriv: string;
   kdfSalt: string;
-  signPub: string | null;
   updatedAt: Date;
   userId: string;
 };

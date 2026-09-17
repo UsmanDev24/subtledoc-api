@@ -14,9 +14,9 @@ let cachedPayload: Awaited<ReturnType<typeof prepareSignupPayload>> | undefined;
  * path, where the server already has the user's kek-wrapped keypair
  * stored and we just need to re-authenticate.
  */
-export async function deriveAuthkey(password: string, kdfSaltHex: string) {
+export async function deriveAuthkey(password: string, kdfSaltBase64: string) {
   await sodium.ready;
-  const salt = sodium.from_hex(kdfSaltHex);
+  const salt = sodium.from_base64(kdfSaltBase64);
   const masterSecret = sodium.crypto_pwhash(
     sodium.crypto_kdf_KEYBYTES,
     password,
@@ -31,7 +31,7 @@ export async function deriveAuthkey(password: string, kdfSaltHex: string) {
     1, // Subkey ID 1: Authentication
     "authkey_", // Context tag (8 bytes)
     masterSecret,
-    "hex",
+    "base64",
   );
 
   sodium.memzero(masterSecret);
@@ -43,10 +43,13 @@ export async function deriveAuthkey(password: string, kdfSaltHex: string) {
  * salt. Used on sign-up, where we additionally need the KEK to wrap the
  * user's private keypair before sending it to the server.
  */
-export async function deriveClientKeys(password: string, kdfSaltHex: string) {
+export async function deriveClientKeys(
+  password: string,
+  kdfSaltBase64: string,
+) {
   await sodium.ready;
 
-  const salt = sodium.from_hex(kdfSaltHex);
+  const salt = sodium.from_base64(kdfSaltBase64);
 
   // Argon2id Key Derivation -> Master Secret (32 bytes)
   const masterSecret = sodium.crypto_pwhash(
@@ -65,7 +68,7 @@ export async function deriveClientKeys(password: string, kdfSaltHex: string) {
     1, // Subkey ID 1: Authentication
     "authkey_",
     masterSecret,
-    "hex",
+    "base64",
   );
 
   const dataKek = sodium.crypto_kdf_derive_from_key(
@@ -91,7 +94,7 @@ export async function prepareSignupPayload(password: string) {
   await sodium.ready;
 
   const rawSalt = sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES);
-  const kdfSalt = sodium.to_hex(rawSalt);
+  const kdfSalt = sodium.to_base64(rawSalt);
 
   const { authKey, dataKek } = await deriveClientKeys(password, kdfSalt);
 
@@ -110,9 +113,9 @@ export async function prepareSignupPayload(password: string) {
   const payload = {
     authKey,
     kdfSalt,
-    boxPub: sodium.to_hex(keypair.publicKey),
-    encryptedBoxPriv: sodium.to_hex(encryptedBoxPriv),
-    boxPrivNonce: sodium.to_hex(boxPrivNonce),
+    boxPub: sodium.to_base64(keypair.publicKey),
+    encryptedBoxPriv: sodium.to_base64(encryptedBoxPriv),
+    boxPrivNonce: sodium.to_base64(boxPrivNonce),
   };
 
   sodium.memzero(keypair.privateKey);
@@ -120,7 +123,6 @@ export async function prepareSignupPayload(password: string) {
 
   return payload;
 }
-
 
 export async function getPayload() {
   if (!cachedPayload) {
@@ -159,7 +161,7 @@ export async function setUpUserKeys(cookies: string) {
     method: "POST",
     body: JSON.stringify({
       ...payload,
-      userId: ""
+      userId: "",
     }),
     headers: {
       "Content-Type": "application/json",
@@ -173,6 +175,7 @@ export async function genSession() {
   if (cachedCookies) return cachedCookies;
   await db.delete(usersTable);
   cachedCookies = await signup();
-  await setUpUserKeys(cachedCookies);
+  const userkeys = await setUpUserKeys(cachedCookies);
+  if (!userkeys.boxPub) throw new Error("Fail to Setup user keys")
   return cachedCookies;
 }
