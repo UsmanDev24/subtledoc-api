@@ -16,7 +16,7 @@ let cachedPayload: Awaited<ReturnType<typeof prepareSignupPayload>> | undefined;
  */
 export async function deriveAuthkey(password: string, kdfSaltBase64: string) {
   await sodium.ready;
-  const salt = sodium.from_base64(kdfSaltBase64);
+  const salt = from_base64(kdfSaltBase64);
   const masterSecret = sodium.crypto_pwhash(
     sodium.crypto_kdf_KEYBYTES,
     password,
@@ -49,7 +49,7 @@ export async function deriveClientKeys(
 ) {
   await sodium.ready;
 
-  const salt = sodium.from_base64(kdfSaltBase64);
+  const salt = from_base64(kdfSaltBase64);
 
   // Argon2id Key Derivation -> Master Secret (32 bytes)
   const masterSecret = sodium.crypto_pwhash(
@@ -94,7 +94,7 @@ export async function prepareSignupPayload(password: string) {
   await sodium.ready;
 
   const rawSalt = sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES);
-  const kdfSalt = sodium.to_base64(rawSalt);
+  const kdfSalt = to_base64(rawSalt);
 
   const { authKey, dataKek } = await deriveClientKeys(password, kdfSalt);
 
@@ -113,9 +113,9 @@ export async function prepareSignupPayload(password: string) {
   const payload = {
     authKey,
     kdfSalt,
-    boxPub: sodium.to_base64(keypair.publicKey),
-    encryptedBoxPriv: sodium.to_base64(encryptedBoxPriv),
-    boxPrivNonce: sodium.to_base64(boxPrivNonce),
+    boxPub: to_base64(keypair.publicKey),
+    encryptedBoxPriv: to_base64(encryptedBoxPriv),
+    boxPrivNonce: to_base64(boxPrivNonce),
   };
 
   sodium.memzero(keypair.privateKey);
@@ -178,4 +178,11 @@ export async function genSession() {
   const userkeys = await setUpUserKeys(cachedCookies);
   if (!userkeys.boxPub) throw new Error("Fail to Setup user keys")
   return cachedCookies;
+}
+
+function from_base64(base64: string) {
+  return sodium.from_base64(base64, sodium.base64_variants.ORIGINAL)
+} 
+function to_base64(bytes: Uint8Array): string {
+  return sodium.to_base64(bytes, sodium.base64_variants.ORIGINAL);
 }

@@ -23,8 +23,8 @@ export const usersTable = p.pgTable("users", {
 
 export const userKeysTable = p.pgTable("user_keys", {
   userId: p.uuid().primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
-  boxPub: p.varchar({ length: 43 }).notNull(),          // Base64 Curve25519 Public Key
-  kdfSalt: p.varchar({ length: 22 }).notNull(),         // Base64 Salt for Argon2id KDF
+  boxPub: p.varchar({ length: 44 }).notNull(),          // Base64 Curve25519 Public Key
+  kdfSalt: p.varchar({ length: 24 }).notNull(),         // Base64 Salt for Argon2id KDF
   encryptedBoxPriv: p.varchar({length: 64}).notNull(),  // Base64 Encrypted boxPriv string
   boxPrivNonce: p.varchar({ length: 32 }).notNull(),    // 24-byte Base64 Nonce
   ...timestamps,
