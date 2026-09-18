@@ -1,8 +1,9 @@
-import app from "../../src/app";
-
+import { honoApp, appType}  from "../../src/app";
 import { test, describe, expect, beforeAll } from "bun:test";
 import { type DocWithTags } from "../../src/modules/docs/doc.schema";
 import { genSession } from "../helpers/signup";
+import { Hono } from "hono";
+import { decryptDocBody, encryptDocUpdateInput, encryptedDocBody } from "../helpers/crypto";
 
 let COOKIES: string;
 
@@ -10,6 +11,26 @@ beforeAll(async () => {
   COOKIES = await genSession();
 });
 
+class AppWrapper {
+  constructor(private app: appType) {}
+
+  async request(...args: Parameters<Hono['request']>): Promise<Response> {
+    const res = await this.app.request(...args)
+    const originalJson = res.json.bind(res)
+
+    return Object.assign(res, {
+      json: async () => {
+        const data = await originalJson()
+        if (Array.isArray(data)) {
+            return Promise.all(data.map((item) => decryptDocBody(item)));
+        }
+        return decryptDocBody(data)
+      },
+    })
+  }
+}
+
+const app = new AppWrapper(honoApp)
 // ---------------------------------------------------------------------------
 // Request helpers — keep test bodies focused on intent, not fetch boilerplate.
 // ---------------------------------------------------------------------------
@@ -22,15 +43,16 @@ function jsonHeaders() {
   return authHeaders({ "Content-Type": "application/json" });
 }
 
-function createDoc(body: Record<string, unknown>) {
+export async function createDoc(body: Record<string, unknown>) {
+  const docInput = await encryptedDocBody(body)
   return app.request("/api/v1/docs", {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify(docInput),
     headers: jsonHeaders(),
   });
 }
 
-function getDoc(id: string) {
+export async function getDoc(id: string) {
   return app.request(`/api/v1/docs/${id}`, {
     method: "GET",
     headers: authHeaders(),
@@ -44,16 +66,17 @@ function getAllDocs() {
   });
 }
 
-function patchDoc(id: string, body: Record<string, unknown>, backup = false) {
+export async function patchDoc(id: string, body: Record<string, unknown>, backup = false) {
   const query = backup ? "?backup=true" : "";
+  const docUpdateInput = await encryptDocUpdateInput({...body, id: id,})
   return app.request(`/api/v1/docs/${id}${query}`, {
     method: "PATCH",
-    body: JSON.stringify(body),
+    body: JSON.stringify(docUpdateInput),
     headers: jsonHeaders(),
   });
 }
 
-function deleteDoc(id: string) {
+export function deleteDoc(id: string) {
   return app.request(`/api/v1/docs/${id}`, {
     method: "DELETE",
     headers: authHeaders(),
@@ -129,7 +152,6 @@ describe("Document API - CRUD, Tags & Snapshots", () => {
   test("restores doc1 to its first snapshot (back to v1)", async () => {
     const snapsRes = await getSnaps(doc1.id);
     const snaps = await snapsRes.json();
-
     // Only one snapshot exists at this point (taken by the backup=true update above)
     const res = await restoreSnap(doc1.id, snaps[0].id, true);
     expect(res.status).toBe(200);
@@ -256,6 +278,7 @@ describe("Document API - Aggressive Cache & Snapshot Testing", () => {
 
     expect(createRes.status).toBe(200);
     cachedDoc = await createRes.json();
+    console.log(cachedDoc)
     expect(cachedDoc.id).toBeDefined();
 
     // Immediate GET warms the cache entry for the following tests

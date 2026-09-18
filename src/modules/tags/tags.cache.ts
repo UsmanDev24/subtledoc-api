@@ -5,6 +5,7 @@ import { TagsRepository, type TagsRepo } from "./tags.repo";
 import { type TagWithDocs } from "./tags.schema";
 import { DocsCacheRepository } from "../docs/doc.cache";
 import { DocsRepo } from "../docs/doc.repo";
+import { type DocPreview } from "../docs/doc.schema"
 
 const TTL_SECONDS = 60 * 3;
 
@@ -53,12 +54,3 @@ export class TagsCacheRepository extends TagsRepository implements TagsRepo {
   }
 }
 
-type DocPreview = {
-  authorId: string;
-  createdAt: Date;
-  preview: string | null;
-  id: string;
-  remark: string | null;
-  title: string | null;
-  updatedAt: Date;
-};

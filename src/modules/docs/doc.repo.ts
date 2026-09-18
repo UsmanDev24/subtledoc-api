@@ -61,10 +61,14 @@ export interface DocsRepo {
     snapId: string;
   }): Promise<DocSnap | null>;
   createSnap({
-    docId,
+    metadata,
+    metadata_nonce,
     content,
-    remark,
+    content_nonce,
+    key,
+    key_nonce,
     authorId,
+    docId
   }: DocSnapInput): Promise<DocSnap>;
   restoreSnap({
     authorId,
@@ -81,15 +85,27 @@ export interface DocsRepo {
   ): Promise<{ docId: string; tagId: string }[] | null>;
   removeAllTags(docId: string): Promise<void>;
   removeTags(
-    input: string[], docId: string
+    input: string[],
+    docId: string,
   ): Promise<{ docId: string; tagId: string }[] | null>;
-  create({ title, content, remark, authorId }: DocInput): Promise<Doc | null>;
-  update({
-    id,
-    title,
+  create({
+    metadata,
+    metadata_nonce,
     content,
-    remark,
+    content_nonce,
+    key,
+    key_nonce,
     authorId,
+  }: DocInput): Promise<Doc | null>;
+  update({
+    metadata,
+    metadata_nonce,
+    content,
+    content_nonce,
+    key,
+    key_nonce,
+    authorId,
+    id,
   }: DocUpdateInput): Promise<Doc | null>;
   destroy(id: string, authorId: string): Promise<Doc | null>;
 
@@ -100,7 +116,7 @@ export interface DocsRepo {
   ): Promise<void>;
   setDocPreviews?(authorId: string, doc: DocPreview): Promise<void>;
   delDocCompleteCache?(authorId: string, docId: string): Promise<void>;
-  destroyDocCache?(authorId: string, docId: string): Promise<void>
+  destroyDocCache?(authorId: string, docId: string): Promise<void>;
 }
 
 export class DocsRepository implements DocsRepo {
@@ -281,20 +297,26 @@ export class DocsRepository implements DocsRepo {
   }
 
   async createSnap({
-    docId,
+    metadata,
+    metadata_nonce,
     content,
-    remark,
-    preview,
+    content_nonce,
+    key,
+    key_nonce,
     authorId,
+    docId
   }: DocSnapInput): Promise<DocSnap> {
     const [newSnap] = await this.db
       .insert(docsSnapsTable)
       .values({
-        authorId,
-        docId,
+        metadata,
+        metadata_nonce,
         content,
-        preview,
-        remark,
+        content_nonce,
+        key,
+        key_nonce,
+        authorId,
+        docId
       })
       .returning();
     return newSnap;
@@ -310,7 +332,7 @@ export class DocsRepository implements DocsRepo {
     snapId: string;
   }): Promise<Doc | null> {
     const transaction = await this.db.transaction(async (tx) => {
-      const [restoreFrom] = await tx
+      const [snap] = await tx
         .select()
         .from(docsSnapsTable)
         .where(
@@ -320,13 +342,16 @@ export class DocsRepository implements DocsRepo {
             eq(docsSnapsTable.authorId, authorId),
           ),
         );
-      if (restoreFrom) {
+      if (snap) {
         const [restored] = await tx
           .update(docsTable)
           .set({
-            content: restoreFrom.content,
-            remark: restoreFrom.remark,
-            preview: restoreFrom.preview,
+            metadata: snap.metadata,
+            metadata_nonce: snap.metadata_nonce,
+            content: snap.content,
+            content_nonce: snap.content_nonce,
+            key: snap.key,
+            key_nonce: snap.key_nonce
           })
           .where(and(eq(docsTable.id, docId), eq(docsTable.authorId, authorId)))
           .returning();
@@ -370,19 +395,23 @@ export class DocsRepository implements DocsRepo {
   }
 
   async create({
-    title,
+    metadata,
+    metadata_nonce,
     content,
-    remark,
-    preview,
+    content_nonce,
+    key,
+    key_nonce,
     authorId,
   }: DocInput): Promise<Doc | null> {
     const [newDoc] = await this.db
       .insert(docsTable)
       .values({
-        title,
+        metadata,
+        metadata_nonce,
         content,
-        remark,
-        preview,
+        content_nonce,
+        key,
+        key_nonce,
         authorId,
       })
       .returning();
@@ -390,16 +419,18 @@ export class DocsRepository implements DocsRepo {
   }
 
   async update({
-    id,
-    title,
+    metadata,
+    metadata_nonce,
     content,
-    remark,
+    content_nonce,
+    key,
+    key_nonce,
     authorId,
-    preview,
+    id,
   }: DocUpdateInput): Promise<Doc | null> {
     const [updatedDoc] = await this.db
       .update(docsTable)
-      .set({ title, content, remark, preview })
+      .set({ metadata, metadata_nonce, content, content_nonce, key, key_nonce })
       .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)))
       .returning();
     return updatedDoc ?? null;

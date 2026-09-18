@@ -111,3 +111,5 @@ app.onError(async (err, c) => {
 });
 
 export default app;
+type appType = typeof app;
+export {app as honoApp, appType}

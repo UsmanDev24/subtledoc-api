@@ -58,15 +58,16 @@ export const docWithTagsUpdateSchema = v.object({
 export type DocWithTagsUpdateInput = v.InferInput<
   typeof docWithTagsUpdateSchema
 >;
-export type d = v.InferOutput<typeof docWithTagsInsertSchema>;
+
 
 export type DocPreview = {
   createdAt: Date;
   updatedAt: Date;
   id: string;
-  title: string | null;
-  preview: string | null;
-  remark: string | null;
+  metadata: string;
+  metadata_nonce: string;
+  key: string;
+  key_nonce: string;
   authorId: string;
 };
 
@@ -74,10 +75,12 @@ export type DocWithTags = {
   createdAt: Date;
   updatedAt: Date;
   id: string;
-  title: string | null;
+  metadata: string;
+  metadata_nonce: string;
   content: string;
-  preview: string | null;
-  remark: string | null;
+  content_nonce: string;
+  key: string;
+  key_nonce: string;
   authorId: string;
   tags: {
     name: string;
@@ -106,12 +109,17 @@ export type DocFileInput = v.InferInput<typeof docfileInsertSchema>;
 // 4. DOC SNAPS
 // ============================================================================
 
-export const docSnapSelectSchema = createSelectSchema(docsSnapsTable);
+export const docSnapSelectSchema = createSelectSchema(docsSnapsTable, {
+  metadata: v.string(),
+  content: v.string(),
+});
 export type DocSnap = v.InferOutput<typeof docSnapSelectSchema>;
 export type DocSnapPreview = {
   id: string;
-  preview: string | null;
-  remark: string | null;
+  metadata: string;
+  metadata_nonce: string;
+  key: string;
+  key_nonce: string;
   docId: string;
   authorId: string;
   createdAt: Date;
