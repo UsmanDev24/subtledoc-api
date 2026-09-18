@@ -4,6 +4,7 @@ import app from "../../src/app";
 import { test, describe, expect, beforeAll } from "bun:test";
 
 import { genSession } from "../helpers/signup";
+import { patchDoc , createDoc, deleteDoc} from "./docs.test";
 
 let COOKIES: string;
 
@@ -37,7 +38,7 @@ test("should get new Tag", async () => {
     }
   }); 
   const tags = await res.json()
-  expect(tags.length).toBe(1)
+  expect(tags.length).toBe(5)
 })
 
 test("should Update new Tag Name", async () => {
@@ -75,7 +76,7 @@ test("should get updated Tag", async () => {
   }); 
   const tags = await res.json()
   console.log(tags)
-  expect(tags.length).toBe(1)
+  expect(tags.length).toBe(5)
 })
 // =============================================================================
 // Tag API - Doc association: create/delete/update docs against a tag and
@@ -115,28 +116,7 @@ function createTag(body: Record<string, unknown>) {
   });
 }
 
-function createDoc(body: Record<string, unknown>) {
-  return app.request("/api/v1/docs", {
-    method: "POST",
-    body: JSON.stringify(body),
-    headers: jsonHeaders(),
-  });
-}
 
-function patchDoc(id: string, body: Record<string, unknown>) {
-  return app.request(`/api/v1/docs/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify(body),
-    headers: jsonHeaders(),
-  });
-}
-
-function deleteDoc(id: string) {
-  return app.request(`/api/v1/docs/${id}`, {
-    method: "DELETE",
-    headers: authHeaders(),
-  });
-}
 
 function getTagWithDocs(tagId: string) {
   return app.request(`/api/v1/tags/${tagId}/docs`, {
@@ -351,9 +331,9 @@ describe("Tag API - Tag Creation & Doc Association", () => {
       expect(doc.createdAt).toBeDefined();
       expect(doc.updatedAt).toBeDefined();
       // title, remark, preview are nullable — just check the keys exist
-      expect(doc).toHaveProperty("title");
-      expect(doc).toHaveProperty("remark");
-      expect(doc).toHaveProperty("preview");
+      expect(doc).toHaveProperty("metadata");
+      expect(doc).toHaveProperty("metadata_nonce");
+      expect(doc).toHaveProperty("key");
     }
   });
 

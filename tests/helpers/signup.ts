@@ -3,11 +3,17 @@ import { db } from "../../src/db/drizzle";
 import { usersTable } from "../../src/db/schema";
 import sodium from "libsodium-wrappers-sumo";
 
+
 export const TEST_PASSWORD = "very-difficult-password-please-change-me";
 export const TEST_EMAIL = "usman@usman-ghani.dev";
 
 let cachedCookies: string | undefined;
 let cachedPayload: Awaited<ReturnType<typeof prepareSignupPayload>> | undefined;
+
+// Retained (NOT sent to the server, NOT zeroed like keypair.privateKey is)
+// so the doc-encryption test helpers can decrypt boxPriv on demand instead
+// of re-deriving it from the password on every call.
+let cachedDataKek: Uint8Array | undefined;
 
 /**
  * Derive only the auth key from a password + salt. Used on the sign-in
@@ -98,6 +104,12 @@ export async function prepareSignupPayload(password: string) {
 
   const { authKey, dataKek } = await deriveClientKeys(password, kdfSalt);
 
+  // Cached for the rest of the test run — doc-encryption helpers need this
+  // to decrypt boxPriv every time they fetch /users/me/keys. Deliberately
+  // NOT zeroed (unlike keypair.privateKey below), and never sent to the
+  // server.
+  cachedDataKek = dataKek;
+
   const keypair = sodium.crypto_box_keypair();
 
   const boxPrivNonce = sodium.randombytes_buf(
@@ -119,9 +131,22 @@ export async function prepareSignupPayload(password: string) {
   };
 
   sodium.memzero(keypair.privateKey);
-  sodium.memzero(dataKek);
 
   return payload;
+}
+
+/**
+ * Returns the data KEK derived during sign-up. Ensures a session has been
+ * prepared first (deriving it fresh) if none exists yet.
+ */
+export async function getDataKek(): Promise<Uint8Array> {
+  if (!cachedDataKek) {
+    await getPayload(); // triggers prepareSignupPayload, which caches dataKek
+  }
+  if (!cachedDataKek) {
+    throw new Error("dataKek not available — call genSession() first");
+  }
+  return cachedDataKek;
 }
 
 export async function getPayload() {
@@ -133,7 +158,6 @@ export async function getPayload() {
 
 export async function signup() {
   const payload = await getPayload();
-
   const res = await app.request("/api/v1/auth/sign-up/email", {
     method: "POST",
     body: JSON.stringify({
