@@ -67,21 +67,15 @@ export class DocsService {
 
   async createWithTags(input: DocWithTagsInput): Promise<DocWithTags | null> {
     const completeDoc = await this.txManager.run(async (uow) => {
-      const { title, content, preview, remark, authorId, tags } = input;
+      const { tags, ...docInput } = input;
 
-      const doc = await uow.docsRepo.create({
-        title,
-        content,
-        remark,
-        preview,
-        authorId,
-      });
+      const doc = await uow.docsRepo.create(docInput);
       if (!doc) return null;
 
       if (tags && tags.length > 0) {
-        await this.attachTags(uow, authorId, doc.id, tags, []);
+        await this.attachTags(uow, docInput.authorId, doc.id, tags, []);
       }
-      return uow.docsRepo.findComplete(authorId, doc.id);
+      return uow.docsRepo.findComplete(docInput.authorId, doc.id);
     });
     if (completeDoc && this.docsRepo.setDocPreviews) {
       const { content, tags, ...docPreview } = completeDoc;
@@ -95,33 +89,28 @@ export class DocsService {
     backup: boolean | undefined,
   ) {
     const { completeDoc, newSnap } = await this.txManager.run(async (uow) => {
-      const { id, authorId, title, tags, content, preview, remark } = input;
+      const { tags, authorId, id, ...docUpdateInput } = input;
       let newSnap;
       const doc = await uow.docsRepo.findComplete(authorId, id);
       if (!doc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
       if (backup === true) {
         newSnap = await uow.docsRepo.createSnap({
-          docId: id,
-          content: doc.content,
-          remark: doc.remark,
-          preview: doc.preview,
-          authorId,
+          docId: doc.id,
+          ...doc,
         });
       }
 
       const updatedDoc = await uow.docsRepo.update({
-        id,
+        ...docUpdateInput,
         authorId,
-        title,
-        preview,
-        content,
-        remark,
+        id,
       });
-      if (!updatedDoc) throw new NotFoundError(`Doc Not Found with Id: ${id}`);
+      if (!updatedDoc)
+        throw new NotFoundError(`Doc Not Found with Id: ${doc.id}`);
 
       // If tags were explicitly provided in input
       if (tags !== undefined) {
-        if (tags.length === 0) await uow.docsRepo.removeAllTags(doc.id);
+        if (tags.length === 0) await uow.docsRepo.removeAllTags(id);
         else await this.attachTags(uow, authorId, doc.id, tags, doc.tags);
       }
 
@@ -309,11 +298,8 @@ export class DocsService {
         if (!doc)
           throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
         const newSnap = await uow.docsRepo.createSnap({
-          docId,
-          content: doc.content,
-          remark: doc.remark,
-          preview: doc.preview,
-          authorId,
+          docId: doc.id,
+          ...doc,
         });
         return newSnap;
       },
@@ -341,21 +327,12 @@ export class DocsService {
         const doc = await uow.docsRepo.find(authorId, docId);
         if (!doc) throw new NotFoundError();
 
-        newSnap = await uow.docsRepo.createSnap({
-          docId,
-          content: doc.content,
-          remark: doc.remark,
-          preview: doc.preview,
-          authorId,
-        });
+        newSnap = await uow.docsRepo.createSnap({ docId: doc.id, ...doc });
       }
-
+      const { id, ...toRestore } = restoreFrom;
       const restored = await uow.docsRepo.update({
-        authorId,
         id: docId,
-        content: restoreFrom.content,
-        preview: restoreFrom.preview,
-        remark: restoreFrom.remark,
+        ...toRestore,
       });
       return { restored, newSnap };
     });

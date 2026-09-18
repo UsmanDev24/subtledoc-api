@@ -33,13 +33,14 @@ export type TagWithDocs = {
   name: string;
   authorId: string;
   docs: {
-    authorId: string;
     createdAt: Date;
-    preview: string | null;
-    id: string;
-    remark: string | null;
-    title: string | null;
     updatedAt: Date;
+    id: string;
+    metadata: string;
+    metadata_nonce: string;
+    key: string;
+    key_nonce: string;
+    authorId: string;
   }[];
 };
 export type TagWithDocsIds = {
