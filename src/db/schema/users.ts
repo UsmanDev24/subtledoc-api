@@ -54,7 +54,6 @@ export const accountsTable = p.pgTable(
   {
     id: p.uuid().defaultRandom().primaryKey(),
     accountId: p.text().notNull(),
-    issuer: p.text("issuer").notNull(),
     providerId: p.text().notNull(),
     userId: p.uuid()
       .notNull()
@@ -69,10 +68,6 @@ export const accountsTable = p.pgTable(
     ...timestamps
   },
   (table) => [
-    p.uniqueIndex("accounts_issuer_accountId_uidx").on(
-      table.issuer,
-      table.accountId,
-    ),
     p.index("accounts_userId_idx").on(table.userId)
 
   ],
