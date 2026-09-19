@@ -19,26 +19,26 @@
     "test-svc-down": "docker compose -f compose.test-svc.yaml down"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1108.0",
-    "@aws-sdk/lib-storage": "^3.1108.0",
-    "@aws-sdk/s3-request-presigner": "^3.1108.0",
-    "@better-auth/drizzle-adapter": "^1.7.2",
+    "@aws-sdk/client-s3": "^3.1136.0",
+    "@aws-sdk/lib-storage": "^3.1136.0",
+    "@aws-sdk/s3-request-presigner": "^3.1136.0",
+    "@better-auth/drizzle-adapter": "1.7.2",
     "@dotenvx/dotenvx": "^1.75.1",
     "@getbrevo/brevo": "^6.0.3",
     "@hono/standard-validator": "^0.4.0",
     "better-auth": "1.7.2",
     "drizzle-orm": "1.0.0-rc.4",
-    "hono": "^4.13.1",
+    "hono": "^4.13.8",
     "pg": "^8.23.0",
     "redis": "^6.2.1",
-    "valibot": "^1.4.2"
+    "valibot": "^1.5.0"
   },
   "devDependencies": {
     "libsodium-wrappers-sumo": "^0.8.4",
     "@types/bun": "latest",
-    "@types/pg": "^8.21.0",
+    "@types/pg": "^8.23.1",
     "drizzle-kit": "1.0.0-rc.4",
-    "tsx": "^4.23.12"
+    "tsx": "^4.23.13"
   },
   "peerDependencies": {
     "typescript": "^6.0.3"
