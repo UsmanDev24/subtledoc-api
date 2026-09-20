@@ -128,6 +128,9 @@ export class DocsRepository implements DocsRepo {
         authorId,
       },
       columns: { content: false },
+      orderBy: {
+        id: "desc"
+      }
     });
     return docs;
   }
@@ -289,6 +292,9 @@ export class DocsRepository implements DocsRepo {
       },
       columns: {
         content: false,
+      },
+      orderBy: {
+        id: "desc"
       },
       offset,
       limit,
