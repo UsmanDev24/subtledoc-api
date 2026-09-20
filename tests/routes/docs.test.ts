@@ -4,7 +4,8 @@ import { type DocWithTags } from "../../src/modules/docs/doc.schema";
 import { genSession } from "../helpers/signup";
 import { Hono } from "hono";
 import { decryptDocBody, encryptDocUpdateInput, encryptedDocBody } from "../helpers/crypto";
-
+import debug from "debug";
+const log =debug("test:docs")
 let COOKIES: string;
 
 beforeAll(async () => {
@@ -388,5 +389,96 @@ describe("Document API - Aggressive Cache & Snapshot Testing", () => {
 
     const getRes = await getDoc(cachedDoc.id);
     expect(getRes.status).toBe(404);
+  });
+});
+
+describe("Document API - Bulk secret docs", () => {
+  // NOTE: these are just fake test fixtures, not real credentials or plans.
+  const secretDocs = [
+    {
+      title: "Netflix password",
+      remark: "personal",
+      content: "email: jane.doe@example.com\npassword: Sunshine!42",
+    },
+    {
+      title: "Home wifi",
+      remark: "home",
+      content: "SSID: HomeNet-5G\npassword: correcthorsebattery",
+    },
+    {
+      title: "Startup idea - notes app",
+      remark: "idea",
+      content:
+        "What if notes auto-organized themselves by topic using embeddings?\n" +
+        "Could pitch it as 'a notes app that reads itself'.\n" +
+        "Need to check if anyone's already doing this well.",
+    },
+    {
+      title: "Q1 personal goals",
+      remark: "plan",
+      content:
+        "1. Finish the side project by March\n" +
+        "2. Read 6 books\n" +
+        "3. Start running 3x a week\n" +
+        "4. Save $2000",
+    },
+    {
+      title: "Private journal entry",
+      remark: "personal",
+      content:
+        "Had a rough day today, felt anxious before the meeting but it went fine.\n" +
+        "Reminder to myself: it's okay to ask for help when overwhelmed.",
+    },
+  ];
+
+  const createdDocIds: string[] = [];
+
+  test("creates 5 test docs with secret-like data", async () => {
+    for (const doc of secretDocs) {
+      const res = await createDoc({
+        title: doc.title,
+        content: doc.content,
+        remark: doc.remark,
+        preview: "preview text",
+        authorId: "",
+      });
+
+      expect(res.status).toBe(200);
+
+      const encryptedJson = await res.clone().json(); // raw, still-encrypted body
+      log("\n-------- Encrypted Doc Saved To DB -------------\n")
+      console.log(encryptedJson, { depth: null });
+
+      const decrypted = JSON.parse(await res.text());
+      createdDocIds.push(decrypted.id);
+    }
+
+    expect(createdDocIds).toHaveLength(5);
+  });
+
+  test("fetches all 5 docs (list has no content) then gets each by id for full content", async () => {
+    const listRes = await getAllDocs();
+    expect(listRes.status).toBe(200);
+
+    const previews = await listRes.json(); // decrypted previews: title/preview/remark, no content
+    
+
+    expect(Array.isArray(previews)).toBe(true);
+    for (const id of createdDocIds) {
+      expect(previews.some((d: any) => d.id === id)).toBe(true);
+    }
+
+    // previews don't include content, so fetch each doc individually
+    for (const id of createdDocIds) {
+      const res = await getDoc(id);
+      expect(res.status).toBe(200);
+
+      const doc = await res.json(); // decrypted full doc, includes content
+      log("\n-------- Decrypted Doc -------------\n")
+      console.log(`doc ${id}:\n`, doc);
+
+      expect(doc.id).toBe(id);
+      expect(doc.content).toBeDefined();
+    }
   });
 });
