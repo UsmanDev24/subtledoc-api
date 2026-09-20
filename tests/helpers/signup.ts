@@ -174,7 +174,11 @@ export async function signup() {
       "Content-Type": "application/json",
     },
   });
-
+  const resJson = await res.json();
+  if (!resJson.token) {
+    console.error("Failed To Sign UP new Test User \nAll Test are cancled")
+    process.exit(1)
+  }
   return res.headers.getSetCookie().join(";");
 }
 
