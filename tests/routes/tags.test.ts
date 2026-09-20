@@ -75,7 +75,6 @@ test("should get updated Tag", async () => {
     }
   }); 
   const tags = await res.json()
-  console.log(tags)
   expect(tags.length).toBe(5)
 })
 // =============================================================================
@@ -297,7 +296,7 @@ describe("Tag API - Tag Creation & Doc Association", () => {
 
     const tagWithDocs: TagWithDocs = await tagDocsRes.json();
     const returnedIds = tagWithDocs.docs.map((d) => d.id);
-    console.dir(tagWithDocs, {depth: null})
+    //console.dir(tagWithDocs, {depth: null})
     expect(returnedIds).not.toContain(docToRetag);
   });
 

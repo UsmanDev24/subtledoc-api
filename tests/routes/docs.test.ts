@@ -278,7 +278,6 @@ describe("Document API - Aggressive Cache & Snapshot Testing", () => {
 
     expect(createRes.status).toBe(200);
     cachedDoc = await createRes.json();
-    console.log(cachedDoc)
     expect(cachedDoc.id).toBeDefined();
 
     // Immediate GET warms the cache entry for the following tests
@@ -337,10 +336,7 @@ describe("Document API - Aggressive Cache & Snapshot Testing", () => {
 
     expect(res.status).toBe(200);
     expect(snaps).toHaveLength(2);
-    console.log(snaps)
-    // Earliest snapshot holds the original v1 state, used to restore below
-    // Snaps are orders from latest to oldest by default
-    // This test keep failing on my LapTop, the snaps order are not as aspected
+    // I have fixed this issue by adding OrderBy: { id: "desc" }
     firstSnapId = snaps[1].id;
   });
 
