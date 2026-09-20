@@ -6,7 +6,10 @@ import { type TagWithDocs } from "./tags.schema";
 import { DocsCacheRepository } from "../docs/doc.cache";
 import { DocsRepo } from "../docs/doc.repo";
 import { type DocPreview } from "../docs/doc.schema"
+import debug from "debug";
 
+const log = debug("app:tags-cache");
+log.color = "5"
 const TTL_SECONDS = 60 * 3;
 
 export class TagsCacheRepository extends TagsRepository implements TagsRepo {
@@ -41,6 +44,7 @@ export class TagsCacheRepository extends TagsRepository implements TagsRepo {
     const cacheKey = this.previewsKey(authorId);
     const cached = await this.hGetAllList<DocPreview>(cacheKey, tag.docIds);
     if (cached.length === tag.docIds.length) {
+      log(" Tags Cache Hit")
       return { ...tag, docs: cached };
     }
 

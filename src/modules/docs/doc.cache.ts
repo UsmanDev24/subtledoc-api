@@ -1,5 +1,5 @@
 import { redis } from "../../lib/redis";
-
+import debug from "debug";
 import { DocsRepository, DocsRepo } from "./doc.repo";
 import { DocWithTags, DocSnap, DocPreview, DocSnapPreview } from "./doc.schema";
 
@@ -8,6 +8,10 @@ import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 import { type RedisClientType } from "redis";
 
 const TTL_SECONDS = 60 * 3;
+const log = debug("app:docs-cache");
+log.color  = "5"
+const logSet = debug("app:docs-cache-write");
+logSet.color = "3"
 
 export class DocsCacheRepository extends DocsRepository implements DocsRepo {
   private readonly docsRepo: DocsRepo;
@@ -86,7 +90,7 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
       .expire(orderKey, TTL_SECONDS)
       .exec();
   }
-  
+
   private async hGetOne(cacheKey: string, id: string) {
     const cached = await this.cache.hGet(cacheKey, id);
     if (cached) {
@@ -94,7 +98,7 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
     }
     return null;
   }
-  
+
   private async hDelOne(cacheKey: string, id: string): Promise<void> {
     await this.cache
       .multi()
@@ -106,7 +110,10 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
   async findAllPreviews(authorId: string): Promise<DocPreview[]> {
     const cacheKey = this.previewsKey(authorId);
     const cached = await this.hGetAllList(cacheKey);
-    if (cached) return cached;
+    if (cached) {
+      log(" Docs FindAllPreview Cache Hit");
+      return cached;
+    }
     const previews = await this.docsRepo.findAllPreviews(authorId);
     await this.hSetList(cacheKey, previews, (p) =>
       new Date(p.updatedAt).getTime(),
@@ -127,7 +134,10 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
   ): Promise<DocWithTags | null> {
     const cacheKey = this.completeDocsKey(authorId);
     const cached = await this.hGetOne(cacheKey, id);
-    if (cached) return cached;
+    if (cached) {
+      log(" Docs Find Complete Cache Hit");
+      return cached;
+    }
     const doc = await this.docsRepo.findComplete(authorId, id);
     if (doc)
       await this.hSetOne(
@@ -147,7 +157,10 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
   ): Promise<DocSnapPreview[] | null> {
     const cacheKey = this.snapPreviewskey(authorId, docId);
     const cached = await this.hGetAllList(cacheKey);
-    if (cached) return cached;
+    if (cached) {
+      log(" Docs FIND ALL SNAPS Cache Hit");
+      return cached;
+    }
 
     const previews = await this.docsRepo.findAllSnaps(authorId, docId);
     if (previews)
@@ -168,7 +181,10 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
   }): Promise<DocSnap | null> {
     const cacheKey = this.completeSnapKey(authorId, docId);
     const cached = this.hGetOne(cacheKey, snapId);
-    if (cached) return cached;
+    if (cached) {
+      log(" Docs FIND SNAP Cache Hit");
+      return cached;
+    }
     const snap = await this.docsRepo.findSnap({ authorId, docId, snapId });
     if (snap)
       await this.hSetOne(
@@ -188,6 +204,7 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
     const cacheKey = this.snapPreviewskey(authorId, docId);
     const cached = await this.hGetAllList(cacheKey);
     if (cached)
+      logSet(" set snap previews")
       await this.hSetOne(
         cacheKey,
         snap.id,
@@ -200,6 +217,7 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
     const cacheKey = this.previewsKey(authorId);
     const cached = await this.hGetAllList(cacheKey);
     if (cached) {
+      logSet(" set docs previews")
       await this.hSetOne(
         cacheKey,
         doc.id,
@@ -214,7 +232,6 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
     await this.hDelOne(docCompleteKey, docId);
   }
 
-    
   async destroyDocCache(authorId: string, docId: string): Promise<void> {
     const previewsKey = this.previewsKey(authorId);
     const completeDocsKey = this.completeDocsKey(authorId);
@@ -222,10 +239,9 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
     const completeSnapKey = this.completeSnapKey(authorId, docId);
 
     await Promise.all([
-    
       this.hDelOne(previewsKey, docId),
       this.hDelOne(completeDocsKey, docId),
-      
+
       this.cache.unlink([
         snapPreviewsKey,
         this.orderKey(snapPreviewsKey),
@@ -234,5 +250,4 @@ export class DocsCacheRepository extends DocsRepository implements DocsRepo {
       ]),
     ]);
   }
-
 }

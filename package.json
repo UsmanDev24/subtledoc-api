@@ -27,6 +27,7 @@
     "@getbrevo/brevo": "^6.0.3",
     "@hono/standard-validator": "^0.4.0",
     "better-auth": "1.7.5",
+    "debug": "^4.4.3",
     "drizzle-orm": "1.0.0-rc.4",
     "hono": "^4.13.8",
     "pg": "^8.23.0",
@@ -34,10 +35,11 @@
     "valibot": "^1.5.0"
   },
   "devDependencies": {
-    "libsodium-wrappers-sumo": "^0.8.4",
     "@types/bun": "latest",
+    "@types/debug": "^4.1.13",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "1.0.0-rc.4",
+    "libsodium-wrappers-sumo": "^0.8.4",
     "tsx": "^4.23.13"
   },
   "peerDependencies": {

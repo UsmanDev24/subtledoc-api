@@ -7,8 +7,11 @@ import { AppError, NotFoundError } from "./utils/custom-errors";
 import { DocRoutes } from "./modules/docs/doc.routes";
 import { TagsRoutes } from "./modules/tags/tags.routes";
 import { usersRoutes, preAuth } from "./modules/users/users.routes";
+import debug from "debug";
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
+const log = debug("app:routes")
+log.color = "4"
 
 const app = new Hono<{
   Variables: {
@@ -17,7 +20,12 @@ const app = new Hono<{
   };
 }>();
 
-if (process.env.HONO_LOGGER === "true") app.use(logger());
+if (process.env.HONO_LOGGER === "true")
+  app.use(
+    logger((message: string, ...rest: string[]) => {
+      log(message, ...rest);
+    }),
+  );
 
 app.use(
   "*",
@@ -54,7 +62,7 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-app.route("/api/v1/pre-login", preAuth)
+app.route("/api/v1/pre-login", preAuth);
 
 app.on(["POST", "GET"], "/api/v1/auth/*", (c) => {
   return auth.handler(c.req.raw);
@@ -67,7 +75,6 @@ app.get("/", async (c) => {
   });
 });
 
-
 app.use(async (c, next) => {
   const user = c.get("user");
   if (!user) throw new NotFoundError();
@@ -76,7 +83,7 @@ app.use(async (c, next) => {
 
 app.route("/api/v1/docs", DocRoutes);
 app.route("/api/v1/tags", TagsRoutes);
-app.route("/api/v1/users", usersRoutes)
+app.route("/api/v1/users", usersRoutes);
 
 app.onError(async (err, c) => {
   console.error(err.message);
@@ -112,4 +119,4 @@ app.onError(async (err, c) => {
 
 export default app;
 type appType = typeof app;
-export {app as honoApp, appType}
+export { app as honoApp, appType };
