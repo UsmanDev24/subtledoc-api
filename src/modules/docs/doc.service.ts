@@ -10,7 +10,7 @@ import {
   NotFoundError,
   UserQuotaExceededError,
 } from "../../utils/custom-errors";
-import { DrizzleTxManager, UnitOfWork } from "../shared/drizzle-tx-manager";
+import { DrizzleTxManager, UnitOfWork } from "../common/drizzle-tx-manager";
 import * as v from "valibot";
 import { DocsRepo, DocsRepository } from "./doc.repo";
 import {
