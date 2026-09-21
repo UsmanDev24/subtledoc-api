@@ -6,8 +6,7 @@ export const usersTable = p.pgTable("users", {
   id: p.uuid().primaryKey().default(sql`uuidv7()`),
   username: p.varchar().unique(),
   displayUsername: p.varchar(),
-  usernamekey: p.integer().unique(),
-  kdfSalt: p.varchar().notNull(),
+  kdfSalt: p.varchar(),
   verified: p.boolean().default(false),
   fullName: p.varchar(),
   firstName: p.varchar(),
@@ -23,6 +22,7 @@ export const usersTable = p.pgTable("users", {
 
 export const userKeysTable = p.pgTable("user_keys", {
   userId: p.uuid().primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+  usernamekey: p.integer().unique(),
   boxPub: p.varchar({ length: 44 }).notNull(),          // Base64 Curve25519 Public Key
   kdfSalt: p.varchar({ length: 24 }).notNull(),         // Base64 Salt for Argon2id KDF
   encryptedBoxPriv: p.varchar({length: 64}).notNull(),  // Base64 Encrypted boxPriv string
