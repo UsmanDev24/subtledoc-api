@@ -4,7 +4,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
 import { sendEmail } from "./brevo-client";
-import { saveAvatar } from "./save-avatar";
+import { handlePostSignupAvatar } from "../modules/users/user-avatar.service";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -89,7 +89,7 @@ export const auth = betterAuth({
       create: {
         after: async (data, ctx) => {
           if (data.providerId === "google") {
-            ctx?.context.runInBackgroundOrAwait(saveAvatar(data.userId));
+            ctx?.context.runInBackgroundOrAwait(handlePostSignupAvatar(data.userId));
           }
         },
       },

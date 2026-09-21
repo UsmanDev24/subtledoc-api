@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
-import { db } from "../db/drizzle";
-import { usersTable } from "../db/schema";
-import { putObject } from "./s3";
+import { db } from "../../db/drizzle";
+import { usersTable } from "../../db/schema";
+import { putObject } from "../../lib/s3";
 import { createRandomStringGenerator } from "@better-auth/utils/random";
 
 const generateRandomId = createRandomStringGenerator("a-z", "0-9", "A-Z");
 
-export async function saveAvatar(id: string): Promise<void> {
+export async function handlePostSignupAvatar(id: string): Promise<void> {
   const user = await db.query.usersTable.findFirst({
     where: { id },
   });
@@ -18,7 +18,7 @@ export async function saveAvatar(id: string): Promise<void> {
   const { bodyStream, contentType } = await fetchImage(user.image);
   if (!bodyStream) return;
 
-  const key = `avatars/${generateRandomId(24)}`;
+  const key = `users/${id}/avatars/${generateRandomId(24)}`;
   await putObject(key, bodyStream, contentType);
   await db
     .update(usersTable)
