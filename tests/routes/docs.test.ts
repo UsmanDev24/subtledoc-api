@@ -446,7 +446,7 @@ describe("Document API - Bulk secret docs", () => {
       expect(res.status).toBe(200);
 
       const encryptedJson = await res.clone().json(); // raw, still-encrypted body
-      log("\n-------- Encrypted Doc Saved To DB -------------\n")
+      console.log("\n-------- Encrypted Doc Saved To DB -------------\n")
       console.log(encryptedJson, { depth: null });
 
       const decrypted = JSON.parse(await res.text());
@@ -474,7 +474,7 @@ describe("Document API - Bulk secret docs", () => {
       expect(res.status).toBe(200);
 
       const doc = await res.json(); // decrypted full doc, includes content
-      log("\n-------- Decrypted Doc -------------\n")
+      console.log("\n-------- Decrypted Doc -------------\n")
       console.log(`doc ${id}:\n`, doc);
 
       expect(doc.id).toBe(id);

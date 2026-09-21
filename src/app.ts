@@ -10,8 +10,8 @@ import { usersRoutes, preAuth } from "./modules/users/users.routes";
 import debug from "debug";
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
-const log = debug("app:routes")
-log.color = "4"
+const log = debug("app:routes");
+log.color = "4";
 
 const app = new Hono<{
   Variables: {
@@ -20,12 +20,7 @@ const app = new Hono<{
   };
 }>();
 
-if (process.env.HONO_LOGGER === "true")
-  app.use(
-    logger((message: string, ...rest: string[]) => {
-      log(message, ...rest);
-    }),
-  );
+if (process.env.HONO_LOGGER === "true") app.use(logger());
 
 app.use(
   "*",
