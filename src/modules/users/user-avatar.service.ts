@@ -6,7 +6,7 @@ import { createRandomStringGenerator } from "@better-auth/utils/random";
 
 const generateRandomId = createRandomStringGenerator("a-z", "0-9", "A-Z");
 
-export async function saveAvatar(id: string): Promise<void> {
+export async function handlePostSignupAvatar(id: string): Promise<void> {
   const user = await db.query.usersTable.findFirst({
     where: { id },
   });
