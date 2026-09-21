@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import { db } from "../db/drizzle";
-import { usersTable } from "../db/schema";
-import { putObject } from "./s3";
+import { db } from "../../db/drizzle";
+import { usersTable } from "../../db/schema";
+import { putObject } from "../../lib/s3";
 import { createRandomStringGenerator } from "@better-auth/utils/random";
 
 const generateRandomId = createRandomStringGenerator("a-z", "0-9", "A-Z");

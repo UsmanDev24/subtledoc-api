@@ -4,7 +4,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
 import { sendEmail } from "./brevo-client";
-import { saveAvatar } from "./save-avatar";
+import { saveAvatar } from "../modules/users/save-avatar";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
