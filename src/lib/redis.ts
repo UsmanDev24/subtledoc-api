@@ -12,6 +12,12 @@ redis.on("reconnecting", () => {
   console.warn("Redis reconnecting...");
 });
 
-await redis.connect()
+redis.on("ready", () => {
+  console.log('Redis Ready!');
+});
+
+
+const CACHE_ENABLED = process.env.CACHE_ENABLED === "true";
+if (CACHE_ENABLED) await redis.connect()
 
 
