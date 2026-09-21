@@ -18,7 +18,7 @@ export async function handlePostSignupAvatar(id: string): Promise<void> {
   const { bodyStream, contentType } = await fetchImage(user.image);
   if (!bodyStream) return;
 
-  const key = `avatars/${generateRandomId(24)}`;
+  const key = `users/${id}/avatars/${generateRandomId(24)}`;
   await putObject(key, bodyStream, contentType);
   await db
     .update(usersTable)
