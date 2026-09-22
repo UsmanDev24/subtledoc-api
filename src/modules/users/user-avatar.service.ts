@@ -1,38 +1,54 @@
-import { eq } from "drizzle-orm";
-import { db } from "../../db/drizzle";
-import { usersTable } from "../../db/schema";
-import { putObject } from "../../lib/s3";
+import { putObject, deleteObject } from "../../lib/s3";
 import { createRandomStringGenerator } from "@better-auth/utils/random";
+import { updateStorageUsage } from "../common/storage.helper";
+import { UsersRepository } from "./users.repo";
+import { NotFoundError } from "../../utils/custom-errors";
+
+const userRepo = new UsersRepository();
 
 const generateRandomId = createRandomStringGenerator("a-z", "0-9", "A-Z");
 
 export async function handlePostSignupAvatar(id: string): Promise<void> {
-  const user = await db.query.usersTable.findFirst({
-    where: { id },
-  });
+  const user = await userRepo.find(id);
   if (!user?.image) {
-    console.log(`[save-avatar] No image URL found for user: ${id}`);
-    return;
+    throw new Error(
+      `[ user-avatar service ] No image URL found for user: ${id}`,
+    );
   }
+  const { bodyStream, contentType, contentLength } = await fetchImage(
+    user.image,
+  );
+  if (!bodyStream)
+    throw new Error(" [ user-avatar service ] No image body found");
 
-  const { bodyStream, contentType } = await fetchImage(user.image);
-  if (!bodyStream) return;
+  await updateStorageUsage(id, contentLength);
 
-  const key = `users/${id}/avatars/${generateRandomId(24)}`;
-  await putObject(key, bodyStream, contentType);
-  await db
-    .update(usersTable)
-    .set({ avatarKey: key })
-    .where(eq(usersTable.id, id));
-
-  console.log(`[save-avatar] Successfully saved avatar`);
+  const avatarId = generateRandomId(24);
+  const bucketKey = `users/${id}/avatar/${avatarId}`;
+  try {
+    await putObject(bucketKey, bodyStream, contentType);
+  } catch (error) {
+    await updateStorageUsage(id, -contentLength);
+    throw error;
+  }
+  try {
+    await userRepo.updateAvatar({
+      id,
+      avatarKey: bucketKey,
+      avatarUrl: `/api/v1/users/${id}/avatar/${avatarId}`,
+      avatarSize: contentLength,
+    });
+  } catch (error) {
+    console.error("[user-avatar service] Failed To Update DB");
+    throw error;
+  }
+  console.log(`[user-avatar service] Successfully saved avatar`);
 }
 
-async function fetchImage(
-  url: string,
-): Promise<{
+async function fetchImage(url: string): Promise<{
   bodyStream: ReadableStream<Uint8Array<ArrayBuffer>> | null;
   contentType: string;
+  contentLength: number;
 }> {
   const response = await fetch(url);
 
@@ -43,7 +59,13 @@ async function fetchImage(
   }
 
   const contentType = response.headers.get("content-type") || "image/jpeg";
+  const lengthHeader = response.headers.get("content-length");
+  const contentLength = lengthHeader ? parseInt(lengthHeader, 10) : 0;
   const bodyStream = response.body;
 
-  return { bodyStream, contentType };
+  return {
+    bodyStream,
+    contentType,
+    contentLength: contentLength,
+  };
 }
