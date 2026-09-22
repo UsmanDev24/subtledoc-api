@@ -15,6 +15,15 @@ export interface UsersRepo {
   find(id: string): Promise<User | null>;
   findByUsername(username: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  findAvatar(id: string): Promise<{
+    avatarKey: string | null;
+    avatarUrl: string | null;
+    avatarSize: number | null;
+    name: string | null;
+    image: string | null;
+    id: string;
+    username: string | null;
+  } | null>;
   getUsedStorage(id: string): Promise<Storage>;
   updateUsedStorage(id: string, value: number): Promise<Storage>;
   createUserKeys(input: UserKeysInput): Promise<UserKeys>;
@@ -22,10 +31,10 @@ export interface UsersRepo {
   getPublicKey(id: string): Promise<BoxPub | null>;
   getManyPublicKeys(ids: string[]): Promise<BoxPub[]>;
   updateUserKeys(input: UserKeysUpdate): Promise<UserKeys>;
-  findKdfSalt(email: string): Promise<{ kdfSalt: string } | null>;
+  findKdfSalt(email: string): Promise<{ kdfSalt: string | null } | null>;
 }
 
-export class UsersRepository {
+export class UsersRepository implements UsersRepo {
   constructor(private db: DBOrTx = defaultDb) {}
 
   async find(id: string): Promise<User | null> {
@@ -50,6 +59,57 @@ export class UsersRepository {
       .from(usersTable)
       .where(eq(usersTable.email, email));
     return user ?? null;
+  }
+  async findAvatar(id: string): Promise<{
+    avatarKey: string | null;
+    avatarUrl: string | null;
+    avatarSize: number | null;
+    name: string | null;
+    image: string | null;
+    id: string;
+    username: string | null;
+  } | null> {
+    const user = await this.db.query.usersTable.findFirst({
+      where: { id },
+      columns: {
+        id: true,
+        avatarKey: true,
+        avatarUrl: true,
+        avatarSize: true,
+        image: true,
+        username: true,
+        name: true,
+      },
+    });
+    return user ?? null;
+  }
+
+  async updateAvatar(input: {
+    id: string;
+    avatarKey: string;
+    avatarSize: number;
+    avatarUrl: string;
+  }) {
+    const { id, username, name, avatarKey, avatarSize, avatarUrl, image } =
+      getColumns(usersTable);
+    const [user] = await this.db
+      .update(usersTable)
+      .set({
+        avatarKey: input.avatarKey,
+        avatarSize: input.avatarSize,
+        avatarUrl: input.avatarUrl,
+      })
+      .where(eq(usersTable.id, input.id))
+      .returning({
+        id,
+        username,
+        name,
+        avatarKey,
+        avatarSize,
+        avatarUrl,
+        image,
+      });
+    return user;
   }
 
   async getUsedStorage(id: string): Promise<Storage> {
@@ -97,7 +157,7 @@ export class UsersRepository {
   }
 
   async findKdfSalt(email: string): Promise<{
-    kdfSalt: string;
+    kdfSalt: string | null;
   } | null> {
     const salt = await this.db.query.usersTable.findFirst({
       where: { email },
