@@ -20,24 +20,24 @@ const userSvc = new UsersService();
 users
   .get("/me/avatar/:avatarId?", async (c) => {
     const user = c.get("user");
-    const avatarId = c.req.param().avatarId
+    const avatarId = c.req.param().avatarId;
     const redirectURL = await userSvc.getAvatarUrl(user.id, avatarId);
     c.header("Cache-Control", "private, max-age=300");
     return c.redirect(redirectURL, 302);
   })
   .get("/:id/avatar/:avatarId?", async (c) => {
     const userId = c.req.param().id;
-    const avatarId = c.req.param().avatarId
+    const avatarId = c.req.param().avatarId;
     const redirectURL = await userSvc.getAvatarUrl(userId, avatarId);
     c.header("Cache-Control", "private, max-age=300");
     return c.redirect(redirectURL, 302);
   })
   .post("/me/avatar", sValidator("form", userAvatarUpdateSchema), async (c) => {
-    const form = c.req.valid("form")
+    const form = c.req.valid("form");
     const userId = c.get("user").id;
-    const avatar = await userSvc.updateAvatar(userId, form.avatar)
-    return c.json(avatar)
-  })
+    const avatar = await userSvc.updateAvatar(userId, form.avatar);
+    return c.json(avatar);
+  });
 
 users
   .get("/me/keys", async (c) => {
@@ -45,24 +45,20 @@ users
     const keys = await userSvc.getUserKeys(user.id);
     return c.json(keys ?? {});
   })
-  .post(
-    "/me/keys",
-    sValidator("json", userKeysInsertSchema),
-    async (c) => {
-      const user = c.get("user");
-      const data = c.req.valid("json");
-      data.userId = user.id
-      const usersKeys = await userSvc.insertUserKeys(data);
-      return c.json(usersKeys)
-    },
-  );
+  .post("/me/keys", sValidator("json", userKeysInsertSchema), async (c) => {
+    const user = c.get("user");
+    const data = c.req.valid("json");
+    data.userId = user.id;
+    const usersKeys = await userSvc.insertUserKeys(data);
+    return c.json(usersKeys);
+  });
 
 const preAuth = new Hono();
 
-preAuth.post("/", sValidator( "json",  preloginSchema) , async c => {
-  const {email}  = c.req.valid("json")
+preAuth.post("/", sValidator("json", preloginSchema), async (c) => {
+  const { email } = c.req.valid("json");
   const salt = await userSvc.getKdfSalt(email);
   return c.json(salt);
-})
+});
 
 export { users as usersRoutes, preAuth };
