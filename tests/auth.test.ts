@@ -30,19 +30,9 @@ const auth = betterAuth({
     },
   }),
   user: {
-    fields: {
-      name: "fullName",
-      emailVerified: "verified",
-      image: "avatarUrl",
-    },
+    
     additionalFields: {
-      firstName: {
-        type: "string",
-        input: true,
-        fieldName: "firstName",
-        returned: true,
-        required: false,
-      },
+      
       kdfSalt: {
         type: "string",
         required: true,
@@ -50,13 +40,7 @@ const auth = betterAuth({
         input: true,
         fieldName: "kdfSalt"
       },
-      lastName: {
-        type: "string",
-        input: true,
-        fieldName: "lastName",
-        returned: true,
-        required: false,
-      },
+      
     },
   },
   session: {

@@ -33,32 +33,20 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
     },
-    fields: {
-      name: "fullName",
-      emailVerified: "verified",
-    },
     additionalFields: {
-      firstName: {
-        type: "string",
-        input: true,
-        fieldName: "firstName",
-        returned: true,
-        required: false,
-      },
-      lastName: {
-        type: "string",
-        input: true,
-        fieldName: "lastName",
-        returned: true,
-        required: false,
-      },
       kdfSalt: {
         type: "string",
         required: false,
         returned: false,
         input: true,
-        fieldName: "kdfSalt"
-      }
+        fieldName: "kdfSalt",
+      },
+      avatarUrl: {
+        type: "string",
+        required: false,
+        returned: true,
+        input: false,
+      },
     },
   },
   session: {
@@ -89,7 +77,9 @@ export const auth = betterAuth({
       create: {
         after: async (data, ctx) => {
           if (data.providerId === "google") {
-            ctx?.context.runInBackgroundOrAwait(handlePostSignupAvatar(data.userId));
+            ctx?.context.runInBackgroundOrAwait(
+              handlePostSignupAvatar(data.userId),
+            );
           }
         },
       },
@@ -102,7 +92,8 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: process.env.EMAIL_VERIFICATION ==="true" ? true : false
+    requireEmailVerification:
+      process.env.EMAIL_VERIFICATION === "true" ? true : false,
   },
   plugins: [
     twoFactor({
@@ -154,7 +145,8 @@ export const auth = betterAuth({
           otpCode: otp,
         });
       },
-      sendVerificationOnSignUp: process.env.EMAIL_VERIFICATION ==="true" ? true : false,
+      sendVerificationOnSignUp:
+        process.env.EMAIL_VERIFICATION === "true" ? true : false,
     }),
   ],
   socialProviders: {
@@ -162,13 +154,6 @@ export const auth = betterAuth({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
       redirectURI: process.env.GOOGLE_CALLBACK_URL!,
-      mapProfileToUser: (profile) => {
-        return {
-          firstName: profile.given_name,
-          lastName: profile.family_name,
-          fullName: profile.given_name + " " + profile.family_name,
-        };
-      },
     },
   },
   trustedOrigins: process.env.CORS_ORIGINS!.split(","),

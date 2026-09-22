@@ -6,17 +6,16 @@ export const usersTable = p.pgTable("users", {
   id: p.uuid().primaryKey().default(sql`uuidv7()`),
   username: p.varchar().unique(),
   displayUsername: p.varchar(),
-  kdfSalt: p.varchar(),
-  verified: p.boolean().default(false),
-  fullName: p.varchar(),
-  firstName: p.varchar(),
-  lastName: p.varchar(),
+  email: p.varchar().unique().notNull(),
+  emailVerified: p.boolean().default(false).notNull(),
+  name: p.varchar().notNull(),
   image: p.varchar(),
   avatarKey: p.varchar(),
+  avatarSize: p.integer(),
   avatarUrl: p.varchar(),
   deletedAt: p.timestamp({withTimezone: true}),
-  email: p.varchar().unique(),
-  twoFactorEnabled: p.boolean().default(false),
+  kdfSalt: p.varchar(),
+  twoFactorEnabled: p.boolean().default(false).notNull(),
   ...timestamps
 });
 
