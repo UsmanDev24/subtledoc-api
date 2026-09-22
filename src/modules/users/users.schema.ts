@@ -16,8 +16,8 @@ export const userKeysUpdateSchema = createUpdateSchema(userKeysTable, {
 });
 
 export const preloginSchema = v.object({
-  email: v.pipe(v.string(), v.rfcEmail())
-})
+  email: v.pipe(v.string(), v.rfcEmail()),
+});
 export type UserKeysInput = v.InferInput<typeof userKeysInsertSchema>;
 export type UserKeysUpdate = v.InferInput<typeof userKeysUpdateSchema>;
 export type User = v.InferOutput<typeof userSelectSchema>;
@@ -35,4 +35,16 @@ export type BoxPub = {
   boxPub: string;
   userId: string;
 };
-
+export const userAvatarUpdateSchema = v.object({
+  avatar: v.pipe(
+    v.file(),
+    v.mimeType([
+      "image/png",
+      "image/jpg",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+    ]),
+    v.maxSize(3 * 1024 * 1024, "Image must be under 3 MB."),
+  ),
+});

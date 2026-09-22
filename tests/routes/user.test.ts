@@ -65,4 +65,44 @@ describe.serial("Auth flow", async () => {
     expect(res.status).toBe(200);
   });
 
+  test("should update user avatar", async () => {
+    const formData = new FormData();
+    const image = Bun.file("tests/test-assets/unsplash-test-2.jpg");
+    formData.append("avatar", image, "unsplash-test-2.jpg");
+
+    const res = await app.request("/api/v1/users/me/avatar", {
+      method: "POST",
+      body: formData,
+      headers: { cookie: cookies },
+    });
+    expect(res.status).toBe(200);
+  });
+
+  test("should get user avatar", async () => {
+    const res = await app.request("/api/v1/users/me/avatar", {
+      headers: { cookie: cookies },
+    });
+
+    expect(res.status).toBe(302);
+    const redirectURL = res.headers.get("Location") ?? "";
+    const imageRes = await fetch(redirectURL);
+
+    expect(imageRes.status).toBe(200);
+  });
+
+  
+
+  test("should update user avatar", async () => {
+    const formData = new FormData();
+    const image = Bun.file("tests/test-assets/unsplash-test-2.jpg");
+    formData.append("avatar", image, "unsplash-test-2.jpg");
+
+    const res = await app.request("/api/v1/users/me/avatar", {
+      method: "POST",
+      body: formData,
+      headers: { cookie: cookies },
+    });
+    expect(res.status).toBe(200);
+  });
+
 });
