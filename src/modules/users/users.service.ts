@@ -46,7 +46,7 @@ export class UsersService {
     const salt = await this.usersRepo.findKdfSalt(email);
 
     const kdfSalt = salt
-      ? salt
+      ? salt.kdfSalt
       : sodium.to_base64(
           sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES),
         );
