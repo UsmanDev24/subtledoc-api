@@ -145,11 +145,13 @@ async function deleteBucket(Bucket: string) {
   return s3Client.send(new DeleteBucketCommand({ Bucket }));
 }
 
-async function initBucket() {
+export async function initBucket() {
   const isBucket = await isBucketExit();
   if (!isBucket) {
     await createBucket(bucketName);
-    console.log("Bucket created");
+    console.log("     -------- Bucket Creation Success ---------   ")
+  } else {
+    console.log("Bucket Aready Exist")
   }
 }
 
