@@ -1,6 +1,7 @@
 # dependencies (bun install)
 node_modules
 .env.keys
+.env
 # output
 out
 dist
@@ -37,3 +38,4 @@ cat.doc
 secrets.env
 compose.dev-svc.yaml
 compose.prod-svc.yaml
+.env.compose

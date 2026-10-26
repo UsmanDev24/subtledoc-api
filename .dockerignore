@@ -1,0 +1,11 @@
+node_modules
+.vscode
+build
+.gitignore
+dist
+.github
+compose*
+ministack-data
+.env.keys
+secrets.env
+.env.compose
