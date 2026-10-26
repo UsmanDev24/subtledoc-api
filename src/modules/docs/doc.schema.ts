@@ -210,7 +210,12 @@ export const docSnapParamSchema = v.object({
   snapId: v.pipe(v.string(), v.uuid("Shoud Be Valid UUID")),
 });
 
+const booleanString = v.pipe(
+  v.picklist(["true", "false"]),
+  v.transform((s) => s === "true"),
+);
+
 export const docPatchQuerySchema = v.object({
-  withTags: v.optional(v.pipe(v.string(), v.toBoolean())),
-  backup: v.optional(v.pipe(v.string(), v.toBoolean())),
+  withTags: v.optional(booleanString),
+  backup: v.optional(booleanString),
 });

@@ -318,6 +318,32 @@ describe("Document API - Aggressive Cache & Snapshot Testing", () => {
     expect(doc.content).toBe("I updated it for first time");
   });
 
+  test("updates the doc  to v3 (backup=false)", async () => {
+    const res = await patchDoc(cachedDoc.id, {
+      content: "Second update payload for snapshot 2",
+      authorId: "",
+      id: "",
+      remark: "v3",
+    }, false);
+
+    expect(res.status).toBe(200);
+    const resJson = await res.json();
+    expect(resJson.remark).toBe("v3");
+  });
+
+  test("updates the doc  to v3 (backup=false)", async () => {
+    const res = await patchDoc(cachedDoc.id, {
+      content: "Second update payload for snapshot 2",
+      authorId: "",
+      id: "",
+      remark: "v3",
+    }, false);
+
+    expect(res.status).toBe(200);
+    const resJson = await res.json();
+    expect(resJson.remark).toBe("v3");
+  });
+
   test("4. updates the doc again to v3 (backup=true), producing a second snapshot", async () => {
     const res = await patchDoc(cachedDoc.id, {
       content: "Second update payload for snapshot 2",
