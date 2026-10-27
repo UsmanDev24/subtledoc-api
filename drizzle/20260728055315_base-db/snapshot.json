@@ -1,138 +1,1620 @@
 {
-  "version": "8",
+  "type": "base",
+  "version": "9",
   "dialect": "postgres",
   "id": "c4d4e0f4-6f24-42a4-9ac5-0c190524ff96",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "activity_logs"
+      ],
+      "writes": [
+        "s|tbl|public.activity_logs",
+        "n|tbl|public.activity_logs",
+        "e|tbl|public.activity_logs",
+        "n|rel|public.activity_logs",
+        "n|type|public.activity_logs",
+        "n|rel|public.activity_logs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_files"
+      ],
+      "writes": [
+        "s|tbl|public.docs_files",
+        "n|tbl|public.docs_files",
+        "e|tbl|public.docs_files",
+        "n|rel|public.docs_files",
+        "n|type|public.docs_files",
+        "n|rel|public.docs_files_pkey",
+        "n|rel|public.docs_files_mediaKey_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_snaps"
+      ],
+      "writes": [
+        "s|tbl|public.docs_snaps",
+        "n|tbl|public.docs_snaps",
+        "e|tbl|public.docs_snaps",
+        "n|rel|public.docs_snaps",
+        "n|type|public.docs_snaps",
+        "n|rel|public.docs_snaps_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs"
+      ],
+      "writes": [
+        "s|tbl|public.docs",
+        "n|tbl|public.docs",
+        "e|tbl|public.docs",
+        "n|rel|public.docs",
+        "n|type|public.docs",
+        "n|rel|public.docs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_to_tags"
+      ],
+      "writes": [
+        "s|tbl|public.docs_to_tags",
+        "n|tbl|public.docs_to_tags",
+        "e|tbl|public.docs_to_tags",
+        "n|rel|public.docs_to_tags",
+        "n|type|public.docs_to_tags",
+        "n|rel|public.docs_to_tags_id"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "global_usage"
+      ],
+      "writes": [
+        "s|tbl|public.global_usage",
+        "n|tbl|public.global_usage",
+        "e|tbl|public.global_usage",
+        "n|rel|public.global_usage",
+        "n|type|public.global_usage",
+        "n|rel|public.global_usage_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_admins_threads"
+      ],
+      "writes": [
+        "s|tbl|public.group_admins_threads",
+        "n|tbl|public.group_admins_threads",
+        "e|tbl|public.group_admins_threads",
+        "n|rel|public.group_admins_threads",
+        "n|type|public.group_admins_threads",
+        "n|rel|public.group_admins_threads_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_files"
+      ],
+      "writes": [
+        "s|tbl|public.group_doc_files",
+        "n|tbl|public.group_doc_files",
+        "e|tbl|public.group_doc_files",
+        "n|rel|public.group_doc_files",
+        "n|type|public.group_doc_files",
+        "n|rel|public.group_doc_files_pkey",
+        "n|rel|public.group_doc_files_mediaKey_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_part_comments"
+      ],
+      "writes": [
+        "s|tbl|public.group_doc_part_comments",
+        "n|tbl|public.group_doc_part_comments",
+        "e|tbl|public.group_doc_part_comments",
+        "n|rel|public.group_doc_part_comments",
+        "n|type|public.group_doc_part_comments",
+        "n|rel|public.group_doc_part_comments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_part_snaps"
+      ],
+      "writes": [
+        "s|tbl|public.group_doc_part_snaps",
+        "n|tbl|public.group_doc_part_snaps",
+        "e|tbl|public.group_doc_part_snaps",
+        "n|rel|public.group_doc_part_snaps",
+        "n|type|public.group_doc_part_snaps",
+        "n|rel|public.group_doc_part_snaps_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_parts"
+      ],
+      "writes": [
+        "s|tbl|public.group_doc_parts",
+        "n|tbl|public.group_doc_parts",
+        "e|tbl|public.group_doc_parts",
+        "n|rel|public.group_doc_parts",
+        "n|type|public.group_doc_parts",
+        "n|rel|public.group_doc_parts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_docs"
+      ],
+      "writes": [
+        "s|tbl|public.group_docs",
+        "n|tbl|public.group_docs",
+        "e|tbl|public.group_docs",
+        "n|rel|public.group_docs",
+        "n|type|public.group_docs",
+        "n|rel|public.group_docs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_docs_threads"
+      ],
+      "writes": [
+        "s|tbl|public.group_docs_threads",
+        "n|tbl|public.group_docs_threads",
+        "e|tbl|public.group_docs_threads",
+        "n|rel|public.group_docs_threads",
+        "n|type|public.group_docs_threads",
+        "n|rel|public.group_docs_threads_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_files"
+      ],
+      "writes": [
+        "s|tbl|public.group_files",
+        "n|tbl|public.group_files",
+        "e|tbl|public.group_files",
+        "n|rel|public.group_files",
+        "n|type|public.group_files",
+        "n|rel|public.group_files_pkey",
+        "n|rel|public.group_files_mediaKey_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "groups"
+      ],
+      "writes": [
+        "s|tbl|public.groups",
+        "n|tbl|public.groups",
+        "e|tbl|public.groups",
+        "n|rel|public.groups",
+        "n|type|public.groups",
+        "n|rel|public.groups_pkey",
+        "n|rel|public.groups_ownerId_name_unique",
+        "n|rel|public.groups_joinId_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tags"
+      ],
+      "writes": [
+        "s|tbl|public.tags",
+        "n|tbl|public.tags",
+        "e|tbl|public.tags",
+        "n|rel|public.tags",
+        "n|type|public.tags",
+        "n|rel|public.tags_pkey",
+        "n|rel|public.tags_authorId_name_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_urgent_notifications"
+      ],
+      "writes": [
+        "s|tbl|public.user_urgent_notifications",
+        "n|tbl|public.user_urgent_notifications",
+        "e|tbl|public.user_urgent_notifications",
+        "n|rel|public.user_urgent_notifications",
+        "n|type|public.user_urgent_notifications",
+        "n|rel|public.user_urgent_notifications_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_last_read"
+      ],
+      "writes": [
+        "s|tbl|public.user_last_read",
+        "n|tbl|public.user_last_read",
+        "e|tbl|public.user_last_read",
+        "n|rel|public.user_last_read",
+        "n|type|public.user_last_read",
+        "n|rel|public.last_read_id"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "users_storage"
+      ],
+      "writes": [
+        "s|tbl|public.users_storage",
+        "n|tbl|public.users_storage",
+        "e|tbl|public.users_storage",
+        "n|rel|public.users_storage",
+        "n|type|public.users_storage",
+        "n|rel|public.users_storage_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|tbl|public.users",
+        "n|tbl|public.users",
+        "e|tbl|public.users",
+        "n|rel|public.users",
+        "n|type|public.users",
+        "n|rel|public.users_pkey",
+        "n|rel|public.users_userName_key",
+        "n|rel|public.users_googleId_key",
+        "n|rel|public.users_email_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "users_to_groups"
+      ],
+      "writes": [
+        "s|tbl|public.users_to_groups",
+        "n|tbl|public.users_to_groups",
+        "e|tbl|public.users_to_groups",
+        "n|rel|public.users_to_groups",
+        "n|type|public.users_to_groups",
+        "n|rel|public.users_to_groups_id"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "activity_logs",
+        "activity_logs_itemId_itemType_createdAt_index"
+      ],
+      "writes": [
+        "s|idx|public.activity_logs_itemId_itemType_createdAt_index",
+        "n|idx|public.activity_logs_itemId_itemType_createdAt_index",
+        "e|idx|public.activity_logs_itemId_itemType_createdAt_index",
+        "n|rel|public.activity_logs_itemId_itemType_createdAt_index"
+      ],
+      "reads": [
+        "n|tbl|public.activity_logs",
+        "n|sch|public",
+        "n|col|public.activity_logs.itemId",
+        "n|col|public.activity_logs.itemType",
+        "n|col|public.activity_logs.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "docs_files",
+        "docs_files_ownerId_docId_index"
+      ],
+      "writes": [
+        "s|idx|public.docs_files_ownerId_docId_index",
+        "n|idx|public.docs_files_ownerId_docId_index",
+        "e|idx|public.docs_files_ownerId_docId_index",
+        "n|rel|public.docs_files_ownerId_docId_index"
+      ],
+      "reads": [
+        "n|tbl|public.docs_files",
+        "n|sch|public",
+        "n|col|public.docs_files.ownerId",
+        "n|col|public.docs_files.docId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "docs_snaps",
+        "docs_snaps_docId_id_index"
+      ],
+      "writes": [
+        "s|idx|public.docs_snaps_docId_id_index",
+        "n|idx|public.docs_snaps_docId_id_index",
+        "e|idx|public.docs_snaps_docId_id_index",
+        "n|rel|public.docs_snaps_docId_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.docs_snaps",
+        "n|sch|public",
+        "n|col|public.docs_snaps.docId",
+        "n|col|public.docs_snaps.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "docs",
+        "docs_authorId_id_index"
+      ],
+      "writes": [
+        "s|idx|public.docs_authorId_id_index",
+        "n|idx|public.docs_authorId_id_index",
+        "e|idx|public.docs_authorId_id_index",
+        "n|rel|public.docs_authorId_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.docs",
+        "n|sch|public",
+        "n|col|public.docs.authorId",
+        "n|col|public.docs.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "docs_to_tags",
+        "docs_to_tags_tagId_index"
+      ],
+      "writes": [
+        "s|idx|public.docs_to_tags_tagId_index",
+        "n|idx|public.docs_to_tags_tagId_index",
+        "e|idx|public.docs_to_tags_tagId_index",
+        "n|rel|public.docs_to_tags_tagId_index"
+      ],
+      "reads": [
+        "n|tbl|public.docs_to_tags",
+        "n|sch|public",
+        "n|col|public.docs_to_tags.tagId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_admins_threads",
+        "group_admins_threads_groupId_createdAt_index"
+      ],
+      "writes": [
+        "s|idx|public.group_admins_threads_groupId_createdAt_index",
+        "n|idx|public.group_admins_threads_groupId_createdAt_index",
+        "e|idx|public.group_admins_threads_groupId_createdAt_index",
+        "n|rel|public.group_admins_threads_groupId_createdAt_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_admins_threads",
+        "n|sch|public",
+        "n|col|public.group_admins_threads.groupId",
+        "n|col|public.group_admins_threads.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_doc_files",
+        "group_doc_files_groupDocId_ownerId_index"
+      ],
+      "writes": [
+        "s|idx|public.group_doc_files_groupDocId_ownerId_index",
+        "n|idx|public.group_doc_files_groupDocId_ownerId_index",
+        "e|idx|public.group_doc_files_groupDocId_ownerId_index",
+        "n|rel|public.group_doc_files_groupDocId_ownerId_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_files",
+        "n|sch|public",
+        "n|col|public.group_doc_files.groupDocId",
+        "n|col|public.group_doc_files.ownerId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_doc_part_comments",
+        "group_doc_part_comments_docPartId_createdAt_index"
+      ],
+      "writes": [
+        "s|idx|public.group_doc_part_comments_docPartId_createdAt_index",
+        "n|idx|public.group_doc_part_comments_docPartId_createdAt_index",
+        "e|idx|public.group_doc_part_comments_docPartId_createdAt_index",
+        "n|rel|public.group_doc_part_comments_docPartId_createdAt_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_part_comments",
+        "n|sch|public",
+        "n|col|public.group_doc_part_comments.docPartId",
+        "n|col|public.group_doc_part_comments.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_doc_part_snaps",
+        "group_doc_part_snaps_parentId_id_index"
+      ],
+      "writes": [
+        "s|idx|public.group_doc_part_snaps_parentId_id_index",
+        "n|idx|public.group_doc_part_snaps_parentId_id_index",
+        "e|idx|public.group_doc_part_snaps_parentId_id_index",
+        "n|rel|public.group_doc_part_snaps_parentId_id_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_part_snaps",
+        "n|sch|public",
+        "n|col|public.group_doc_part_snaps.parentId",
+        "n|col|public.group_doc_part_snaps.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_doc_parts",
+        "group_doc_parts_groupDocId_authorId_index"
+      ],
+      "writes": [
+        "s|idx|public.group_doc_parts_groupDocId_authorId_index",
+        "n|idx|public.group_doc_parts_groupDocId_authorId_index",
+        "e|idx|public.group_doc_parts_groupDocId_authorId_index",
+        "n|rel|public.group_doc_parts_groupDocId_authorId_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|col|public.group_doc_parts.groupDocId",
+        "n|col|public.group_doc_parts.authorId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_doc_parts",
+        "group_doc_parts_groupDocId_createdAt_index"
+      ],
+      "writes": [
+        "s|idx|public.group_doc_parts_groupDocId_createdAt_index",
+        "n|idx|public.group_doc_parts_groupDocId_createdAt_index",
+        "e|idx|public.group_doc_parts_groupDocId_createdAt_index",
+        "n|rel|public.group_doc_parts_groupDocId_createdAt_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|col|public.group_doc_parts.groupDocId",
+        "n|col|public.group_doc_parts.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_docs",
+        "group_docs_groupId_adminId_index"
+      ],
+      "writes": [
+        "s|idx|public.group_docs_groupId_adminId_index",
+        "n|idx|public.group_docs_groupId_adminId_index",
+        "e|idx|public.group_docs_groupId_adminId_index",
+        "n|rel|public.group_docs_groupId_adminId_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|col|public.group_docs.groupId",
+        "n|col|public.group_docs.adminId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_docs",
+        "group_docs_groupId_createdAt_index"
+      ],
+      "writes": [
+        "s|idx|public.group_docs_groupId_createdAt_index",
+        "n|idx|public.group_docs_groupId_createdAt_index",
+        "e|idx|public.group_docs_groupId_createdAt_index",
+        "n|rel|public.group_docs_groupId_createdAt_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|col|public.group_docs.groupId",
+        "n|col|public.group_docs.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_docs_threads",
+        "group_docs_threads_groupDocId_createdAt_index"
+      ],
+      "writes": [
+        "s|idx|public.group_docs_threads_groupDocId_createdAt_index",
+        "n|idx|public.group_docs_threads_groupDocId_createdAt_index",
+        "e|idx|public.group_docs_threads_groupDocId_createdAt_index",
+        "n|rel|public.group_docs_threads_groupDocId_createdAt_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs_threads",
+        "n|sch|public",
+        "n|col|public.group_docs_threads.groupDocId",
+        "n|col|public.group_docs_threads.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "group_files",
+        "group_files_groupId_ownerId_index"
+      ],
+      "writes": [
+        "s|idx|public.group_files_groupId_ownerId_index",
+        "n|idx|public.group_files_groupId_ownerId_index",
+        "e|idx|public.group_files_groupId_ownerId_index",
+        "n|rel|public.group_files_groupId_ownerId_index"
+      ],
+      "reads": [
+        "n|tbl|public.group_files",
+        "n|sch|public",
+        "n|col|public.group_files.groupId",
+        "n|col|public.group_files.ownerId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_last_read",
+        "user_last_read_userId_index"
+      ],
+      "writes": [
+        "s|idx|public.user_last_read_userId_index",
+        "n|idx|public.user_last_read_userId_index",
+        "e|idx|public.user_last_read_userId_index",
+        "n|rel|public.user_last_read_userId_index"
+      ],
+      "reads": [
+        "n|tbl|public.user_last_read",
+        "n|sch|public",
+        "n|col|public.user_last_read.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "users_to_groups",
+        "users_to_groups_memberId_index"
+      ],
+      "writes": [
+        "s|idx|public.users_to_groups_memberId_index",
+        "n|idx|public.users_to_groups_memberId_index",
+        "e|idx|public.users_to_groups_memberId_index",
+        "n|rel|public.users_to_groups_memberId_index"
+      ],
+      "reads": [
+        "n|tbl|public.users_to_groups",
+        "n|sch|public",
+        "n|col|public.users_to_groups.memberId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "activity_logs"
+      ],
+      "writes": [
+        "s|fk|public.activity_logs.activity_logs_actorId_users_id_fkey",
+        "n|fk|public.activity_logs.activity_logs_actorId_users_id_fkey",
+        "e|fk|public.activity_logs.activity_logs_actorId_users_id_fkey",
+        "n|con|public.activity_logs.activity_logs_actorId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.activity_logs",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.activity_logs.actorId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_files"
+      ],
+      "writes": [
+        "s|fk|public.docs_files.docs_files_docId_docs_id_fkey",
+        "n|fk|public.docs_files.docs_files_docId_docs_id_fkey",
+        "e|fk|public.docs_files.docs_files_docId_docs_id_fkey",
+        "n|con|public.docs_files.docs_files_docId_docs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.docs_files",
+        "n|sch|public",
+        "n|tbl|public.docs",
+        "n|sch|public",
+        "n|col|public.docs_files.docId",
+        "n|col|public.docs.id",
+        "e|uniqueness|public.docs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_files"
+      ],
+      "writes": [
+        "s|fk|public.docs_files.docs_files_ownerId_users_id_fkey",
+        "n|fk|public.docs_files.docs_files_ownerId_users_id_fkey",
+        "e|fk|public.docs_files.docs_files_ownerId_users_id_fkey",
+        "n|con|public.docs_files.docs_files_ownerId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.docs_files",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.docs_files.ownerId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_snaps"
+      ],
+      "writes": [
+        "s|fk|public.docs_snaps.docs_snaps_docId_docs_id_fkey",
+        "n|fk|public.docs_snaps.docs_snaps_docId_docs_id_fkey",
+        "e|fk|public.docs_snaps.docs_snaps_docId_docs_id_fkey",
+        "n|con|public.docs_snaps.docs_snaps_docId_docs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.docs_snaps",
+        "n|sch|public",
+        "n|tbl|public.docs",
+        "n|sch|public",
+        "n|col|public.docs_snaps.docId",
+        "n|col|public.docs.id",
+        "e|uniqueness|public.docs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs"
+      ],
+      "writes": [
+        "s|fk|public.docs.docs_authorId_users_id_fkey",
+        "n|fk|public.docs.docs_authorId_users_id_fkey",
+        "e|fk|public.docs.docs_authorId_users_id_fkey",
+        "n|con|public.docs.docs_authorId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.docs",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.docs.authorId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_to_tags"
+      ],
+      "writes": [
+        "s|fk|public.docs_to_tags.docs_to_tags_docId_docs_id_fkey",
+        "n|fk|public.docs_to_tags.docs_to_tags_docId_docs_id_fkey",
+        "e|fk|public.docs_to_tags.docs_to_tags_docId_docs_id_fkey",
+        "n|con|public.docs_to_tags.docs_to_tags_docId_docs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.docs_to_tags",
+        "n|sch|public",
+        "n|tbl|public.docs",
+        "n|sch|public",
+        "n|col|public.docs_to_tags.docId",
+        "n|col|public.docs.id",
+        "e|uniqueness|public.docs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "docs_to_tags"
+      ],
+      "writes": [
+        "s|fk|public.docs_to_tags.docs_to_tags_tagId_tags_id_fkey",
+        "n|fk|public.docs_to_tags.docs_to_tags_tagId_tags_id_fkey",
+        "e|fk|public.docs_to_tags.docs_to_tags_tagId_tags_id_fkey",
+        "n|con|public.docs_to_tags.docs_to_tags_tagId_tags_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.docs_to_tags",
+        "n|sch|public",
+        "n|tbl|public.tags",
+        "n|sch|public",
+        "n|col|public.docs_to_tags.tagId",
+        "n|col|public.tags.id",
+        "e|uniqueness|public.tags.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_admins_threads"
+      ],
+      "writes": [
+        "s|fk|public.group_admins_threads.group_admins_threads_groupId_groups_id_fkey",
+        "n|fk|public.group_admins_threads.group_admins_threads_groupId_groups_id_fkey",
+        "e|fk|public.group_admins_threads.group_admins_threads_groupId_groups_id_fkey",
+        "n|con|public.group_admins_threads.group_admins_threads_groupId_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_admins_threads",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.group_admins_threads.groupId",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_admins_threads"
+      ],
+      "writes": [
+        "s|fk|public.group_admins_threads.group_admins_threads_authorId_users_id_fkey",
+        "n|fk|public.group_admins_threads.group_admins_threads_authorId_users_id_fkey",
+        "e|fk|public.group_admins_threads.group_admins_threads_authorId_users_id_fkey",
+        "n|con|public.group_admins_threads.group_admins_threads_authorId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_admins_threads",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_admins_threads.authorId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_files"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_files.group_doc_files_groupDocId_group_docs_id_fkey",
+        "n|fk|public.group_doc_files.group_doc_files_groupDocId_group_docs_id_fkey",
+        "e|fk|public.group_doc_files.group_doc_files_groupDocId_group_docs_id_fkey",
+        "n|con|public.group_doc_files.group_doc_files_groupDocId_group_docs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_files",
+        "n|sch|public",
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|col|public.group_doc_files.groupDocId",
+        "n|col|public.group_docs.id",
+        "e|uniqueness|public.group_docs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_files"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_files.group_doc_files_ownerId_users_id_fkey",
+        "n|fk|public.group_doc_files.group_doc_files_ownerId_users_id_fkey",
+        "e|fk|public.group_doc_files.group_doc_files_ownerId_users_id_fkey",
+        "n|con|public.group_doc_files.group_doc_files_ownerId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_files",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_doc_files.ownerId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_part_comments"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_part_comments.group_doc_part_comments_docPartId_group_doc_parts_id_fkey",
+        "n|fk|public.group_doc_part_comments.group_doc_part_comments_docPartId_group_doc_parts_id_fkey",
+        "e|fk|public.group_doc_part_comments.group_doc_part_comments_docPartId_group_doc_parts_id_fkey",
+        "n|con|public.group_doc_part_comments.group_doc_part_comments_docPartId_group_doc_parts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_part_comments",
+        "n|sch|public",
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|col|public.group_doc_part_comments.docPartId",
+        "n|col|public.group_doc_parts.id",
+        "e|uniqueness|public.group_doc_parts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_part_comments"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_part_comments.group_doc_part_comments_memberId_users_id_fkey",
+        "n|fk|public.group_doc_part_comments.group_doc_part_comments_memberId_users_id_fkey",
+        "e|fk|public.group_doc_part_comments.group_doc_part_comments_memberId_users_id_fkey",
+        "n|con|public.group_doc_part_comments.group_doc_part_comments_memberId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_part_comments",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_doc_part_comments.memberId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_part_snaps"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_part_snaps.group_doc_part_snaps_parentId_group_doc_parts_id_fkey",
+        "n|fk|public.group_doc_part_snaps.group_doc_part_snaps_parentId_group_doc_parts_id_fkey",
+        "e|fk|public.group_doc_part_snaps.group_doc_part_snaps_parentId_group_doc_parts_id_fkey",
+        "n|con|public.group_doc_part_snaps.group_doc_part_snaps_parentId_group_doc_parts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_part_snaps",
+        "n|sch|public",
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|col|public.group_doc_part_snaps.parentId",
+        "n|col|public.group_doc_parts.id",
+        "e|uniqueness|public.group_doc_parts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_part_snaps"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_part_snaps.group_doc_part_snaps_editedBy_users_id_fkey",
+        "n|fk|public.group_doc_part_snaps.group_doc_part_snaps_editedBy_users_id_fkey",
+        "e|fk|public.group_doc_part_snaps.group_doc_part_snaps_editedBy_users_id_fkey",
+        "n|con|public.group_doc_part_snaps.group_doc_part_snaps_editedBy_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_part_snaps",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_doc_part_snaps.editedBy",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_parts"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_parts.group_doc_parts_groupDocId_group_docs_id_fkey",
+        "n|fk|public.group_doc_parts.group_doc_parts_groupDocId_group_docs_id_fkey",
+        "e|fk|public.group_doc_parts.group_doc_parts_groupDocId_group_docs_id_fkey",
+        "n|con|public.group_doc_parts.group_doc_parts_groupDocId_group_docs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|col|public.group_doc_parts.groupDocId",
+        "n|col|public.group_docs.id",
+        "e|uniqueness|public.group_docs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_parts"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_parts.group_doc_parts_authorId_users_id_fkey",
+        "n|fk|public.group_doc_parts.group_doc_parts_authorId_users_id_fkey",
+        "e|fk|public.group_doc_parts.group_doc_parts_authorId_users_id_fkey",
+        "n|con|public.group_doc_parts.group_doc_parts_authorId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_doc_parts.authorId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_doc_parts"
+      ],
+      "writes": [
+        "s|fk|public.group_doc_parts.group_doc_parts_editedBy_users_id_fkey",
+        "n|fk|public.group_doc_parts.group_doc_parts_editedBy_users_id_fkey",
+        "e|fk|public.group_doc_parts.group_doc_parts_editedBy_users_id_fkey",
+        "n|con|public.group_doc_parts.group_doc_parts_editedBy_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_doc_parts",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_doc_parts.editedBy",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_docs"
+      ],
+      "writes": [
+        "s|fk|public.group_docs.group_docs_groupId_groups_id_fkey",
+        "n|fk|public.group_docs.group_docs_groupId_groups_id_fkey",
+        "e|fk|public.group_docs.group_docs_groupId_groups_id_fkey",
+        "n|con|public.group_docs.group_docs_groupId_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.group_docs.groupId",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_docs"
+      ],
+      "writes": [
+        "s|fk|public.group_docs.group_docs_adminId_users_id_fkey",
+        "n|fk|public.group_docs.group_docs_adminId_users_id_fkey",
+        "e|fk|public.group_docs.group_docs_adminId_users_id_fkey",
+        "n|con|public.group_docs.group_docs_adminId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_docs.adminId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_docs_threads"
+      ],
+      "writes": [
+        "s|fk|public.group_docs_threads.group_docs_threads_groupDocId_group_docs_id_fkey",
+        "n|fk|public.group_docs_threads.group_docs_threads_groupDocId_group_docs_id_fkey",
+        "e|fk|public.group_docs_threads.group_docs_threads_groupDocId_group_docs_id_fkey",
+        "n|con|public.group_docs_threads.group_docs_threads_groupDocId_group_docs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs_threads",
+        "n|sch|public",
+        "n|tbl|public.group_docs",
+        "n|sch|public",
+        "n|col|public.group_docs_threads.groupDocId",
+        "n|col|public.group_docs.id",
+        "e|uniqueness|public.group_docs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_docs_threads"
+      ],
+      "writes": [
+        "s|fk|public.group_docs_threads.group_docs_threads_memberId_users_id_fkey",
+        "n|fk|public.group_docs_threads.group_docs_threads_memberId_users_id_fkey",
+        "e|fk|public.group_docs_threads.group_docs_threads_memberId_users_id_fkey",
+        "n|con|public.group_docs_threads.group_docs_threads_memberId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_docs_threads",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_docs_threads.memberId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_files"
+      ],
+      "writes": [
+        "s|fk|public.group_files.group_files_groupId_groups_id_fkey",
+        "n|fk|public.group_files.group_files_groupId_groups_id_fkey",
+        "e|fk|public.group_files.group_files_groupId_groups_id_fkey",
+        "n|con|public.group_files.group_files_groupId_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_files",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.group_files.groupId",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "group_files"
+      ],
+      "writes": [
+        "s|fk|public.group_files.group_files_ownerId_users_id_fkey",
+        "n|fk|public.group_files.group_files_ownerId_users_id_fkey",
+        "e|fk|public.group_files.group_files_ownerId_users_id_fkey",
+        "n|con|public.group_files.group_files_ownerId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.group_files",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.group_files.ownerId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "groups"
+      ],
+      "writes": [
+        "s|fk|public.groups.groups_ownerId_users_id_fkey",
+        "n|fk|public.groups.groups_ownerId_users_id_fkey",
+        "e|fk|public.groups.groups_ownerId_users_id_fkey",
+        "n|con|public.groups.groups_ownerId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.groups.ownerId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tags"
+      ],
+      "writes": [
+        "s|fk|public.tags.tags_authorId_users_id_fkey",
+        "n|fk|public.tags.tags_authorId_users_id_fkey",
+        "e|fk|public.tags.tags_authorId_users_id_fkey",
+        "n|con|public.tags.tags_authorId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tags",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.tags.authorId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_urgent_notifications"
+      ],
+      "writes": [
+        "s|fk|public.user_urgent_notifications.user_urgent_notifications_userId_users_id_fkey",
+        "n|fk|public.user_urgent_notifications.user_urgent_notifications_userId_users_id_fkey",
+        "e|fk|public.user_urgent_notifications.user_urgent_notifications_userId_users_id_fkey",
+        "n|con|public.user_urgent_notifications.user_urgent_notifications_userId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_urgent_notifications",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_urgent_notifications.userId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_last_read"
+      ],
+      "writes": [
+        "s|fk|public.user_last_read.user_last_read_userId_users_id_fkey",
+        "n|fk|public.user_last_read.user_last_read_userId_users_id_fkey",
+        "e|fk|public.user_last_read.user_last_read_userId_users_id_fkey",
+        "n|con|public.user_last_read.user_last_read_userId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_last_read",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_last_read.userId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "users_storage"
+      ],
+      "writes": [
+        "s|fk|public.users_storage.users_storage_userId_users_id_fkey",
+        "n|fk|public.users_storage.users_storage_userId_users_id_fkey",
+        "e|fk|public.users_storage.users_storage_userId_users_id_fkey",
+        "n|con|public.users_storage.users_storage_userId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_storage",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users_storage.userId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "users_to_groups"
+      ],
+      "writes": [
+        "s|fk|public.users_to_groups.users_to_groups_groupId_groups_id_fkey",
+        "n|fk|public.users_to_groups.users_to_groups_groupId_groups_id_fkey",
+        "e|fk|public.users_to_groups.users_to_groups_groupId_groups_id_fkey",
+        "n|con|public.users_to_groups.users_to_groups_groupId_groups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_to_groups",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.users_to_groups.groupId",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "users_to_groups"
+      ],
+      "writes": [
+        "s|fk|public.users_to_groups.users_to_groups_memberId_users_id_fkey",
+        "n|fk|public.users_to_groups.users_to_groups_memberId_users_id_fkey",
+        "e|fk|public.users_to_groups.users_to_groups_memberId_users_id_fkey",
+        "n|con|public.users_to_groups.users_to_groups_memberId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_to_groups",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users_to_groups.memberId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
   "ddl": [
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "activity_logs",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "docs_files",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "docs_snaps",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "docs",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "docs_to_tags",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "global_usage",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_admins_threads",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_doc_files",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_doc_part_comments",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_doc_part_snaps",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_doc_parts",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_docs",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_docs_threads",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "group_files",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "groups",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "tags",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "user_urgent_notifications",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "user_last_read",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "users_storage",
-      "entityType": "tables",
-      "schema": "public"
+      "isRlsEnabled": false,
+      "entityType": "tables"
     },
     {
-      "isRlsEnabled": false,
+      "schema": "public",
       "name": "users",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
       "isRlsEnabled": false,
-      "name": "users_to_groups",
-      "entityType": "tables",
-      "schema": "public"
+      "entityType": "tables"
     },
     {
+      "schema": "public",
+      "name": "users_to_groups",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "activity_logs",
+      "name": "id",
       "type": "serial",
       "typeSchema": null,
       "notNull": true,
@@ -140,25 +1622,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "activity_logs",
       "name": "itemId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -166,25 +1635,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "activity_logs",
       "name": "actorId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
-    },
-    {
-      "type": "varchar",
+      "type": "uuid",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "activity_logs",
       "name": "itemType",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -192,12 +1661,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "activity_logs",
+      "name": "message",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "activity_logs",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -205,12 +1687,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "activity_logs",
+      "name": "updatedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -218,12 +1700,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "activity_logs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -231,12 +1713,12 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "type",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -244,12 +1726,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "type",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "name",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -257,12 +1739,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "size",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -270,12 +1752,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "size",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "remark",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -283,25 +1765,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "docs_files",
       "name": "docId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -309,25 +1778,38 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "docs_files",
       "name": "ownerId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "docs_files",
       "name": "mediaKey",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -335,12 +1817,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -348,12 +1830,12 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "content",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -361,12 +1843,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "content",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "remark",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -374,12 +1856,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "docId",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -387,12 +1869,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "docId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -400,12 +1882,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -413,25 +1895,25 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "columns"
     },
     {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "docs",
       "name": "title",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "content",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -439,12 +1921,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "content",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "remark",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -452,12 +1934,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "authorId",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -465,12 +1947,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "authorId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -478,12 +1960,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "updatedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -491,25 +1973,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "docs_to_tags",
       "name": "docId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_to_tags"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -517,12 +1986,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "tagId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "docs_to_tags"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "docs_to_tags",
+      "name": "tagId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "global_usage",
+      "name": "id",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -530,12 +2012,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "global_usage"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "global_usage",
+      "name": "bytes_used",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -543,12 +2025,12 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "bytes_used",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "global_usage"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -556,25 +2038,12 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "group_admins_threads",
       "name": "groupId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_admins_threads"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -582,12 +2051,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "authorId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "authorId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "message",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -595,12 +2077,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -608,12 +2090,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -621,337 +2103,38 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
+      "entityType": "columns"
     },
     {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "group_doc_files",
       "name": "type",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_files",
       "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "integer",
+      "type": "varchar",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_files",
       "name": "size",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "groupDocId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ownerId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "mediaKey",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_files"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "uuidv7()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_comments"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "docPartId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_comments"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "memberId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_comments"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_comments"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_comments"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "uuidv7()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "parentId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "editedBy",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "content",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "uuidv7()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "groupDocId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "authorId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "editedBy",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "content",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -959,12 +2142,311 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "position",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "remark",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "groupDocId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "ownerId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "mediaKey",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "docPartId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "memberId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "message",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "parentId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "editedBy",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "content",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "remark",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "groupDocId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "authorId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "editedBy",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "content",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "remark",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "position",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "lock",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -972,129 +2454,12 @@
       "default": "true",
       "generated": null,
       "identity": null,
-      "name": "lock",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "columns"
     },
     {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "group_doc_parts",
       "name": "adminLock",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "lastActivityAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_doc_parts"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "uuidv7()",
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "groupId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "adminId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "title",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
-    },
-    {
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1102,25 +2467,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "lock",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "group_doc_parts",
       "name": "lastActivityAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1128,12 +2480,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "updatedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1141,12 +2506,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1154,25 +2519,129 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "groupId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "adminId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "title",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "remark",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "lock",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "lastActivityAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "updatedAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs_threads",
       "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs_threads"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
-      "default": null,
+      "default": "uuidv7()",
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs_threads",
       "name": "groupDocId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs_threads"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1180,12 +2649,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "memberId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs_threads"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_docs_threads",
+      "name": "memberId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_docs_threads",
+      "name": "message",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -1193,12 +2675,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs_threads"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_docs_threads",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1206,12 +2688,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_docs_threads"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1219,12 +2701,12 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "type",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -1232,12 +2714,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "type",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "name",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1245,12 +2727,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "size",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -1258,12 +2740,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "size",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "remark",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1271,25 +2753,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "remark",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "group_files",
       "name": "groupId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1297,12 +2766,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "ownerId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "ownerId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "group_files",
+      "name": "mediaKey",
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -1310,12 +2792,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "mediaKey",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1323,12 +2805,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1336,12 +2818,12 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "name",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -1349,12 +2831,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "ownerId",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1362,12 +2844,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "ownerId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "joinId",
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -1375,12 +2857,12 @@
       "default": "gen_random_uuid()",
       "generated": null,
       "identity": null,
-      "name": "joinId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "approveFirst",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1388,12 +2870,12 @@
       "default": "true",
       "generated": null,
       "identity": null,
-      "name": "approveFirst",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "maxMembers",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -1401,25 +2883,12 @@
       "default": "7",
       "generated": null,
       "identity": null,
-      "name": "maxMembers",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "groups",
       "name": "lastActivityAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
-    },
-    {
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1427,12 +2896,25 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "createdAt",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "groups",
+      "name": "updatedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1440,12 +2922,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "tags",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1453,38 +2935,25 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "tags"
+      "entityType": "columns"
     },
     {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "tags",
       "name": "name",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "tags"
-    },
-    {
-      "type": "uuid",
+      "type": "varchar",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "tags",
       "name": "authorId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "tags"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1492,25 +2961,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "userId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_urgent_notifications"
+      "entityType": "columns"
     },
     {
-      "type": "varchar",
+      "schema": "public",
+      "table": "user_urgent_notifications",
+      "name": "userId",
+      "type": "uuid",
       "typeSchema": null,
-      "notNull": false,
+      "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_urgent_notifications",
       "name": "type",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_urgent_notifications"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1518,12 +2987,25 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_urgent_notifications",
       "name": "message",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_urgent_notifications"
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_urgent_notifications",
+      "name": "itemId",
       "type": "uuid",
       "typeSchema": null,
       "notNull": false,
@@ -1531,25 +3013,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "itemId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_urgent_notifications"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "user_last_read",
       "name": "userId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_last_read"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1557,12 +3026,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "itemId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "itemId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "itemType",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -1570,12 +3052,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "itemType",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "highPriority",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1583,12 +3065,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "highPriority",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "lastReadAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1596,12 +3078,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "lastReadAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users_storage",
+      "name": "userId",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1609,12 +3091,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "userId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_storage"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users_storage",
+      "name": "bytes_used",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -1622,12 +3104,12 @@
       "default": "0",
       "generated": null,
       "identity": null,
-      "name": "bytes_used",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_storage"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "id",
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1635,12 +3117,12 @@
       "default": "uuidv7()",
       "generated": null,
       "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "userName",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1648,12 +3130,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "userName",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "userNamekey",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -1661,12 +3143,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "userNamekey",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "provider",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1674,12 +3156,12 @@
       "default": "'Local'",
       "generated": null,
       "identity": null,
-      "name": "provider",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "googleId",
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1687,12 +3169,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "googleId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "verified",
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1700,25 +3182,12 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "verified",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users",
       "name": "password",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1726,12 +3195,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
       "name": "firstName",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1739,12 +3208,12 @@
       "default": null,
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
       "name": "lastName",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1752,12 +3221,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "avatarUrl",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "avatarUrl",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "deletedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1765,12 +3247,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "deletedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "verification_code",
       "type": "integer",
       "typeSchema": null,
       "notNull": false,
@@ -1778,12 +3260,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "verification_code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "vcode_createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1791,25 +3273,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "vcode_createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users",
       "name": "unverified_email",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
-    },
-    {
       "type": "varchar",
       "typeSchema": null,
       "notNull": false,
@@ -1817,12 +3286,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "email",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "email",
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1830,12 +3312,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "updatedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1843,25 +3325,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users"
+      "entityType": "columns"
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users_to_groups",
       "name": "groupId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -1869,12 +3338,25 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "memberId",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "memberId",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "role",
       "type": "varchar",
       "typeSchema": null,
       "notNull": true,
@@ -1882,25 +3364,12 @@
       "default": "'r'",
       "generated": null,
       "identity": null,
-      "name": "role",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "columns"
     },
     {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
+      "schema": "public",
+      "table": "users_to_groups",
       "name": "approved",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
-    },
-    {
       "type": "boolean",
       "typeSchema": null,
       "notNull": false,
@@ -1908,12 +3377,25 @@
       "default": "false",
       "generated": null,
       "identity": null,
-      "name": "admin",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "admin",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "createdAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1921,12 +3403,12 @@
       "default": "now()",
       "generated": null,
       "identity": null,
-      "name": "createdAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "updatedAt",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": false,
@@ -1934,12 +3416,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "updatedAt",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "activity_logs",
+      "name": "activity_logs_itemId_itemType_createdAt_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -1969,12 +3451,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "activity_logs_itemId_itemType_createdAt_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "activity_logs"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "docs_files_ownerId_docId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -1997,12 +3479,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "docs_files_ownerId_docId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "docs_snaps_docId_id_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2025,12 +3507,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "docs_snaps_docId_id_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "docs_authorId_id_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2053,12 +3535,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "docs_authorId_id_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "docs_to_tags",
+      "name": "docs_to_tags_tagId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2074,12 +3556,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "docs_to_tags_tagId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "docs_to_tags"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "group_admins_threads_groupId_createdAt_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2102,12 +3584,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_admins_threads_groupId_createdAt_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "group_doc_files_groupDocId_ownerId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2130,12 +3612,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_doc_files_groupDocId_ownerId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_doc_files"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "group_doc_part_comments_docPartId_createdAt_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2158,12 +3640,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_doc_part_comments_docPartId_createdAt_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_doc_part_comments"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "group_doc_part_snaps_parentId_id_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2186,12 +3668,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_doc_part_snaps_parentId_id_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "group_doc_parts_groupDocId_authorId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2214,12 +3696,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_doc_parts_groupDocId_authorId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "group_doc_parts_groupDocId_createdAt_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2242,12 +3724,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_doc_parts_groupDocId_createdAt_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "group_docs_groupId_adminId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2270,12 +3752,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_docs_groupId_adminId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "group_docs_groupId_createdAt_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2298,12 +3780,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_docs_groupId_createdAt_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_docs_threads",
+      "name": "group_docs_threads_groupDocId_createdAt_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2326,12 +3808,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_docs_threads_groupDocId_createdAt_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_docs_threads"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "group_files_groupId_ownerId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2354,12 +3836,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "group_files_groupId_ownerId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "user_last_read_userId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2375,12 +3857,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "user_last_read_userId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "users_to_groups_memberId_index",
       "nameExplicit": false,
       "columns": [
         {
@@ -2396,12 +3878,12 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "users_to_groups_memberId_index",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "indexes"
     },
     {
+      "schema": "public",
+      "table": "activity_logs",
+      "name": "activity_logs_actorId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "actorId"
@@ -2413,12 +3895,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "activity_logs_actorId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "activity_logs"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "docs_files_docId_docs_id_fkey",
       "nameExplicit": false,
       "columns": [
         "docId"
@@ -2430,12 +3912,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "docs_files_docId_docs_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs_files",
+      "name": "docs_files_ownerId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "ownerId"
@@ -2447,12 +3929,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "docs_files_ownerId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "docs_files"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs_snaps",
+      "name": "docs_snaps_docId_docs_id_fkey",
       "nameExplicit": false,
       "columns": [
         "docId"
@@ -2464,12 +3946,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "docs_snaps_docId_docs_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "docs_snaps"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs",
+      "name": "docs_authorId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "authorId"
@@ -2481,12 +3963,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "docs_authorId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "docs"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs_to_tags",
+      "name": "docs_to_tags_docId_docs_id_fkey",
       "nameExplicit": false,
       "columns": [
         "docId"
@@ -2498,12 +3980,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "docs_to_tags_docId_docs_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "docs_to_tags"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs_to_tags",
+      "name": "docs_to_tags_tagId_tags_id_fkey",
       "nameExplicit": false,
       "columns": [
         "tagId"
@@ -2515,12 +3997,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "docs_to_tags_tagId_tags_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "docs_to_tags"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "group_admins_threads_groupId_groups_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupId"
@@ -2532,12 +4014,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_admins_threads_groupId_groups_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_admins_threads",
+      "name": "group_admins_threads_authorId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "authorId"
@@ -2549,12 +4031,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_admins_threads_authorId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_admins_threads"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "group_doc_files_groupDocId_group_docs_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupDocId"
@@ -2566,12 +4048,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_files_groupDocId_group_docs_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_files"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_files",
+      "name": "group_doc_files_ownerId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "ownerId"
@@ -2583,12 +4065,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_files_ownerId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_files"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "group_doc_part_comments_docPartId_group_doc_parts_id_fkey",
       "nameExplicit": false,
       "columns": [
         "docPartId"
@@ -2600,12 +4082,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_part_comments_docPartId_group_doc_parts_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_part_comments"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_part_comments",
+      "name": "group_doc_part_comments_memberId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "memberId"
@@ -2617,12 +4099,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_part_comments_memberId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_part_comments"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "group_doc_part_snaps_parentId_group_doc_parts_id_fkey",
       "nameExplicit": false,
       "columns": [
         "parentId"
@@ -2634,12 +4116,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_part_snaps_parentId_group_doc_parts_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_part_snaps",
+      "name": "group_doc_part_snaps_editedBy_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "editedBy"
@@ -2651,12 +4133,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_part_snaps_editedBy_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_part_snaps"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "group_doc_parts_groupDocId_group_docs_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupDocId"
@@ -2668,12 +4150,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_parts_groupDocId_group_docs_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "group_doc_parts_authorId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "authorId"
@@ -2685,12 +4167,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_parts_authorId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_doc_parts",
+      "name": "group_doc_parts_editedBy_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "editedBy"
@@ -2702,12 +4184,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_doc_parts_editedBy_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_doc_parts"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "group_docs_groupId_groups_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupId"
@@ -2719,12 +4201,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_docs_groupId_groups_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_docs",
+      "name": "group_docs_adminId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "adminId"
@@ -2736,12 +4218,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_docs_adminId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_docs"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_docs_threads",
+      "name": "group_docs_threads_groupDocId_group_docs_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupDocId"
@@ -2753,12 +4235,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_docs_threads_groupDocId_group_docs_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_docs_threads"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_docs_threads",
+      "name": "group_docs_threads_memberId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "memberId"
@@ -2770,12 +4252,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_docs_threads_memberId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_docs_threads"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "group_files_groupId_groups_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupId"
@@ -2787,29 +4269,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "group_files_groupId_groups_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_files"
+      "entityType": "fks"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "ownerId"
-      ],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "CASCADE",
-      "onDelete": "CASCADE",
+      "schema": "public",
+      "table": "group_files",
       "name": "group_files_ownerId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "group_files"
-    },
-    {
       "nameExplicit": false,
       "columns": [
         "ownerId"
@@ -2821,12 +4286,29 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "groups_ownerId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "groups",
+      "name": "groups_ownerId_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "ownerId"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "tags",
+      "name": "tags_authorId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "authorId"
@@ -2838,29 +4320,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "tags_authorId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "tags"
+      "entityType": "fks"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "userId"
-      ],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
+      "schema": "public",
+      "table": "user_urgent_notifications",
       "name": "user_urgent_notifications_userId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "user_urgent_notifications"
-    },
-    {
       "nameExplicit": false,
       "columns": [
         "userId"
@@ -2872,12 +4337,29 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
-      "name": "user_last_read_userId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "user_last_read_userId_users_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "userId"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "users_storage",
+      "name": "users_storage_userId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "userId"
@@ -2889,12 +4371,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "users_storage_userId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "users_storage"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "users_to_groups_groupId_groups_id_fkey",
       "nameExplicit": false,
       "columns": [
         "groupId"
@@ -2906,12 +4388,12 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "users_to_groups_groupId_groups_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "users_to_groups_memberId_users_id_fkey",
       "nameExplicit": false,
       "columns": [
         "memberId"
@@ -2923,326 +4405,322 @@
       ],
       "onUpdate": "CASCADE",
       "onDelete": "CASCADE",
-      "name": "users_to_groups_memberId_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "fks"
     },
     {
+      "schema": "public",
+      "table": "docs_to_tags",
+      "name": "docs_to_tags_id",
       "columns": [
         "docId",
         "tagId"
       ],
       "nameExplicit": true,
-      "name": "docs_to_tags_id",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "docs_to_tags"
+      "entityType": "pks"
     },
     {
+      "schema": "public",
+      "table": "user_last_read",
+      "name": "last_read_id",
       "columns": [
         "userId",
         "itemId",
         "itemType"
       ],
       "nameExplicit": true,
-      "name": "last_read_id",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "user_last_read"
+      "entityType": "pks"
     },
     {
+      "schema": "public",
+      "table": "users_to_groups",
+      "name": "users_to_groups_id",
       "columns": [
         "groupId",
         "memberId"
       ],
       "nameExplicit": true,
-      "name": "users_to_groups_id",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "users_to_groups"
+      "entityType": "pks"
     },
     {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "activity_logs_pkey",
       "schema": "public",
       "table": "activity_logs",
-      "entityType": "pks"
-    },
-    {
+      "name": "activity_logs_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "docs_files_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "docs_files",
-      "entityType": "pks"
-    },
-    {
+      "name": "docs_files_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "docs_snaps_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "docs_snaps",
-      "entityType": "pks"
-    },
-    {
+      "name": "docs_snaps_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "docs_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "docs",
-      "entityType": "pks"
-    },
-    {
+      "name": "docs_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "global_usage_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "global_usage",
-      "entityType": "pks"
-    },
-    {
+      "name": "global_usage_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_admins_threads_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_admins_threads",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_admins_threads_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_doc_files_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_doc_files",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_doc_files_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_doc_part_comments_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_doc_part_comments",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_doc_part_comments_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_doc_part_snaps_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_doc_part_snaps",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_doc_part_snaps_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_doc_parts_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_doc_parts",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_doc_parts_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_docs_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_docs",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_docs_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_docs_threads_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_docs_threads",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_docs_threads_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_files_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "group_files",
-      "entityType": "pks"
-    },
-    {
+      "name": "group_files_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "groups_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "groups",
-      "entityType": "pks"
-    },
-    {
+      "name": "groups_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "tags_pkey",
+      "entityType": "pks"
+    },
+    {
       "schema": "public",
       "table": "tags",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "userId"
-      ],
-      "nameExplicit": false,
-      "name": "user_urgent_notifications_pkey",
-      "schema": "public",
-      "table": "user_urgent_notifications",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "userId"
-      ],
-      "nameExplicit": false,
-      "name": "users_storage_pkey",
-      "schema": "public",
-      "table": "users_storage",
-      "entityType": "pks"
-    },
-    {
+      "name": "tags_pkey",
       "columns": [
         "id"
       ],
       "nameExplicit": false,
-      "name": "users_pkey",
-      "schema": "public",
-      "table": "users",
       "entityType": "pks"
     },
     {
+      "schema": "public",
+      "table": "user_urgent_notifications",
+      "name": "user_urgent_notifications_pkey",
+      "columns": [
+        "userId"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users_storage",
+      "name": "users_storage_pkey",
+      "columns": [
+        "userId"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "groups",
+      "name": "groups_ownerId_name_unique",
       "nameExplicit": false,
       "columns": [
         "ownerId",
         "name"
       ],
       "nullsNotDistinct": false,
-      "name": "groups_ownerId_name_unique",
-      "entityType": "uniques",
-      "schema": "public",
-      "table": "groups"
+      "entityType": "uniques"
     },
     {
+      "schema": "public",
+      "table": "tags",
+      "name": "tags_authorId_name_unique",
       "nameExplicit": false,
       "columns": [
         "authorId",
         "name"
       ],
       "nullsNotDistinct": true,
-      "name": "tags_authorId_name_unique",
-      "entityType": "uniques",
-      "schema": "public",
-      "table": "tags"
+      "entityType": "uniques"
     },
     {
-      "nameExplicit": false,
-      "columns": [
-        "mediaKey"
-      ],
-      "nullsNotDistinct": false,
-      "name": "docs_files_mediaKey_key",
       "schema": "public",
       "table": "docs_files",
-      "entityType": "uniques"
-    },
-    {
+      "name": "docs_files_mediaKey_key",
       "nameExplicit": false,
       "columns": [
         "mediaKey"
       ],
       "nullsNotDistinct": false,
-      "name": "group_doc_files_mediaKey_key",
+      "entityType": "uniques"
+    },
+    {
       "schema": "public",
       "table": "group_doc_files",
-      "entityType": "uniques"
-    },
-    {
+      "name": "group_doc_files_mediaKey_key",
       "nameExplicit": false,
       "columns": [
         "mediaKey"
       ],
       "nullsNotDistinct": false,
-      "name": "group_files_mediaKey_key",
-      "schema": "public",
-      "table": "group_files",
       "entityType": "uniques"
     },
     {
+      "schema": "public",
+      "table": "group_files",
+      "name": "group_files_mediaKey_key",
+      "nameExplicit": false,
+      "columns": [
+        "mediaKey"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "groups",
+      "name": "groups_joinId_key",
       "nameExplicit": false,
       "columns": [
         "joinId"
       ],
       "nullsNotDistinct": false,
-      "name": "groups_joinId_key",
-      "schema": "public",
-      "table": "groups",
       "entityType": "uniques"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "users_userName_key",
       "nameExplicit": false,
       "columns": [
         "userName"
       ],
       "nullsNotDistinct": false,
-      "name": "users_userName_key",
-      "schema": "public",
-      "table": "users",
       "entityType": "uniques"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "users_googleId_key",
       "nameExplicit": false,
       "columns": [
         "googleId"
       ],
       "nullsNotDistinct": false,
-      "name": "users_googleId_key",
-      "schema": "public",
-      "table": "users",
       "entityType": "uniques"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "users_email_key",
       "nameExplicit": false,
       "columns": [
         "email"
       ],
       "nullsNotDistinct": false,
-      "name": "users_email_key",
-      "schema": "public",
-      "table": "users",
       "entityType": "uniques"
     }
-  ],
-  "renames": []
+  ]
 }
