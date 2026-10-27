@@ -1,0 +1,91 @@
+name: subtledoc-api-test
+
+x-api: &api
+  build:
+    context: .
+    target: development
+  image: subtledoc-api:dev
+  env_file: ./.env.keys
+  networks:
+    - subtledoc-net
+  restart: "no"
+
+services:
+  db:
+    image: postgres:18-alpine
+    env_file: ./.env.compose
+    networks:
+      - subtledoc-net
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 5s
+
+  redis:
+    image: redis:8-alpine
+    env_file: ./.env.compose
+    networks:
+      - subtledoc-net
+    command: sh -c 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory 512mb --maxmemory-policy noeviction'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 5s
+
+  s3:
+    image: ministackorg/ministack:latest 
+    environment:
+      S3_PERSIST: "1"
+      MINISTACK_REGION: ap-singapore-1
+    volumes:
+      - ./ministack-data:/tmp/ministack-data/s3
+    networks:
+      - subtledoc-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_ministack/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      start_period: 5s
+
+  init-bucket:
+    <<: *api
+    profiles:
+      - init-bucket
+    command: ["bun", "run", "init-test-bucket"]
+    depends_on:
+      s3:
+        condition: service_healthy
+
+  migrate:
+    <<: *api
+    command: ["bun", "run", "dkit-test", "migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  test:
+    <<: *api
+    command: ["bun", "run", "test"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+networks:
+  subtledoc-net:
+
+volumes:
+  db-data:
+  redis-data:

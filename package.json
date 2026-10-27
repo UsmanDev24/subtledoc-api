@@ -12,7 +12,8 @@
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
     "init-test-bucket": "dotenvx run -f .env.test -- bun ./src/utils/init-bucket.ts",
     "test": " dotenvx run -f .env.test -- bun test",
-    "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts"
+    "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts",
+    "compose-test": "docker compose -f compose.test.yaml"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1136.0",
