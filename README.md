@@ -1,17 +1,17 @@
+# ✍️ SubtleDoc Backend (Work In Progress)
 
-# ✍️ ACL-Scribe Backend (Work In Progress)
-
-> A high-performance, security-first document management API built with Bun, Hono, and `better-auth`. Engineered with granular Access Control Lists (ACL) and group-based permission logic.
+> A high-performance, security-first API for SubtleDoc, an end-to-end encrypted collaborative document editor. Built with Bun, Hono, and `better-auth`, and engineered with granular Access Control Lists (ACL) and group-based permission logic.
 
 ---
 
 ## 📌 Project Overview
 
-**ACL-Scribe Backend** serves as the core API engine for the ACL-Scribe ecosystem. It handles document creation, user management, and fine-grained authorization policies.
+**SubtleDoc Backend** is the core API engine for the SubtleDoc web app. It handles document creation, user management, and fine-grained authorization policies.
 
-### 🏷️ Why "ACL-Scribe"?
-* **ACL (Access Control List):** Represents the core authorization engine—granting explicit read, write, and administrative permissions across individual documents and group hierarchies.
-* **Scribe:** Represents the domain entity—a modern digital space for structured document creation and collaborative record-keeping.
+### 🏷️ Why "SubtleDoc"?
+* **Subtle:** Represents the security model. Documents are end-to-end encrypted, so the server handles data it cannot read.
+* **Doc:** Represents the domain entity, a modern digital space for structured document creation and real-time collaboration.
+* **ACL (Access Control List):** Represents the authorization engine, which grants explicit read, write, and administrative permissions across individual documents and group hierarchies.
 
 ---
 
@@ -21,7 +21,7 @@
 * **Framework:** [Hono](https://hono.dev/) — Ultrafast web framework built on standard Web APIs.
 * **Authentication:** [`better-auth`](https://www.better-auth.com/) — Modern session and identity management.
 * **Database & ORM:** PostgreSQL + [Drizzle ORM](https://orm.drizzle.team/) — Type-safe database queries and migrations.
-* **ID Strategy:** CUID2 — Collision-resistant, URL-friendly sequential primary keys.
+* **ID Strategy:** UUIDv7 — Time-ordered, globally unique identifiers that are sortable and index-friendly.
 
 ---
 
