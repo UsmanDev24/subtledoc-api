@@ -6,17 +6,13 @@
   "author": "Usman Ghani",
   "private": true,
   "scripts": {
-    "start": "NODE_ENV=production dotenvx run -f .env.dev -- bun ./dist/index.js",
     "dev": "dotenvx run -f .env.dev -- bun ./src/index.ts",
     "build": "tsc -p tsconfig.build.json",
-    "dkit-prod": "NODE_ENV=production dotenvx run -f .env.prod -- bunx --bun drizzle-kit",
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
     "init-test-bucket": "dotenvx run -f .env.test -- bun ./src/utils/init-bucket.ts",
     "test": " dotenvx run -f .env.test -- bun test",
-    "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts",
-    "test-svc-up": "docker compose -f compose.test-svc.yaml up -d",
-    "test-svc-down": "docker compose -f compose.test-svc.yaml down"
+    "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1136.0",
