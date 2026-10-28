@@ -15,11 +15,13 @@ RUN --mount=type=cache,id=global-bun-cache,target=/root/.bun/install/cache \
 
 FROM install-dev AS development
 COPY . .
+RUN bun dotenvx protect --docker
 EXPOSE 3000
 CMD ["bun", "run", "dev"]
 
 FROM install-dev AS prerelease
 COPY . .
+RUN bun dotenvx protect --docker
 RUN bun run build
 
 FROM base AS release
