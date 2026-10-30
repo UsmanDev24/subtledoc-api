@@ -1,9 +1,9 @@
 {
-  "name": "acl-scribe-backend",
+  "name": "subtledoc-api",
   "version": "0.0.1",
   "type": "module",
   "license": "PolyForm Free Trial 1.0.0 License",
-  "author": "Usman Ghani",
+  "author": "UsmanDev24",
   "private": true,
   "scripts": {
     "dev": "dotenvx run -f .env.dev -- bun ./src/index.ts",
