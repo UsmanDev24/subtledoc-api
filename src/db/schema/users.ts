@@ -19,16 +19,6 @@ export const usersTable = p.pgTable("users", {
   ...timestamps
 });
 
-export const userKeysTable = p.pgTable("user_keys", {
-  userId: p.uuid().primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
-  usernamekey: p.integer().unique(),
-  boxPub: p.varchar({ length: 44 }).notNull(),          // Base64 Curve25519 Public Key
-  kdfSalt: p.varchar({ length: 24 }).notNull(),         // Base64 Salt for Argon2id KDF
-  encryptedBoxPriv: p.varchar({length: 64}).notNull(),  // Base64 Encrypted boxPriv string
-  boxPrivNonce: p.varchar({ length: 32 }).notNull(),    // 24-byte Base64 Nonce
-  ...timestamps,
-});
-
 export const sessionsTable = p.pgTable(
   "sessions",
   {
