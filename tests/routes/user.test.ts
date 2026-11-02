@@ -58,7 +58,7 @@ describe.serial("Auth flow", async () => {
   });
   
   test("should get user keys", async () => {
-    const res = await app.request("/api/v1/users/me/keys", {
+    const res = await app.request("/api/v1/keys/me", {
       headers: { cookie: cookies },
     });
 
