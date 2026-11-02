@@ -2,7 +2,7 @@ import app from "../../src/app";
 import { db } from "../../src/db/drizzle";
 import { usersTable } from "../../src/db/schema";
 import sodium from "libsodium-wrappers-sumo";
-
+await sodium.ready // Top level check to reduce the errors
 
 export const TEST_PASSWORD = "very-difficult-password-please-change-me";
 export const TEST_EMAIL = "usman@usman-ghani.dev";
@@ -10,25 +10,22 @@ export const TEST_EMAIL = "usman@usman-ghani.dev";
 let cachedCookies: string | undefined;
 let cachedPayload: Awaited<ReturnType<typeof prepareSignupPayload>> | undefined;
 
-// Retained (NOT sent to the server, NOT zeroed like keypair.privateKey is)
-// so the doc-encryption test helpers can decrypt boxPriv on demand instead
-// of re-deriving it from the password on every call.
-let cachedDataKek: Uint8Array | undefined;
+// It is cached as non-extractable cryptoKey object
+let cachedAccountKey: CryptoKey | undefined;
 
 /**
  * Derive only the auth key from a password + salt. Used on the sign-in
- * path, where the server already has the user's kek-wrapped keypair
- * stored and we just need to re-authenticate.
+ * path
  */
 export async function deriveAuthkey(password: string, kdfSaltBase64: string) {
-  await sodium.ready;
+  
   const salt = from_base64(kdfSaltBase64);
   const masterSecret = sodium.crypto_pwhash(
     sodium.crypto_kdf_KEYBYTES,
     password,
     salt,
-    sodium.crypto_pwhash_OPSLIMIT_INTERACTIVE,
-    sodium.crypto_pwhash_MEMLIMIT_INTERACTIVE,
+    sodium.crypto_pwhash_OPSLIMIT_MODERATE,
+    sodium.crypto_pwhash_MEMLIMIT_MODERATE,
     sodium.crypto_pwhash_ALG_ARGON2ID13,
   );
 
@@ -46,27 +43,25 @@ export async function deriveAuthkey(password: string, kdfSaltBase64: string) {
 
 /**
  * Derive both the auth key and the data-encryption key from a password +
- * salt. Used on sign-up, where we additionally need the KEK to wrap the
- * user's private keypair before sending it to the server.
+ * salt. Used on sign-up
  */
 export async function deriveClientKeys(
   password: string,
   kdfSaltBase64: string,
 ) {
-  await sodium.ready;
-
+  
   const salt = from_base64(kdfSaltBase64);
-
+  
   // Argon2id Key Derivation -> Master Secret (32 bytes)
   const masterSecret = sodium.crypto_pwhash(
     sodium.crypto_kdf_KEYBYTES,
     password,
     salt,
-    sodium.crypto_pwhash_OPSLIMIT_INTERACTIVE,
-    sodium.crypto_pwhash_MEMLIMIT_INTERACTIVE,
+    sodium.crypto_pwhash_OPSLIMIT_MODERATE,
+    sodium.crypto_pwhash_MEMLIMIT_MODERATE,
     sodium.crypto_pwhash_ALG_ARGON2ID13,
   );
-
+  
   // Subkey expansion via libsodium's native BLAKE2b KDF.
   // Context strings must be exactly 8 ASCII bytes.
   const authKey = sodium.crypto_kdf_derive_from_key(
@@ -88,65 +83,101 @@ export async function deriveClientKeys(
 
   return {
     authKey,
-    dataKek, // Uint8Array, kept for immediate local crypto ops only
+    dataKek, 
   };
 }
 
 /**
  * Build the full sign-up payload: derive keys, generate an identity
- * keypair, and encrypt the private key under the data KEK.
+ * keypair, and encrypt the private key under the accountKeyObj
+ *  non-extractable.
  */
 export async function prepareSignupPayload(password: string) {
-  await sodium.ready;
-
-  const rawSalt = sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES);
-  const kdfSalt = to_base64(rawSalt);
-
+  
+  const kdfSalt = to_base64(
+    sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES),
+  );
+  
   const { authKey, dataKek } = await deriveClientKeys(password, kdfSalt);
+  const accountKey = sodium.crypto_secretbox_keygen();
+  const boxPair = sodium.crypto_box_keypair();
+  const signPair = sodium.crypto_sign_keypair();
 
-  // Cached for the rest of the test run — doc-encryption helpers need this
-  // to decrypt boxPriv every time they fetch /users/me/keys. Deliberately
-  // NOT zeroed (unlike keypair.privateKey below), and never sent to the
-  // server.
-  cachedDataKek = dataKek;
+  try {
+    // 1. wrap accountKey under dataKek
+    const accountKeyNonce = sodium.randombytes_buf(
+      sodium.crypto_secretbox_NONCEBYTES,
+    );
+    const encAccountKey = sodium.crypto_secretbox_easy(
+      accountKey,
+      accountKeyNonce,
+      dataKek,
+    );
 
-  const keypair = sodium.crypto_box_keypair();
+    // 2. import accountKey as non-extractable (after wrapping)
+    const accountKeyObj = await crypto.subtle.importKey(
+      "raw",
+      asBS(accountKey),
+      { name: "AES-GCM" },
+      false,
+      ["encrypt", "decrypt"],
+    );
 
-  const boxPrivNonce = sodium.randombytes_buf(
-    sodium.crypto_secretbox_NONCEBYTES,
-  );
+    // Cache the accountkeyObj
+    cachedAccountKey = accountKeyObj
 
-  const encryptedBoxPriv = sodium.crypto_secretbox_easy(
-    keypair.privateKey,
-    boxPrivNonce,
-    dataKek,
-  );
+    // 3. encrypt private keys with purpose-bound AAD
+    const enc = new TextEncoder();
+    const boxPrivIv = crypto.getRandomValues(new Uint8Array(12));
+    const encBoxPriv = await crypto.subtle.encrypt(
+      {
+        name: "AES-GCM",
+        iv: boxPrivIv,
+        additionalData: enc.encode("boxPriv|v1"),
+      },
+      accountKeyObj,
+      asBS(boxPair.privateKey),
+    );
 
-  const payload = {
-    authKey,
-    kdfSalt,
-    boxPub: to_base64(keypair.publicKey),
-    encryptedBoxPriv: to_base64(encryptedBoxPriv),
-    boxPrivNonce: to_base64(boxPrivNonce),
-  };
-
-  sodium.memzero(keypair.privateKey);
-
-  return payload;
+    const signPrivIv = crypto.getRandomValues(new Uint8Array(12));
+    const encSignPriv = await crypto.subtle.encrypt(
+      {
+        name: "AES-GCM",
+        iv: signPrivIv,
+        additionalData: enc.encode("signPriv|v1"),
+      },
+      accountKeyObj,
+      asBS(signPair.privateKey),
+    );
+    
+    return {
+      authKey,
+      kdfSalt,
+      encAccountKey: to_base64(encAccountKey),
+      accountKeyNonce: to_base64(accountKeyNonce),
+      encBoxPriv : to_base64(encBoxPriv),
+      boxPrivIv: to_base64(boxPrivIv),
+      encSignPriv: to_base64(encSignPriv),
+      signPrivIv: to_base64(signPrivIv),
+      signPub: to_base64(signPair.publicKey),
+      boxPub: to_base64(boxPair.publicKey)
+    }
+  } finally {
+    sodium.memzero(dataKek);
+    sodium.memzero(accountKey);
+    sodium.memzero(boxPair.privateKey);
+    sodium.memzero(signPair.privateKey);
+  }
 }
 
-/**
- * Returns the data KEK derived during sign-up. Ensures a session has been
- * prepared first (deriving it fresh) if none exists yet.
- */
-export async function getDataKek(): Promise<Uint8Array> {
-  if (!cachedDataKek) {
-    await getPayload(); // triggers prepareSignupPayload, which caches dataKek
+export async function getAccountKeyObj(): Promise<CryptoKey> {
+  if (!cachedAccountKey) {
+    await getPayload(); // triggers prepareSignupPayload, which caches accountkeyObj
   }
-  if (!cachedDataKek) {
-    throw new Error("dataKek not available — call genSession() first");
+  if (!cachedAccountKey) {
+    throw new Error("accountKeyObj not available — call genSession() first");
   }
-  return cachedDataKek;
+  return cachedAccountKey;
 }
 
 export async function getPayload() {
@@ -176,8 +207,8 @@ export async function signup() {
   });
   const resJson = await res.json();
   if (!resJson.token) {
-    console.error("Failed To Sign UP new Test User \nAll Test are cancled")
-    process.exit(1)
+    console.error("Failed To Sign UP new Test User \nAll Test are cancled");
+    process.exit(1);
   }
   return res.headers.getSetCookie().join(";");
 }
@@ -185,7 +216,7 @@ export async function signup() {
 export async function setUpUserKeys(cookies: string) {
   const payload = await getPayload();
 
-  const res = await app.request("/api/v1/users/me/keys", {
+  const res = await app.request("/api/v1/keys/me", {
     method: "POST",
     body: JSON.stringify({
       ...payload,
@@ -202,15 +233,25 @@ export async function setUpUserKeys(cookies: string) {
 export async function genSession() {
   if (cachedCookies) return cachedCookies;
   await db.delete(usersTable);
+
   cachedCookies = await signup();
   const userkeys = await setUpUserKeys(cachedCookies);
-  if (!userkeys.boxPub) throw new Error("Fail to Setup user keys")
+  
+  if (!userkeys.boxPub) {
+    console.error("Failed To SetUp Keys \nAll Test are cancled");
+    process.exit(1);
+  };
   return cachedCookies;
 }
 
-function from_base64(base64: string) {
-  return sodium.from_base64(base64, sodium.base64_variants.ORIGINAL)
-} 
-function to_base64(bytes: Uint8Array): string {
+export function from_base64(base64: string) {
+  return sodium.from_base64(base64, sodium.base64_variants.ORIGINAL);
+}
+
+export function to_base64(data: Uint8Array | ArrayBuffer): string {
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
   return sodium.to_base64(bytes, sodium.base64_variants.ORIGINAL);
 }
+
+export const asBS = (u: Uint8Array) => u as Uint8Array<ArrayBuffer>;
+export { cachedAccountKey }

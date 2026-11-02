@@ -1,5 +1,11 @@
 import sodium from "libsodium-wrappers-sumo";
-import { getDataKek, getPayload } from "./signup";
+import {
+  getAccountKeyObj,
+  asBS,
+  to_base64,
+  from_base64,
+  getPayload,
+} from "./signup";
 import {
   DocWithTags,
   DocWithTagsUpdateInput,
@@ -7,14 +13,21 @@ import {
 import { getDoc } from "../routes/docs.test";
 
 let boxPriv: Uint8Array<ArrayBufferLike>;
+const enc = new TextEncoder();
 
-async function decryptBoxPriv(encryptedBoxPriv: string, boxPrivNonce: string) {
+async function decryptBoxPriv(encBoxPriv: string, boxPrivIv: string) {
   if (boxPriv) return boxPriv;
-  await sodium.ready;
-  boxPriv = sodium.crypto_secretbox_open_easy(
-    from_base64(encryptedBoxPriv),
-    from_base64(boxPrivNonce),
-    await getDataKek(),
+  const accountKeyObj = await getAccountKeyObj();
+  boxPriv = new Uint8Array(
+    await crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        additionalData: enc.encode("boxPriv|v1"),
+        iv: asBS(from_base64(boxPrivIv)),
+      },
+      accountKeyObj,
+      asBS(from_base64(encBoxPriv)),
+    ),
   );
   return boxPriv;
 }
@@ -54,11 +67,12 @@ export async function encryptedDocBody({
   });
 
   await sodium.ready;
-  const encryptedBoxPriv = (await getPayload()).encryptedBoxPriv;
-  const boxPrivNonce = (await getPayload()).boxPrivNonce;
-  const boxPriv = await decryptBoxPriv(encryptedBoxPriv, boxPrivNonce);
+  const payload = await getPayload()
+  const encBoxPriv = payload.encBoxPriv;
+  const boxPrivIv = payload.boxPrivIv;
+  const boxPriv = await decryptBoxPriv(encBoxPriv, boxPrivIv);
 
-  const boxPub = from_base64((await getPayload()).boxPub);
+  const boxPub = sodium.crypto_scalarmult_base(boxPriv)
   if (!docKey) docKey = sodium.crypto_secretbox_keygen();
 
   const metadata_nonce = sodium.randombytes_buf(
@@ -106,11 +120,12 @@ export async function decryptDocBody({
 }: DocWithTags) {
   await sodium.ready;
 
-  const encryptedBoxPriv = (await getPayload()).encryptedBoxPriv;
-  const boxPrivNonce = (await getPayload()).boxPrivNonce;
-  const boxPriv = await decryptBoxPriv(encryptedBoxPriv, boxPrivNonce);
+  const payload = await getPayload()
+  const encBoxPriv = payload.encBoxPriv;
+  const boxPrivIv = payload.boxPrivIv;
+  const boxPriv = await decryptBoxPriv(encBoxPriv, boxPrivIv);
 
-  const boxPub = from_base64((await getPayload()).boxPub);
+  const boxPub = sodium.crypto_scalarmult_base(boxPriv)
 
   const docKey = sodium.crypto_box_open_easy(
     from_base64(key),
@@ -190,10 +205,4 @@ export async function encryptDocUpdateInput({
     id,
     docKey,
   });
-}
-function from_base64(base64: string) {
-  return sodium.from_base64(base64, sodium.base64_variants.ORIGINAL);
-}
-function to_base64(bytes: Uint8Array): string {
-  return sodium.to_base64(bytes, sodium.base64_variants.ORIGINAL);
 }
