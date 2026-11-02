@@ -6,8 +6,9 @@ import { HTTPException } from "hono/http-exception";
 import { AppError, NotFoundError } from "./utils/custom-errors";
 import { DocRoutes } from "./modules/docs/doc.routes";
 import { TagsRoutes } from "./modules/tags/tags.routes";
-import { usersRoutes, preAuth } from "./modules/users/users.routes";
+import { usersRoutes } from "./modules/users/users.routes";
 import debug from "debug";
+import { preAuth, UserKeysRoutes } from "./modules/keys/keys.routes";
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
 const log = debug("app:routes");
@@ -79,6 +80,7 @@ app.use(async (c, next) => {
 app.route("/api/v1/docs", DocRoutes);
 app.route("/api/v1/tags", TagsRoutes);
 app.route("/api/v1/users", usersRoutes);
+app.route("/api/v1/keys", UserKeysRoutes)
 
 app.onError(async (err, c) => {
   console.error(err.message);
