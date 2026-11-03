@@ -11,6 +11,7 @@
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
     "init-test-bucket": "dotenvx run -f .env.test -- bun ./src/utils/init-bucket.ts",
+    "init-dev-bucket": "dotenvx run -f .env.dev -- bun ./src/utils/init-bucket.ts",
     "test": " dotenvx run -f .env.test -- bun test",
     "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts",
     "compose-test": "docker compose -f compose.test.yaml",
