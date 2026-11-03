@@ -13,7 +13,8 @@
     "init-test-bucket": "dotenvx run -f .env.test -- bun ./src/utils/init-bucket.ts",
     "test": " dotenvx run -f .env.test -- bun test",
     "email-test": "dotenvx run -f .env.test -- bun ./tests/test-brevo.ts",
-    "compose-test": "docker compose -f compose.test.yaml"
+    "compose-test": "docker compose -f compose.test.yaml",
+    "compose-dev": "docker compose -f compose.dev.yaml"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1158.0",
