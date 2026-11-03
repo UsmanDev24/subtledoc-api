@@ -58,7 +58,7 @@ app.use("*", async (c, next) => {
   await next();
 });
 
-app.route("/api/v1/pre-login", preAuth);
+app.route("/api/v1/pre-auth", preAuth);
 
 app.on(["POST", "GET"], "/api/v1/auth/*", (c) => {
   return auth.handler(c.req.raw);

@@ -28,7 +28,7 @@ describe.serial("Auth flow", async () => {
   });
 
   test("should sign in user", async () => {
-    const preLoginRes = await app.request("/api/v1/pre-login", {
+    const preLoginRes = await app.request("/api/v1/pre-auth", {
       method: "POST",
       body: JSON.stringify({ email: TEST_EMAIL }),
       headers: { "Content-Type": "application/json" },
