@@ -3,13 +3,6 @@ import { sql } from "drizzle-orm";
 import { timestamps} from "./helpers/timestamps"
 import { usersTable } from "./users";
 
-export const userKdfTable = p.pgTable("user_kdf", {
-  userId: p.uuid().primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
-  kdfSalt: p.varchar({ length: 24 }).notNull(),        // Base64 of 16 bytes
-  kdfVersion: p.integer().notNull().default(1),        // maps to Argon2id opslimit and memlimit
-  ...timestamps,
-});
-
 // Created once, on first login (key setup)
 export const userKeysTable = p.pgTable("user_keys", {
   userId: p.uuid().primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
