@@ -36,10 +36,15 @@ export const auth = betterAuth({
     additionalFields: {
       kdfSalt: {
         type: "string",
-        required: false,
         returned: false,
         input: true,
         fieldName: "kdfSalt",
+      },
+      kdfVersion: {
+        type: "number",
+        returned: false,
+        input: true,
+        fieldName: "kdfVersion"
       },
       avatarUrl: {
         type: "string",
