@@ -26,3 +26,9 @@ export type UserPubKeys = {
 export const preloginSchema = v.object({
   email: v.pipe(v.string(), v.rfcEmail()),
 });
+
+export type KdfSalt = {
+        kdfSalt: string | null;
+        kdfVersion: number | null;
+        email: string
+      }
