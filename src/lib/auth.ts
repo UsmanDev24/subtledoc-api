@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth/minimal";
-import { emailOTP, twoFactor, username } from "better-auth/plugins";
+import { emailOTP, twoFactor, username, captcha } from "better-auth/plugins";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
@@ -101,6 +101,10 @@ export const auth = betterAuth({
       process.env.EMAIL_VERIFICATION === "true" ? true : false,
   },
   plugins: [
+    captcha({
+      provider: "cloudflare-turnstile",
+      secretKey: process.env.TURNSTILE_SECRET_KEY!,
+    }),
     twoFactor({
       allowPasswordless: true,
       issuer: process.env.APP_NAME!,
