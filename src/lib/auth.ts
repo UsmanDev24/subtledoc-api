@@ -157,6 +157,7 @@ export const auth = betterAuth({
       },
       sendVerificationOnSignUp:
         process.env.EMAIL_VERIFICATION === "true" ? true : false,
+      disableSignUp: true,
     }),
   ],
   socialProviders: {
