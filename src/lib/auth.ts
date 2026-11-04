@@ -99,6 +99,7 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification:
       process.env.EMAIL_VERIFICATION === "true" ? true : false,
+    autoSignIn: false
   },
   plugins: [
     captcha({
