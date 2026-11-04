@@ -5,6 +5,59 @@ import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
 import { sendEmail } from "./brevo-client";
 import { handlePostSignupAvatar } from "../modules/users/user-avatar.service";
+const isTest = process.env.NODE_ENV === "test"
+
+const captchaPlugin = captcha({
+  provider: "cloudflare-turnstile",
+  secretKey: process.env.TURNSTILE_SECRET_KEY!,
+});
+
+const twoFactorPlugin = twoFactor({
+  issuer: process.env.APP_NAME!,
+  backupCodeOptions: {
+    storeBackupCodes: "encrypted",
+  },
+  otpOptions: {
+    storeOTP: "encrypted",
+    sendOTP: async ({ user, otp }) => {
+      void sendEmail({
+        to: { email: user.email, recipientName: user.name },
+        type: "2FA",
+        otpCode: otp,
+      });
+    },
+  },
+  totpOptions: {
+    period: 60,
+  },
+});
+
+const usernamePlugin = username({
+  usernameValidator: (value) => {
+    if (value.toLowerCase() === "admin") return false;
+    return /^[a-zA-Z0-9_-]+$/.test(value);
+  },
+});
+
+const emailOTPPlugin = emailOTP({
+  changeEmail: {
+    enabled: true,
+    verifyCurrentEmail: true,
+  },
+  otpLength: 6,
+  expiresIn: 600,
+  storeOTP: "encrypted",
+  sendVerificationOTP: async ({ email, otp, type }) => {
+    void sendEmail({
+      to: { email, recipientName: email },
+      type,
+      otpCode: otp,
+    });
+  },
+  sendVerificationOnSignUp: process.env.EMAIL_VERIFICATION === "true",
+  disableSignUp: true,
+});
+
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -44,7 +97,7 @@ export const auth = betterAuth({
         type: "number",
         returned: false,
         input: true,
-        fieldName: "kdfVersion"
+        fieldName: "kdfVersion",
       },
       avatarUrl: {
         type: "string",
@@ -99,66 +152,13 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification:
       process.env.EMAIL_VERIFICATION === "true" ? true : false,
-    autoSignIn: false
+    autoSignIn: isTest ? true : false
   },
   plugins: [
-    captcha({
-      provider: "cloudflare-turnstile",
-      secretKey: process.env.TURNSTILE_SECRET_KEY!,
-    }),
-    twoFactor({
-      allowPasswordless: true,
-      issuer: process.env.APP_NAME!,
-      backupCodeOptions: {
-        storeBackupCodes: "encrypted",
-      },
-      otpOptions: {
-        storeOTP: "encrypted",
-        sendOTP: async ({ user, otp }, ctx) => {
-          void sendEmail({
-            to: {
-              email: user.email,
-              recipientName: user.name,
-            },
-            type: "2FA",
-            otpCode: otp,
-          });
-        },
-      },
-      totpOptions: {
-        period: 60,
-      },
-    }),
-    username({
-      usernameValidator: (username) => {
-        if (username.toLowerCase() === "admin") {
-          return false;
-        }
-        return /^[a-zA-Z0-9_-]+$/.test(username);
-      },
-    }),
-    emailOTP({
-      changeEmail: {
-        enabled: true,
-        verifyCurrentEmail: true,
-      },
-      otpLength: 6,
-      expiresIn: 600,
-      storeOTP: "encrypted",
-      sendVerificationOTP: async ({ email, otp, type }) => {
-        void sendEmail({
-          to: {
-            email: email,
-            recipientName: email,
-          },
-          type: type,
-          otpCode: otp,
-        });
-      },
-      sendVerificationOnSignUp:
-        process.env.EMAIL_VERIFICATION === "true" ? true : false,
-      disableSignUp: true,
-    }),
+    ...(isTest ? [] : [captchaPlugin]),
+    twoFactorPlugin,
+    usernamePlugin,
+    emailOTPPlugin,
   ],
   socialProviders: {
     google: {
