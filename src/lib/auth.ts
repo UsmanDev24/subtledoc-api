@@ -152,7 +152,10 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification:
       process.env.EMAIL_VERIFICATION === "true" ? true : false,
-    autoSignIn: isTest ? true : false
+    autoSignIn: true
+  },
+  emailVerification: {
+    autoSignInAfterVerification: true, // sign in once verified
   },
   plugins: [
     ...(isTest ? [] : [captchaPlugin]),
