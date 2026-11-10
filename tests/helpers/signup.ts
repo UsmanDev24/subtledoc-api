@@ -92,10 +92,10 @@ export async function deriveClientKeys(
  * keypair, and encrypt the private key under the accountKeyObj
  *  non-extractable.
  */
-export async function prepareSignupPayload(password: string) {
+export async function prepareSignupPayload(email: string, password: string) {
   
   const kdfSalt = to_base64(
-    sodium.randombytes_buf(sodium.crypto_pwhash_SALTBYTES),
+    deriveSalt(email),
   );
   
   const { authKey, dataKek } = await deriveClientKeys(password, kdfSalt);
@@ -182,11 +182,17 @@ export async function getAccountKeyObj(): Promise<CryptoKey> {
 
 export async function getPayload() {
   if (!cachedPayload) {
-    cachedPayload = await prepareSignupPayload(TEST_PASSWORD);
+    cachedPayload = await prepareSignupPayload(TEST_EMAIL, TEST_PASSWORD);
   }
   return cachedPayload;
 }
-
+export function deriveSalt(email: string): Uint8Array {
+  return sodium.crypto_generichash(
+    sodium.crypto_pwhash_SALTBYTES, // 16
+    "subtledoc-kdf-salt-v1|" + email.trim().toLowerCase(),
+    null
+  );
+}
 export async function signup() {
   const payload = await getPayload();
   const res = await app.request("/api/v1/auth/sign-up/email", {
@@ -196,7 +202,6 @@ export async function signup() {
       email: TEST_EMAIL,
       password: payload.authKey,
       image: "https://example.com/image.png",
-      kdfSalt: payload.kdfSalt,
       firstName: "Usman",
       lastName: "Ghani",
       username: "UsmanDev24",

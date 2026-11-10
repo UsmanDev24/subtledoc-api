@@ -81,18 +81,13 @@ export const auth = betterAuth({
       enabled: true,
       trustedProviders: ["google", "email-password"],
     },
+    
   },
   user: {
     deleteUser: {
       enabled: true,
     },
     additionalFields: {
-      kdfSalt: {
-        type: "string",
-        returned: false,
-        input: true,
-        fieldName: "kdfSalt",
-      },
       kdfVersion: {
         type: "number",
         returned: false,

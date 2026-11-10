@@ -32,14 +32,7 @@ const auth = betterAuth({
   user: {
     
     additionalFields: {
-      
-      kdfSalt: {
-        type: "string",
-        required: true,
-        returned: true,
-        input: true,
-        fieldName: "kdfSalt"
-      },
+
       
     },
   },

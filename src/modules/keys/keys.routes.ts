@@ -32,8 +32,8 @@ const preAuth = new Hono();
 
 preAuth.post("/", sValidator("json", preloginSchema), async (c) => {
   const { email } = c.req.valid("json");
-  const salt = await userKeySvc.getKdfSalt(email);
-  return c.json(salt);
+  const version = await userKeySvc.getKdfVersion(email);
+  return c.json(version);
 });
 
 export {preAuth, userKeys as UserKeysRoutes}

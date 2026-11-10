@@ -2,7 +2,7 @@ import { db as defaultDb, type DBOrTx } from "../../db/drizzle";
 import { userKeysTable } from "../../db/schema";
 import { eq, getColumns, sql, inArray } from "drizzle-orm";
 import {
-  type KdfSalt,
+  type kdfVersion,
   UserPubKeys,
   type Keys,
   type KeysInput,
@@ -26,12 +26,12 @@ export class UsersKeysRepository {
     return userKeys ?? null;
   }
 
-  async findKdfSalt(email: string): Promise< KdfSalt | null> {
-    const salt = await this.db.query.usersTable.findFirst({
+  async findKdfSalt(email: string): Promise< kdfVersion | null> {
+    const kdfVersion = await this.db.query.usersTable.findFirst({
       where: { email },
-      columns: { kdfSalt: true, kdfVersion: true, email: true },
+      columns: { kdfVersion: true, email: true },
     });
-    return salt ?? null;
+    return kdfVersion ?? null;
   }
   async getPublicKey(userId: string): Promise<UserPubKeys | null> {
     const userKeys = await this.db.query.userKeysTable.findFirst({

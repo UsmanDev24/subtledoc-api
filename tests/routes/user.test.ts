@@ -1,6 +1,7 @@
 import { describe, test, expect } from "bun:test";
 import app from "../../src/app";
-import { genSession, deriveAuthkey, TEST_EMAIL , TEST_PASSWORD } from "../helpers/signup";
+import { genSession, deriveAuthkey, TEST_EMAIL , TEST_PASSWORD, deriveSalt, to_base64 } from "../helpers/signup";
+
 
 describe.serial("Auth flow", async () => {
   let cookies = await genSession();
@@ -28,16 +29,7 @@ describe.serial("Auth flow", async () => {
   });
 
   test("should sign in user", async () => {
-    const preLoginRes = await app.request("/api/v1/pre-auth", {
-      method: "POST",
-      body: JSON.stringify({ email: TEST_EMAIL }),
-      headers: { "Content-Type": "application/json" },
-    });
-    expect(preLoginRes.status).toBe(200);
-
-    const { kdfSalt } = await preLoginRes.json();
-    expect(kdfSalt).toBeString();
-
+    const kdfSalt = to_base64(deriveSalt(TEST_EMAIL)) 
     const authKey = await deriveAuthkey(TEST_PASSWORD, kdfSalt);
 
     const res = await app.request("/api/v1/auth/sign-in/email", {

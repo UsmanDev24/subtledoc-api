@@ -1,0 +1,60 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c96a3342-5312-42b7-86b3-63da7fa94f4d",
+  "prevIds": [
+    "2d5588e9-0c48-4e6e-9396-c5c1c3b01c52"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "kdfSalt"
+      ],
+      "writes": [
+        "s|col|public.users.kdfSalt",
+        "n|col|public.users.kdfSalt",
+        "e|col|public.users.kdfSalt"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "kdfVersion"
+      ],
+      "writes": [
+        "s|colprop|public.users.kdfVersion.default"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.kdfVersion"
+      ],
+      "sqlHash": "221703a8b596686b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"kdfSalt\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"users\",\"kdfVersion\"]",
+      "set": {
+        "default": "1"
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { db, type DBOrTx } from "../../db/drizzle";
 import { NotFoundError, BadRequestError } from "../../utils/custom-errors";
 import { UsersKeysRepository } from "./keys.repo";
-import type { KeysInput, KdfSalt } from "./keys.schema";
+import type { KeysInput, kdfVersion } from "./keys.schema";
 
 
 export class UserKeysService {
@@ -19,24 +19,14 @@ export class UserKeysService {
     return userKeys;
   }
   
-  async getKdfSalt(email: string): Promise<KdfSalt> {
-    const salt = await this.keysRepo.findKdfSalt(email)
-    if (!salt) {
-      return fakeKdfSalt(email)
+  async getKdfVersion(email: string): Promise<kdfVersion> {
+    const version = await this.keysRepo.findKdfSalt(email)
+    if (!version) {
+      return {
+        kdfVersion: 1,
+        email
+      }
     }
-    return salt 
+    return version 
   }
-
-}
-
-function fakeKdfSalt(email: string) {
-  const mac = new Bun.CryptoHasher("sha256", process.env.KDF_FAKE_SALT_SECRET
-  )
-    .update("kdfSalt-v1|" + email)
-    .digest();
-  return { 
-    kdfSalt: new Uint8Array(mac.subarray(0, 16)).toBase64(),
-    kdfVersion: 1,
-    email: email
-  } 
 }

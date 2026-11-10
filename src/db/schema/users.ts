@@ -14,8 +14,7 @@ export const usersTable = p.pgTable("users", {
   avatarSize: p.integer(),
   avatarUrl: p.varchar(),
   deletedAt: p.timestamp({withTimezone: true}),
-  kdfVersion: p.integer(),
-  kdfSalt: p.varchar({length: 24}),
+  kdfVersion: p.integer().default(1),
   twoFactorEnabled: p.boolean().default(false).notNull(),
   ...timestamps
 });

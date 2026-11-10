@@ -27,8 +27,7 @@ export const preloginSchema = v.object({
   email: v.pipe(v.string(), v.rfcEmail()),
 });
 
-export type KdfSalt = {
-        kdfSalt: string | null;
+export type kdfVersion = {
         kdfVersion: number | null;
         email: string
       }
