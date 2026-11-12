@@ -1,0 +1,125 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fa2b4c92-a45c-4eda-89ff-f9fc066a84c5",
+  "prevIds": [
+    "c96a3342-5312-42b7-86b3-63da7fa94f4d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_keys",
+        "accountKeyIv"
+      ],
+      "writes": [
+        "s|col|public.user_keys.accountKeyIv",
+        "n|col|public.user_keys.accountKeyIv",
+        "e|col|public.user_keys.accountKeyIv"
+      ],
+      "reads": [
+        "n|tbl|public.user_keys",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_keys",
+        "accountKeyIvRec"
+      ],
+      "writes": [
+        "s|col|public.user_keys.accountKeyIvRec",
+        "n|col|public.user_keys.accountKeyIvRec",
+        "e|col|public.user_keys.accountKeyIvRec"
+      ],
+      "reads": [
+        "n|tbl|public.user_keys",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_keys",
+        "accountKeyNonce"
+      ],
+      "writes": [
+        "s|col|public.user_keys.accountKeyNonce",
+        "n|col|public.user_keys.accountKeyNonce",
+        "e|col|public.user_keys.accountKeyNonce"
+      ],
+      "reads": [
+        "n|tbl|public.user_keys",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_keys",
+        "accountKeyNonceRec"
+      ],
+      "writes": [
+        "s|col|public.user_keys.accountKeyNonceRec",
+        "n|col|public.user_keys.accountKeyNonceRec",
+        "e|col|public.user_keys.accountKeyNonceRec"
+      ],
+      "reads": [
+        "n|tbl|public.user_keys",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_keys",
+        "name": "accountKeyIv",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_keys",
+        "name": "accountKeyIvRec",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user_keys\",\"accountKeyNonce\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"user_keys\",\"accountKeyNonceRec\"]"
+    }
+  ]
+}

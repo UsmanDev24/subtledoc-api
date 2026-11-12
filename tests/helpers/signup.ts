@@ -105,14 +105,23 @@ export async function prepareSignupPayload(email: string, password: string) {
 
   try {
     // 1. wrap accountKey under dataKek
-    const accountKeyNonce = sodium.randombytes_buf(
-      sodium.crypto_secretbox_NONCEBYTES,
-    );
-    const encAccountKey = sodium.crypto_secretbox_easy(
-      accountKey,
-      accountKeyNonce,
-      dataKek,
-    );
+    
+    const dataKekObj = await crypto.subtle.importKey(
+      "raw",
+      asBS(dataKek),
+      {name: "AES-GCM"},
+      false,
+      ['encrypt', 'decrypt']
+    )
+    const enc = new TextEncoder();
+
+    const accountKeyIv = crypto.getRandomValues(new Uint8Array(12))
+    
+    const encAccountKey = await crypto.subtle.encrypt(
+      {name: "AES-GCM",  iv: accountKeyIv,},
+      dataKekObj,
+      asBS(accountKey)
+    )
 
     // 2. import accountKey as non-extractable (after wrapping)
     const accountKeyObj = await crypto.subtle.importKey(
@@ -127,7 +136,7 @@ export async function prepareSignupPayload(email: string, password: string) {
     cachedAccountKey = accountKeyObj
 
     // 3. encrypt private keys with purpose-bound AAD
-    const enc = new TextEncoder();
+
     const boxPrivIv = crypto.getRandomValues(new Uint8Array(12));
     const encBoxPriv = await crypto.subtle.encrypt(
       {
@@ -154,7 +163,7 @@ export async function prepareSignupPayload(email: string, password: string) {
       authKey,
       kdfSalt,
       encAccountKey: to_base64(encAccountKey),
-      accountKeyNonce: to_base64(accountKeyNonce),
+      accountKeyIv: to_base64(accountKeyIv),
       encBoxPriv : to_base64(encBoxPriv),
       boxPrivIv: to_base64(boxPrivIv),
       encSignPriv: to_base64(encSignPriv),
