@@ -3,7 +3,9 @@ import { auth } from "../../lib/auth";
 import { sValidator } from "@hono/standard-validator";
 import { UsersService } from "./users.service";
 import {
+  setPasswordSchema,
   userAvatarUpdateSchema,
+  verifyPasswordSchema,
 } from "./users.schema";
 
 const users = new Hono<{
@@ -27,7 +29,8 @@ users
     const avatarId = c.req.param().avatarId;
     const redirectURL = await userSvc.getAvatarUrl(userId, avatarId);
     c.header("Cache-Control", "private, max-age=300");
-    return c.redirect(redirectURL, 302);
+    const res = await fetch(redirectURL);
+    return res;
   })
   .post("/me/avatar", sValidator("form", userAvatarUpdateSchema), async (c) => {
     const form = c.req.valid("form");
@@ -36,5 +39,38 @@ users
     return c.json(avatar);
   });
 
+users
+  .post(
+    "/me/set-password",
+    sValidator("json", setPasswordSchema),
+    async (c) => {
+      const { newPassword } = c.req.valid("json");
+      const result = await auth.api.setPassword({
+        body: {
+          newPassword,
+        },
+        headers: c.req.raw.headers, // headers containing the user's session token
+      });
+      return c.json({
+        success: result.status,
+      });
+    },
+  )
+  .post(
+    "/me/verify-password",
+    sValidator("json", verifyPasswordSchema),
+    async (c) => {
+      const { password } = c.req.valid("json");
+      const result = await auth.api.verifyPassword({
+        body: {
+          password,
+        },
+        headers: c.req.raw.headers,
+      });
+      return c.json({
+        success: result.status,
+      });
+    },
+  );
 
 export { users as usersRoutes };

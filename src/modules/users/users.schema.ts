@@ -10,6 +10,13 @@ const userStorageSelect = createSelectSchema(usersStorageTable);
 export type User = v.InferOutput<typeof userSelectSchema>;
 export type Storage = v.InferOutput<typeof userStorageSelect>;
 
+export const setPasswordSchema = v.object({
+  newPassword : v.string(),
+})
+export const verifyPasswordSchema = v.object({
+  password: v.string()
+})
+
 export const userAvatarUpdateSchema = v.object({
   avatar: v.pipe(
     v.file(),
