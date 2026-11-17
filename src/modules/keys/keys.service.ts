@@ -9,7 +9,6 @@ export class UserKeysService {
 
   async getUserKeys(userId: string) {
     const keys = await this.keysRepo.getUserKeys(userId);
-    if (!keys) throw new NotFoundError("User keys does not exist");
     return keys;
   }
   async insertUserKeys(input: KeysInput) {
