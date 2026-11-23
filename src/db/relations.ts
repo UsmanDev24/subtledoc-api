@@ -51,17 +51,6 @@ export const relations = defineRelations(schema, (r) => ({
     }),
   },
 
-  usersStorageTable: {
-
-  },
-
-  userlastReadTable: {
-
-  },
-
-  userUrgentNotifyTable: {
-
-  },
 
   accountsTable: {
     users: r.one.usersTable({
@@ -93,43 +82,6 @@ export const relations = defineRelations(schema, (r) => ({
     storage: r.one.usersStorageTable({
       from: r.usersTable.id,
       to: r.usersStorageTable.userId
-    }),
-    urgentNotifications: r.one.userUrgentNotifyTable({
-      from: r.usersTable.id,
-      to: r.userUrgentNotifyTable.userId
-    }),
-    lastReads: r.one.userlastReadTable({
-      from: r.usersTable.id,
-      to: r.userlastReadTable.userId
-    }),
-    ownedGroups: r.many.groupsTable({
-      alias: "owner",
-    }),
-    joinedGroupes: r.many.usersToGroupsTable(),
-  },
-
-  groupsTable: {
-    owner: r.one.usersTable({
-      from: r.groupsTable.ownerId,
-      to: r.usersTable.id,
-      alias: "owner",
-    }),
-    members: r.many.usersToGroupsTable({
-      where: { approved: true },
-    }),
-    waitingMembers: r.many.usersToGroupsTable({
-      where: { approved: false },
-    }),
-  },
-
-  usersToGroupsTable: {
-    group: r.one.groupsTable({
-      from: r.usersToGroupsTable.groupId,
-      to: r.groupsTable.id,
-    }),
-    memberDetail: r.one.usersTable({
-      from: r.usersToGroupsTable.memberId,
-      to: r.usersTable.id,
     }),
   },
 }));
