@@ -93,16 +93,15 @@ export async function encryptedDocBody({
     docKey,
   );
 
-  const key_nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
 
-  const key = sodium.crypto_box_easy(docKey, key_nonce, boxPub, boxPriv);
+
+  const key = sodium.crypto_box_seal(docKey, boxPub);
   return {
     metadata: to_base64(metadata),
     metadata_nonce: to_base64(metadata_nonce),
     content: to_base64(encryptedContent),
     content_nonce: to_base64(content_nonce),
     key: to_base64(key),
-    key_nonce: to_base64(key_nonce),
     authorId,
     tags,
     id,
@@ -115,7 +114,6 @@ export async function decryptDocBody({
   content,
   content_nonce,
   key,
-  key_nonce,
   ...restDoc
 }: DocWithTags) {
   await sodium.ready;
@@ -127,12 +125,11 @@ export async function decryptDocBody({
 
   const boxPub = sodium.crypto_scalarmult_base(boxPriv)
 
-  const docKey = sodium.crypto_box_open_easy(
+  const docKey = sodium.crypto_box_seal_open(
     from_base64(key),
-    from_base64(key_nonce),
     boxPub,
-    boxPriv,
-  );
+    boxPriv
+  )
 
   const unboxedMetadata = sodium.crypto_secretbox_open_easy(
     from_base64(metadata),

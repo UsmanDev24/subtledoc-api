@@ -67,7 +67,6 @@ export type DocPreview = {
   metadata: string;
   metadata_nonce: string;
   key: string;
-  key_nonce: string;
   authorId: string;
 };
 
@@ -80,7 +79,6 @@ export type DocWithTags = {
   content: string;
   content_nonce: string;
   key: string;
-  key_nonce: string;
   authorId: string;
   tags: {
     name: string;
@@ -119,7 +117,6 @@ export type DocSnapPreview = {
   metadata: string;
   metadata_nonce: string;
   key: string;
-  key_nonce: string;
   docId: string;
   authorId: string;
   createdAt: Date;

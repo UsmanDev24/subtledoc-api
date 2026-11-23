@@ -66,7 +66,6 @@ export interface DocsRepo {
     content,
     content_nonce,
     key,
-    key_nonce,
     authorId,
     docId
   }: DocSnapInput): Promise<DocSnap>;
@@ -94,7 +93,6 @@ export interface DocsRepo {
     content,
     content_nonce,
     key,
-    key_nonce,
     authorId,
   }: DocInput): Promise<Doc | null>;
   update({
@@ -103,7 +101,7 @@ export interface DocsRepo {
     content,
     content_nonce,
     key,
-    key_nonce,
+
     authorId,
     id,
   }: DocUpdateInput): Promise<Doc | null>;
@@ -308,7 +306,6 @@ export class DocsRepository implements DocsRepo {
     content,
     content_nonce,
     key,
-    key_nonce,
     authorId,
     docId
   }: DocSnapInput): Promise<DocSnap> {
@@ -320,7 +317,6 @@ export class DocsRepository implements DocsRepo {
         content,
         content_nonce,
         key,
-        key_nonce,
         authorId,
         docId
       })
@@ -357,7 +353,6 @@ export class DocsRepository implements DocsRepo {
             content: snap.content,
             content_nonce: snap.content_nonce,
             key: snap.key,
-            key_nonce: snap.key_nonce
           })
           .where(and(eq(docsTable.id, docId), eq(docsTable.authorId, authorId)))
           .returning();
@@ -406,7 +401,6 @@ export class DocsRepository implements DocsRepo {
     content,
     content_nonce,
     key,
-    key_nonce,
     authorId,
   }: DocInput): Promise<Doc | null> {
     const [newDoc] = await this.db
@@ -417,7 +411,6 @@ export class DocsRepository implements DocsRepo {
         content,
         content_nonce,
         key,
-        key_nonce,
         authorId,
       })
       .returning();
@@ -430,13 +423,13 @@ export class DocsRepository implements DocsRepo {
     content,
     content_nonce,
     key,
-    key_nonce,
+
     authorId,
     id,
   }: DocUpdateInput): Promise<Doc | null> {
     const [updatedDoc] = await this.db
       .update(docsTable)
-      .set({ metadata, metadata_nonce, content, content_nonce, key, key_nonce })
+      .set({ metadata, metadata_nonce, content, content_nonce, key})
       .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)))
       .returning();
     return updatedDoc ?? null;

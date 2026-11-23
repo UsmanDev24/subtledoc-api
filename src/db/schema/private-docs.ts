@@ -10,8 +10,7 @@ export const docsTable = p.pgTable("docs", {
   metadata_nonce: p.varchar({ length: 32 }).notNull(), // all nonce are Base64
   content: byteaBase64().notNull(),
   content_nonce: p.varchar({ length: 32 }).notNull(),
-  key: p.varchar({ length: 64 }).notNull(), // Encrypted DocKey Base64
-  key_nonce: p.varchar({ length: 32 }).notNull(),
+  key: p.varchar({ length: 108 }).notNull(), // Sealed (encrypted) DocKey Base64
   authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade" }).notNull(),
   ...timestamps,
 }, t => [
@@ -24,9 +23,7 @@ export const docsSnapsTable = p.pgTable("docs_snaps", {
   metadata_nonce: p.varchar({ length: 32 }).notNull(),
   content: byteaBase64().notNull(),
   content_nonce: p.varchar({ length: 32 }).notNull(),
-  key: p.varchar({ length: 64 }).notNull(),
-  key_nonce: p.varchar({ length: 32 }).notNull(),
-
+  key: p.varchar({ length: 108 }).notNull(),
   docId: p.uuid().references(() => docsTable.id, { onDelete: "cascade", onUpdate: "cascade" }).notNull(),
   authorId: p.uuid().references(() => usersTable.id, { onDelete: "cascade", onUpdate: "cascade" }).notNull(),
   createdAt: p.timestamp({ withTimezone: true }).defaultNow().notNull(),
