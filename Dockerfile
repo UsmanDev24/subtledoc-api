@@ -19,17 +19,17 @@ RUN bun dotenvx protect --docker
 EXPOSE 3000
 CMD ["bun", "run", "dev"]
 
-FROM install-dev AS prerelease
+FROM install-dev AS build
 COPY . .
 RUN bun dotenvx protect --docker
 RUN bun run build
 
-FROM base AS release
+FROM base AS pre-prod
 ENV NODE_ENV=production
 COPY --from=install-prod /app/node_modules ./node_modules
-COPY --from=prerelease /app/dist ./dist
-COPY --from=prerelease /app/package.json ./
-COPY --from=prerelease /app/.env.pord ./
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/package.json ./
+COPY --from=build /app/.env.pre-prod ./
 USER bun
 EXPOSE 3000
 CMD ["bun", "run", "start"]
