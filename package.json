@@ -8,8 +8,11 @@
   "scripts": {
     "dev": "dotenvx run -f .env.dev -- bun ./src/index.ts",
     "build": "tsc -p tsconfig.build.json",
+    "start": "dotenvx run -f .env.pre-prod -- bun ./src/index.ts",
+    "tunnel": "cloudflared tunnel run subtle-api",
     "dkit-test": "dotenvx run -f .env.test -- bunx --bun drizzle-kit ",
     "dkit-dev": "dotenvx run -f .env.dev -- bunx --bun drizzle-kit",
+    "dkit-pre": "dotenvx run -f .env.pre-prod -- bunx --bun drizzle-kit",
     "init-test-bucket": "dotenvx run -f .env.test -- bun ./src/utils/init-bucket.ts",
     "init-dev-bucket": "dotenvx run -f .env.dev -- bun ./src/utils/init-bucket.ts",
     "test": " dotenvx run -f .env.test -- bun test",
