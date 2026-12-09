@@ -2,7 +2,7 @@
   "name": "subtledoc-api",
   "version": "0.0.1",
   "type": "module",
-  "license": "PolyForm Free Trial 1.0.0 License",
+  "license": "AGPL-3.0-only",
   "author": "UsmanDev24",
   "private": true,
   "scripts": {
