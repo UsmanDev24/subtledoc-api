@@ -30,7 +30,7 @@
     "@hono/standard-validator": "^0.4.1",
     "better-auth": "1.7.14",
     "debug": "^4.4.3",
-    "drizzle-orm": "1.0.0-rc.5",
+    "drizzle-orm": "1.0.0-rc.6",
     "hono": "^4.13.14",
     "pg": "^8.23.1",
     "redis": "^6.3.0",
@@ -40,7 +40,7 @@
     "@types/bun": "latest",
     "@types/debug": "^4.1.13",
     "@types/pg": "^8.23.1",
-    "drizzle-kit": "1.0.0-rc.5",
+    "drizzle-kit": "1.0.0-rc.6",
     "libsodium-wrappers-sumo": "^0.8.4",
     "tsx": "^4.23.15"
   },
