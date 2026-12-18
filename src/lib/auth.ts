@@ -154,7 +154,7 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true, // sign in once verified
   },
   plugins: [
-    ...(enableTurnstile ? [] : [captchaPlugin]),
+    ...(enableTurnstile ? [captchaPlugin]: []),
     twoFactorPlugin,
     usernamePlugin,
     emailOTPPlugin,
