@@ -5,7 +5,8 @@ import { db } from "../db/drizzle";
 import * as schema from "../db/schema/index";
 import { sendEmail } from "./brevo-client";
 import { handlePostSignupAvatar } from "../modules/users/user-avatar.service";
-const isTest = process.env.NODE_ENV === "test"
+
+const enableTurnstile = process.env.ENABLE_TURNSTILE === "true"
 
 const captchaPlugin = captcha({
   provider: "cloudflare-turnstile",
@@ -153,7 +154,7 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true, // sign in once verified
   },
   plugins: [
-    ...(isTest ? [] : [captchaPlugin]),
+    ...(enableTurnstile ? [] : [captchaPlugin]),
     twoFactorPlugin,
     usernamePlugin,
     emailOTPPlugin,
