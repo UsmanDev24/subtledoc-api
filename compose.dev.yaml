@@ -55,6 +55,8 @@ services:
       timeout: 3s
       retries: 2
       start_period: 5s
+    ports:
+      - 4566:4566
 
   init-bucket:
     <<: *api

@@ -1,6 +1,5 @@
 import {
   S3Client,
-  PutObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
   CreateBucketCommand,
@@ -15,41 +14,56 @@ import {
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-const OCI_NAMESPACE = process.env.OCI_NAMESPACE!; // Your unique OCI namespace
+const isProd = process.env.NODE_ENV === "production";
 const OCI_REGION = process.env.OCI_REGION!;
-const endpoint =
-  process.env.NODE_ENV === "production"
-    ? `https://${OCI_NAMESPACE}.compat.objectstorage.${OCI_REGION}.oraclecloud.com`
-    : process.env.OCI_ENDPOINT??"http://localhost:4566";
+const bucketName = process.env.OCI_BUCKETNAME!;
 
-export const s3Client = new S3Client({
+// Container-to-container (e.g., http://s3:4566)
+const internalEndpoint = process.env.OCI_ENDPOINT;
+
+//  Browser-accessible URL signing (e.g., http://localhost:4566)
+const publicEndpoint = process.env.OCI_PUBLIC_ENDPOINT;
+
+const baseConfig = {
   region: OCI_REGION,
-  endpoint,
   credentials: {
     accessKeyId: process.env.OCI_ACCESSKEY!,
     secretAccessKey: process.env.OCI_SECRETKEY!,
   },
   forcePathStyle: true,
+};
+
+export const s3Client = new S3Client({
+  ...baseConfig,
+  endpoint: internalEndpoint,
 });
 
-const bucketName = process.env.OCI_BUCKETNAME!;
+const s3Presigner = isProd
+  ? s3Client
+  : new S3Client({
+      ...baseConfig,
+      endpoint: publicEndpoint,
+    });
 
 export async function createBucket(Bucket = bucketName) {
   return s3Client.send(new CreateBucketCommand({ Bucket }));
 }
 
-async function isBucketExit() {
+async function isBucketExist() {
   try {
-    return await s3Client.send(new HeadBucketCommand({ Bucket: bucketName }));
-  } catch (error) {
-    console.error(error);
+    await s3Client.send(new HeadBucketCommand({ Bucket: bucketName }));
+    return true;
+  } catch (error: any) {
+    // Only log unexpected errors; 404/NotFound simply means the bucket doesn't exist yet
+    if (error?.$metadata?.httpStatusCode !== 404) {
+      console.error("Error checking bucket existence:", error);
+    }
     return false;
   }
 }
-async function listBuckets() {
-  return s3Client.send(
-    new ListBucketsCommand({ BucketRegion: process.env.AWS_REGION }),
-  );
+
+export async function listBuckets() {
+  return s3Client.send(new ListBucketsCommand({}));
 }
 
 export async function listObjects() {
@@ -76,13 +90,15 @@ export async function getMediaUrl(
     Key: objectKey,
     ResponseContentType: mimeType,
     ResponseContentDisposition: `inline; filename="${originalFileName}"`,
-    ResponseCacheControl: "private max-age=3600",
+    ResponseCacheControl: "private, max-age=3600",
   });
 
-  return await getSignedUrl(s3Client, command, {
+  // Uses s3Presigner so the signature matches http://localhost:4566 in dev
+  return await getSignedUrl(s3Presigner, command, {
     expiresIn: expiresInSeconds,
   });
 }
+
 export async function putObject(
   key: string,
   body: ReadableStream<Uint8Array<ArrayBuffer>>,
@@ -99,12 +115,12 @@ export async function putObject(
   });
   return upload.done();
 }
+
 export async function deleteFilesUnderPrefix(prefix: string) {
-  let continuationToken;
+  let continuationToken: string | undefined;
   let totalDeleted = 0;
 
   do {
-    // 1. List up to 1000 keys at a time
     const listResp: ListObjectsV2CommandOutput = await s3Client.send(
       new ListObjectsV2Command({
         Bucket: bucketName,
@@ -116,13 +132,12 @@ export async function deleteFilesUnderPrefix(prefix: string) {
     const objects = listResp.Contents ?? [];
     if (objects.length === 0) break;
 
-    // 2. Batch delete (max 1000 keys per DeleteObjects call)
     const deleteResp = await s3Client.send(
       new DeleteObjectsCommand({
         Bucket: bucketName,
         Delete: {
           Objects: objects.map((obj) => ({ Key: obj.Key })),
-          Quiet: true, // don't return per-key success info, saves payload
+          Quiet: true,
         },
       }),
     );
@@ -137,23 +152,22 @@ export async function deleteFilesUnderPrefix(prefix: string) {
 
   console.log(`Deleted ${totalDeleted} objects under ${prefix}`);
 }
+
 export async function deleteObject(Key: string) {
   return s3Client.send(new DeleteObjectCommand({ Bucket: bucketName, Key }));
 }
+
 // For development use only --------------------------
-async function deleteBucket(Bucket: string) {
+export async function deleteBucket(Bucket: string) {
   return s3Client.send(new DeleteBucketCommand({ Bucket }));
 }
 
 export async function initBucket() {
-  const isBucket = await isBucketExit();
-  if (!isBucket) {
+  const exists = await isBucketExist();
+  if (!exists) {
     await createBucket(bucketName);
-    console.log("     -------- Bucket Creation Success ---------   ")
+    console.log("-------- Bucket Creation Success ---------");
   } else {
-    console.log("Bucket Aready Exist")
+    console.log("Bucket Already Exists");
   }
 }
-
-
-//--------------------------------------------------------
