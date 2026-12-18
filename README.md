@@ -100,6 +100,7 @@ The scripts and Docker Compose files rely on separate environment files for loca
 
 * `.env.dev` — Local development configuration
 * `.env.test` — Test environment configuration
+* `.env.exmaple` — Basic working configurations and explainations
 * `.env.keys` — Decryption keys used locally (keep this file private and **never** commit it to Git)
 * `.env.compose` — Environment values used by Compose services
 
