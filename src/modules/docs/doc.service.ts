@@ -15,7 +15,6 @@ import * as v from "valibot";
 import { DocsRepo, DocsRepository } from "./doc.repo";
 import {
   DocSnap,
-  DocFileInput,
   Doc,
   DocInput,
   DocWithTags,
@@ -172,96 +171,6 @@ export class DocsService {
     return attached;
   }
 
-  async getFileUrl(ownerId: string, docId: string, fileKey: string) {
-    const file = await this.docsRepo.findFile(ownerId, docId, fileKey);
-    if (!file) throw new NotFoundError();
-    const objectKey = `user/${ownerId}/docs/${docId}/files/${fileKey}`;
-
-    const signedUrl = await getMediaUrl(objectKey, file.type, file.name ?? "");
-    return signedUrl;
-  }
-
-  async attachFile(input: DocFileInput) {
-    const key = crypto.randomUUID();
-    const objectKey = `user/${input.ownerId}/docs/${input.docId}/files/${key}`;
-
-    // Phase 1: reserve quota + validate, no external I/O yet
-    await this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.existsById(input.ownerId, input.docId);
-      if (!doc) {
-        throw new NotFoundError(`Doc does not exist with Id: ${input.docId}`);
-      }
-
-      const globalStorage = await uow.bucketUsageRepo.updateUsage(
-        input.file.size,
-      );
-      if (
-        globalStorage.bytes_used &&
-        globalStorage.bytes_used > getBucketSize()
-      ) {
-        throw new GlobalStorageFullError();
-      }
-
-      const storage = await uow.usersRepo.updateUsedStorage(
-        input.ownerId,
-        input.file.size,
-      );
-      if (storage.bytes_used && storage.bytes_used > getUserStorageLimit()) {
-        throw new UserQuotaExceededError();
-      }
-    });
-
-    // Phase 2: external upload, outside the DB transaction
-    try {
-      await putObject(objectKey, input.file.stream(), input.type);
-    } catch (err) {
-      // compensate: release the reserved quota since the upload failed
-      await this.txManager.run(async (uow) => {
-        await uow.bucketUsageRepo.updateUsage(-input.file.size);
-        await uow.usersRepo.updateUsedStorage(input.ownerId, -input.file.size);
-      });
-      throw err;
-    }
-
-    // Phase 3: record the attached file
-    return await this.txManager.run(async (uow) => {
-      return await uow.docsRepo.attachFile({
-        ...input,
-        mediaKey: key,
-        name: input.file.name,
-      });
-    });
-  }
-
-  async dettachFile(ownerId: string, docId: string, fileKey: string) {
-    const file = await this.docsRepo.dettachFile({
-      ownerId,
-      docId,
-      fileKey,
-    });
-    if (!file) throw new NotFoundError();
-    return file;
-  }
-
-  async deleteFile(ownerId: string, docId: string, fileKey: string) {
-    const objectKey = `user/${ownerId}/docs/${docId}/files/${fileKey}`;
-    await deleteObject(objectKey);
-
-    const deletedFile = await this.txManager.run(async (uow) => {
-      const file = await uow.docsRepo.dettachFile({
-        ownerId,
-        docId,
-        fileKey,
-      });
-      if (!file) throw new NotFoundError();
-      await uow.bucketUsageRepo.updateUsage(-file.size);
-      await uow.usersRepo.updateUsedStorage(ownerId, -file.size);
-      return file;
-    });
-
-    return deletedFile;
-  }
-
   async getAllSnaps(
     authorId: string,
     docId: string,
@@ -354,16 +263,10 @@ export class DocsService {
   }
 
   async destroy(authorId: string, docId: string) {
-    await deleteFilesUnderPrefix(`user/${authorId}/docs/${docId}/`);
-
     const doc = await this.txManager.run(async (uow) => {
       const doc = await uow.docsRepo.destroy(docId, authorId);
       if (!doc) throw new NotFoundError(`Doc Does not exit with Id: ${docId}`);
-      const bytesUsed = await uow.docsRepo.getBytesUsed(authorId);
-      if (bytesUsed > 0) {
-        await uow.usersRepo.updateUsedStorage(authorId, -bytesUsed);
-        await uow.bucketUsageRepo.updateUsage(-bytesUsed);
-      }
+
       return doc;
     });
     if (this.docsRepo.destroyDocCache)

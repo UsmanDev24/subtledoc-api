@@ -4,7 +4,6 @@ import { type DBOrTx, db as defaultDb } from "../../db/drizzle";
 import {
   docsTable,
   docsSnapsTable,
-  docFilesTable,
   docsToTagsTable,
 } from "../../db/schema";
 import {
@@ -12,8 +11,6 @@ import {
   Doc,
   DocInput,
   DocUpdateInput,
-  DocFileInput,
-  DocFile,
   DocSnapInput,
   DocSnap,
   DocPreview,
@@ -26,24 +23,6 @@ export interface DocsRepo {
   existsById(id: string, authorId: string): Promise<boolean>;
   find(authorId: string, id: string): Promise<Doc | null>;
   findComplete(authorId: string, id: string): Promise<DocWithTags | null>;
-  attachFile(input: DocFileInput): Promise<DocFile | null>;
-  findFile(
-    ownerId: string,
-    docId: string,
-    mediaKey: string,
-  ): Promise<DocFile | null>;
-  findAllFiles(ownerId: string, docId: string): Promise<DocFile[] | null>;
-  getBytesUsed(ownerId: string): Promise<number>;
-  dettachFile({
-    ownerId,
-    docId,
-    fileKey,
-  }: {
-    ownerId: string;
-    docId: string;
-    fileKey: string;
-  }): Promise<DocFile | null>;
-
   findAllSnaps(
     authorId: string,
     docId: string,
@@ -67,7 +46,7 @@ export interface DocsRepo {
     content_nonce,
     key,
     authorId,
-    docId
+    docId,
   }: DocSnapInput): Promise<DocSnap>;
   restoreSnap({
     authorId,
@@ -127,8 +106,8 @@ export class DocsRepository implements DocsRepo {
       },
       columns: { content: false },
       orderBy: {
-        id: "desc"
-      }
+        id: "desc",
+      },
     });
     return docs;
   }
@@ -182,79 +161,6 @@ export class DocsRepository implements DocsRepo {
     return result.length > 0;
   }
 
-  async findFile(ownerId: string, docId: string, mediaKey: string) {
-    const [file] = await this.db
-      .select()
-      .from(docFilesTable)
-      .where(
-        and(
-          eq(docFilesTable.ownerId, ownerId),
-          eq(docFilesTable.docId, docId),
-          eq(docFilesTable.mediaKey, mediaKey),
-        ),
-      );
-
-    return file ?? null;
-  }
-  async findAllFiles(
-    ownerId: string,
-    docId: string,
-  ): Promise<DocFile[] | null> {
-    const files = await this.db.query.docFilesTable.findMany({
-      where: {
-        docId,
-        ownerId,
-      },
-    });
-    return files;
-  }
-
-  async getBytesUsed(ownerId: string): Promise<number> {
-    const [totalBytes] = await this.db
-      .select({ value: sum(docFilesTable.size) })
-      .from(docFilesTable)
-      .where(eq(docFilesTable.ownerId, ownerId));
-    return Number(totalBytes.value);
-  }
-
-  async attachFile({
-    ownerId,
-    docId,
-    type,
-    size,
-    mediaKey,
-    name,
-    remark,
-  }: DocFileInput): Promise<DocFile | null> {
-    const [newFile] = await this.db
-      .insert(docFilesTable)
-      .values({ ownerId, docId, mediaKey, name, remark, type, size })
-      .returning();
-
-    return newFile ?? null;
-  }
-
-  async dettachFile({
-    ownerId,
-    docId,
-    fileKey,
-  }: {
-    ownerId: string;
-    docId: string;
-    fileKey: string;
-  }): Promise<DocFile | null> {
-    const [docFile] = await this.db
-      .delete(docFilesTable)
-      .where(
-        and(
-          eq(docFilesTable.mediaKey, fileKey),
-          eq(docFilesTable.ownerId, ownerId),
-          eq(docFilesTable.docId, docId),
-        ),
-      )
-      .returning();
-    return docFile ?? null;
-  }
   async findSnap({
     authorId,
     docId,
@@ -292,7 +198,7 @@ export class DocsRepository implements DocsRepo {
         content: false,
       },
       orderBy: {
-        id: "desc"
+        id: "desc",
       },
       offset,
       limit,
@@ -307,7 +213,7 @@ export class DocsRepository implements DocsRepo {
     content_nonce,
     key,
     authorId,
-    docId
+    docId,
   }: DocSnapInput): Promise<DocSnap> {
     const [newSnap] = await this.db
       .insert(docsSnapsTable)
@@ -318,7 +224,7 @@ export class DocsRepository implements DocsRepo {
         content_nonce,
         key,
         authorId,
-        docId
+        docId,
       })
       .returning();
     return newSnap;
@@ -429,7 +335,7 @@ export class DocsRepository implements DocsRepo {
   }: DocUpdateInput): Promise<Doc | null> {
     const [updatedDoc] = await this.db
       .update(docsTable)
-      .set({ metadata, metadata_nonce, content, content_nonce, key})
+      .set({ metadata, metadata_nonce, content, content_nonce, key })
       .where(and(eq(docsTable.authorId, authorId), eq(docsTable.id, id)))
       .returning();
     return updatedDoc ?? null;
