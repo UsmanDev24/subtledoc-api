@@ -211,44 +211,8 @@ describe("Document API - CRUD, Tags & Snapshots", () => {
     expect(res.status).toBe(200);
   });
 
-  test("attaches an image file to doc2 and confirms it's retrievable", async () => {
-    const formData = new FormData();
-    const image = Bun.file("tests/test-assets/unsplash-test-4.jpg");
-    formData.append("file", image, "unsplash-test-4.jpg");
-
-    const uploadRes = await app.request(`/api/v1/docs/${doc2.id}/files/images`, {
-      method: "POST",
-      body: formData,
-      headers: authHeaders(),
-    });
-    const uploadResult = JSON.parse(await uploadRes.text());
-
-    const fileRes = await app.request(
-      `/api/v1/docs/${doc2.id}/files/images/${uploadResult.mediaKey}`,
-      { headers: authHeaders() },
-    );
-
-    const redirectUrl = fileRes.headers.get("Location") ?? "";
-    const imageRes = await fetch(redirectUrl);
-
-    expect(imageRes.status).toBe(200);
-  });
-
-  test("rejects a second image attachment once the storage quota is exceeded", async () => {
-    const formData = new FormData();
-    const image = Bun.file("tests/test-assets/unsplash-test-5.jpg");
-    formData.append("file", image, "unsplash-test-1.jpg");
-
-    const res = await app.request(`/api/v1/docs/${doc2.id}/files/images`, {
-      method: "POST",
-      body: formData,
-      headers: authHeaders(),
-    });
-
-    expect(res.status).toBe(507);
-  });
-
-  test("deletes doc2 along with its files and tags", async () => {
+  
+  test("deletes doc2 along with its  tags", async () => {
     const res = await deleteDoc(doc2.id);
     expect(res.status).toBe(200);
   });

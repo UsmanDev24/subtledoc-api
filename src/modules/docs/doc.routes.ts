@@ -2,10 +2,9 @@ import { Hono } from "hono";
 import { sValidator } from "@hono/standard-validator";
 import { DocsService } from "./doc.service";
 import {
-  docDocumentInsertSchema,
-  docFileParamSchema,
+  
   docIdParamSchema,
-  docImageInsertSchema,
+  
   docPatchQuerySchema,
   docSnapParamSchema,
   docWithTagsInsertSchema,
@@ -13,13 +12,12 @@ import {
 } from "./doc.schema";
 import * as v from "valibot";
 import { auth } from "../../lib/auth";
-
 const docSvc = new DocsService();
 const docs = new Hono<{
   Variables: {
     user: typeof auth.$Infer.Session.user;
     session: typeof auth.$Infer.Session.session;
-  };
+  }
 }>();
 
 docs
@@ -65,105 +63,6 @@ docs
     const deletedDoc = await docSvc.destroy(userId, param.docId);
     return c.json(deletedDoc);
   });
-
-docs
-  .get(
-    "/:docId/files/images/:fileKey",
-    sValidator("param", docFileParamSchema),
-    async (c) => {
-      const param = c.req.valid("param");
-      const userId = c.get("user")?.id;
-      const redirectURL = await docSvc.getFileUrl(
-        userId,
-        param.docId,
-        param.fileKey,
-      );
-      c.header("Cache-Control", "public, max-age=3000");
-      return c.redirect(redirectURL, 302);
-    },
-  )
-  .get(
-    "/:docId/files/documents/:fileKey",
-    sValidator("param", docFileParamSchema),
-    async (c) => {
-      const param = c.req.valid("param");
-      const userId = c.get("user")?.id;
-      const redirectURL = await docSvc.getFileUrl(
-        userId,
-        param.docId,
-        param.fileKey,
-      );
-      c.header("Cache-Control", "public, max-age=3000");
-      return c.redirect(redirectURL, 302);
-    },
-  )
-
-  .post(
-    "/:docId/files/documents",
-    sValidator("param", docIdParamSchema),
-    sValidator("form", docDocumentInsertSchema),
-    async (c) => {
-      const data = c.req.valid("form");
-      const param = c.req.valid("param");
-      const userId = c.get("user").id;
-      const result = await docSvc.attachFile({
-        docId: param.docId,
-        ownerId: userId,
-        remark: data.remark,
-        name: data.file.name,
-        size: data.file.size,
-        type: data.file.type,
-        file: data.file,
-      });
-      return c.json(result);
-    },
-  )
-  .post(
-    "/:docId/files/images",
-    sValidator("param", docIdParamSchema),
-    sValidator("form", docImageInsertSchema),
-    async (c) => {
-      const data = c.req.valid("form");
-      const param = c.req.valid("param");
-      const userId = c.get("user").id;
-      const result = await docSvc.attachFile({
-        docId: param.docId,
-        ownerId: userId,
-        remark: data.remark,
-        name: data.file.name,
-        size: data.file.size,
-        type: data.file.type,
-        file: data.file,
-      });
-      return c.json(result);
-    },
-  )
-  .post(
-    "/:docId/files/:fileKey/detach",
-    sValidator("param", docFileParamSchema),
-    async (c) => {
-      const param = c.req.valid("param");
-      const userId = c.get("user")?.id;
-
-      await docSvc.dettachFile(userId, param.docId, param.fileKey);
-      return c.json({
-        success: true,
-      });
-    },
-  )
-  .delete(
-    "/:docId/files/:fileKey",
-    sValidator("param", docFileParamSchema),
-    async (c) => {
-      const param = c.req.valid("param");
-      const userId = c.get("user")?.id;
-
-      await docSvc.deleteFile(userId, param.docId, param.fileKey);
-      return c.json({
-        success: true,
-      });
-    },
-  );
 
 docs
   .get(
