@@ -3,12 +3,13 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { auth } from "./lib/auth";
 import { HTTPException } from "hono/http-exception";
-import { AppError, NotFoundError } from "./utils/custom-errors";
+import { AppError, NotFoundError, BodyLimitError } from "./utils/custom-errors";
 import { DocRoutes } from "./modules/docs/doc.routes";
 import { TagsRoutes } from "./modules/tags/tags.routes";
 import { usersRoutes } from "./modules/users/users.routes";
 import debug from "debug";
 import { preAuth, UserKeysRoutes } from "./modules/keys/keys.routes";
+import { bodyLimit } from "hono/body-limit";
 
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS!.split(",");
 const log = debug("app:routes");
@@ -22,7 +23,14 @@ const app = new Hono<{
 }>();
 
 if (process.env.HONO_LOGGER === "true") app.use(logger());
-
+app.use(
+  bodyLimit({
+    maxSize: 1024 * 1024 * 128,
+    onError: (c) => {
+      throw new BodyLimitError()
+    },
+  }),
+);
 app.use(
   "*",
   cors({
@@ -80,7 +88,7 @@ app.use(async (c, next) => {
 app.route("/api/v1/docs", DocRoutes);
 app.route("/api/v1/tags", TagsRoutes);
 app.route("/api/v1/users", usersRoutes);
-app.route("/api/v1/keys", UserKeysRoutes)
+app.route("/api/v1/keys", UserKeysRoutes);
 
 app.onError(async (err, c) => {
   console.error(err.message);
