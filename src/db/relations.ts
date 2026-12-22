@@ -20,15 +20,15 @@ export const relations = defineRelations(schema, (r) => ({
     docs: r.many.docsTable(),
     docsToTags: r.many.docsToTagsTable(),
   },
-  docFilesTable: {
+  filesTable: {
     owner: r.one.usersTable({
-      from: r.docFilesTable.ownerId,
-      to: r.usersTable.id
+      from: r.filesTable.ownerId,
+      to: r.usersTable.id,
     }),
-    doc: r.one.docsTable({
-      from: r.docFilesTable.docId,
-      to: r.docsTable.id
-    })
+    docs: r.many.docsTable({
+      from: r.filesTable.id.through(r.filesToDocsTable.fileId),
+      to: r.docsTable.id.through(r.filesToDocsTable.docId)
+    }),
   },
   docsTable: {
     author: r.one.usersTable({
@@ -39,8 +39,11 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.docsTable.id.through(r.docsToTagsTable.docId),
       to: r.tagsTable.id.through(r.docsToTagsTable.tagId),
     }),
+    files: r.many.filesTable({
+      from: r.docsTable.id.through(r.filesToDocsTable.docId),
+      to: r.filesTable.id.through(r.filesToDocsTable.fileId),
+    }),
     snaps: r.many.docsSnapsTable(),
-    files: r.many.docFilesTable(),
     docsToTags: r.many.docsToTagsTable(),
   },
 
@@ -73,7 +76,7 @@ export const relations = defineRelations(schema, (r) => ({
   usersTable: {
     docs: r.many.docsTable(),
     tags: r.many.tagsTable(),
-    files: r.many.docFilesTable(),
+    files: r.many.filesTable(),
     
     sessions: r.many.sessionsTable(),
     accounts: r.many.accountsTable(),
