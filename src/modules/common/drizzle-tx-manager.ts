@@ -3,10 +3,11 @@ import { type DocsRepo, DocsRepository } from "../docs/doc.repo";
 import { TagsRepository, TagsRepo } from "../tags/tags.repo";
 import { UsersRepository, type UsersRepo } from "../users/users.repo";
 import { BucketUsageRepository, type BucketUsageRepo } from "./bucket.repo";
-
+import { type FilesRepo, FilesRepository } from "../files/files.repo";
 export interface UnitOfWork {
   docsRepo: DocsRepo;
   tagsRepo: TagsRepo;
+  filesRepo: FilesRepo;
   usersRepo: UsersRepo;
   bucketUsageRepo: BucketUsageRepo;
 }
@@ -22,6 +23,7 @@ export class DrizzleTxManager implements TransactionManager {
       const uow: UnitOfWork = {
         docsRepo: new DocsRepository(tx),
         tagsRepo: new TagsRepository(tx),
+        filesRepo: new FilesRepository(tx),
         usersRepo: new UsersRepository(tx),
         bucketUsageRepo: new BucketUsageRepository(tx)
       };
