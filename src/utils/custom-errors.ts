@@ -1,4 +1,4 @@
-type AppErrorStatusCode = 400 | 401 | 403 | 404 | 503 | 507;
+type AppErrorStatusCode = 400 | 401 | 403 | 404 | 413 | 503 | 507;
 
 export abstract class AppError extends Error {
   constructor(
@@ -22,6 +22,15 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class BodyLimitError extends AppError {
+  constructor (
+    public message: string = "Body Size Limit Exceed than 128MiB",
+    public statusCode: 413 = 413,
+    public errorCode: string = "BODY_LIMIT_EXCEED",
+  ) {
+    super(message, statusCode, errorCode)
+  }
+}
 export class BadRequestError extends AppError {
   constructor(
     public message: string = "Bad Request | Check Request CareFully",
