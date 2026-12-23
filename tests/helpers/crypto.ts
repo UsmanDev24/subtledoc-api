@@ -10,8 +10,7 @@ import {
   DocWithTags,
   DocWithTagsUpdateInput,
 } from "../../src/modules/docs/doc.schema";
-import { getDoc } from "../routes/docs.test";
-
+import { getDoc } from "./doc-helpers";
 let boxPriv: Uint8Array<ArrayBufferLike>;
 const enc = new TextEncoder();
 

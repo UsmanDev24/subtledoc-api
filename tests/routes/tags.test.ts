@@ -4,7 +4,7 @@ import app from "../../src/app";
 import { test, describe, expect, beforeAll } from "bun:test";
 
 import { genSession } from "../helpers/signup";
-import { patchDoc , createDoc, deleteDoc} from "./docs.test";
+import { createDoc, deleteDoc, patchDoc, } from '../helpers/doc-helpers'
 
 let COOKIES: string;
 
@@ -38,7 +38,7 @@ test("should get new Tag", async () => {
     }
   }); 
   const tags = await res.json()
-  expect(tags.length).toBe(5)
+  expect(tags.length).toBe(1)
 })
 
 test("should Update new Tag Name", async () => {
@@ -75,7 +75,7 @@ test("should get updated Tag", async () => {
     }
   }); 
   const tags = await res.json()
-  expect(tags.length).toBe(5)
+  expect(tags.length).toBe(1)
 })
 // =============================================================================
 // Tag API - Doc association: create/delete/update docs against a tag and
