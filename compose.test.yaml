@@ -49,6 +49,7 @@ services:
       - ./ministack-data:/tmp/ministack-data/s3
     networks:
       - subtledoc-net
+    
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4566/_ministack/health')"]
       interval: 5s
@@ -75,6 +76,8 @@ services:
   test:
     <<: *api
     command: ["bun", "run", "test"]
+    volumes:
+      - ./temp:/app/temp
     depends_on:
       migrate:
         condition: service_completed_successfully

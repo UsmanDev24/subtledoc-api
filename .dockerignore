@@ -9,3 +9,4 @@ ministack-data
 .env.keys
 secrets.env
 .env.compose
+temp
