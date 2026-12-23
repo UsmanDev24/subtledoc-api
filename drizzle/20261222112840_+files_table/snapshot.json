@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0e183250-7f1c-4176-b6ba-84bc75a1983e",
+  "prevIds": [
+    "4325705b-8e4c-42b8-9686-772748289a71"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "files",
+        "object_nonce"
+      ],
+      "writes": [
+        "s|col|public.files.object_nonce",
+        "n|col|public.files.object_nonce",
+        "e|col|public.files.object_nonce"
+      ],
+      "reads": [
+        "n|tbl|public.files",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "files",
+        "name": "object_nonce",
+        "type": "varchar(32)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

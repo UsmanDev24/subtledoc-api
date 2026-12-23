@@ -1,0 +1,1 @@
+ALTER TABLE "files" ADD COLUMN "object_nonce" varchar(32) NOT NULL;

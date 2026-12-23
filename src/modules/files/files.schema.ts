@@ -14,6 +14,7 @@ export const fileFormSchema = v.object({
   encryptedBlob : v.file(),
   metadata: v.string(),
   metadata_nonce: v.string(),
+  object_nonce: v.string(),
   key: v.string(),
 })
 
@@ -31,6 +32,7 @@ export type EncFileDbInput = {
   size: number;
   metadata: string;
   metadata_nonce: string;
+  object_nonce: string,
   key: string;
   ownerId: string;
   objectId: string;
@@ -51,6 +53,7 @@ export type FileWithDocs = {
   key: string;
   metadata: string;
   metadata_nonce: string;
+  object_nonce: string,
   ownerId: string;
   size: number;
 };

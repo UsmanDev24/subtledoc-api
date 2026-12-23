@@ -12,6 +12,8 @@ export const filesTable = p.pgTable("files", {
   size: p.integer().notNull(), // File size in Bytes
   metadata: byteaBase64().notNull(),
   metadata_nonce: p.varchar({ length: 32 }).notNull(), // all nonce are Base64
+  object_nonce: p.varchar({ length: 32 }).notNull(),
+  objectId: p.varchar().unique().notNull(),
   key: p.varchar({ length: 108 }).notNull(), // Sealed (encrypted) fileKey Base64
   ownerId: p
     .uuid()
@@ -20,7 +22,6 @@ export const filesTable = p.pgTable("files", {
       onUpdate: "cascade",
     })
     .notNull(),
-  objectId: p.varchar().unique().notNull(),
   createdAt: p.timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
 
