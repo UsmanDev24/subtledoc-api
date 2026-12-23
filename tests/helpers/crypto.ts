@@ -66,12 +66,12 @@ export async function encryptedDocBody({
   });
 
   await sodium.ready;
-  const payload = await getPayload()
+  const payload = await getPayload();
   const encBoxPriv = payload.encBoxPriv;
   const boxPrivIv = payload.boxPrivIv;
   const boxPriv = await decryptBoxPriv(encBoxPriv, boxPrivIv);
 
-  const boxPub = sodium.crypto_scalarmult_base(boxPriv)
+  const boxPub = sodium.crypto_scalarmult_base(boxPriv);
   if (!docKey) docKey = sodium.crypto_secretbox_keygen();
 
   const metadata_nonce = sodium.randombytes_buf(
@@ -91,8 +91,6 @@ export async function encryptedDocBody({
     content_nonce,
     docKey,
   );
-
-
 
   const key = sodium.crypto_box_seal(docKey, boxPub);
   return {
@@ -117,18 +115,14 @@ export async function decryptDocBody({
 }: DocWithTags) {
   await sodium.ready;
 
-  const payload = await getPayload()
+  const payload = await getPayload();
   const encBoxPriv = payload.encBoxPriv;
   const boxPrivIv = payload.boxPrivIv;
   const boxPriv = await decryptBoxPriv(encBoxPriv, boxPrivIv);
 
-  const boxPub = sodium.crypto_scalarmult_base(boxPriv)
+  const boxPub = sodium.crypto_scalarmult_base(boxPriv);
 
-  const docKey = sodium.crypto_box_seal_open(
-    from_base64(key),
-    boxPub,
-    boxPriv
-  )
+  const docKey = sodium.crypto_box_seal_open(from_base64(key), boxPub, boxPriv);
 
   const unboxedMetadata = sodium.crypto_secretbox_open_easy(
     from_base64(metadata),
@@ -201,4 +195,78 @@ export async function encryptDocUpdateInput({
     id,
     docKey,
   });
+}
+
+export async function encryptedFile(plainFile: Bun.BunFile) {
+  const jsonMetaData = {
+    name: plainFile.name,
+    type: plainFile.type,
+    lastModified: plainFile.lastModified,
+  };
+  await sodium.ready;
+  const payload = await getPayload();
+  const encBoxPriv = payload.encBoxPriv;
+  const boxPrivIv = payload.boxPrivIv;
+  const boxPriv = await decryptBoxPriv(encBoxPriv, boxPrivIv);
+
+  const boxPub = sodium.crypto_scalarmult_base(boxPriv);
+  const key = sodium.crypto_secretbox_keygen();
+
+  const metadata_nonce = sodium.randombytes_buf(
+    sodium.crypto_secretbox_NONCEBYTES,
+  );
+  const metadata = sodium.crypto_secretbox_easy(
+    JSON.stringify(jsonMetaData),
+    metadata_nonce,
+    key,
+  );
+  const object_nonce = sodium.randombytes_buf(
+    sodium.crypto_secretbox_NONCEBYTES,
+  );
+  const fileBuffer = await plainFile.bytes();
+  const encryptedBytes = sodium.crypto_secretbox_easy(
+    fileBuffer,
+    object_nonce,
+    key,
+  );
+  return {
+    metadata: to_base64(metadata),
+    metadata_nonce: to_base64(metadata_nonce),
+    object_nonce: to_base64(object_nonce),
+    key: to_base64(sodium.crypto_box_seal(key, boxPub)),
+    encryptedBytes,
+  };
+}
+
+export async function decryptFile(input: {
+  metadata: string;
+  metadata_nonce: string;
+  object_nonce: string;
+  key: string;
+  encryptedBytes: Uint8Array<ArrayBuffer>
+}) {
+  await sodium.ready;
+  const payload = await getPayload();
+  const encBoxPriv = payload.encBoxPriv;
+  const boxPrivIv = payload.boxPrivIv;
+  const boxPriv = await decryptBoxPriv(encBoxPriv, boxPrivIv);
+
+  const boxPub = sodium.crypto_scalarmult_base(boxPriv);
+  const key = sodium.crypto_box_seal_open(from_base64(input.key), boxPub, boxPriv);
+
+  const unboxedMetadata = sodium.crypto_secretbox_open_easy(
+    from_base64(input.metadata),
+    from_base64(input.metadata_nonce),
+    key,
+    "text",
+  );
+  const fileBytes = sodium.crypto_secretbox_open_easy(
+    input.encryptedBytes,
+    from_base64(input.object_nonce),
+    key,
+  );
+  return {
+    fileBytes,
+    unboxedMetadata: JSON.parse(unboxedMetadata) as {name: string, type: string, }
+  }
 }
