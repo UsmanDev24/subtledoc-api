@@ -11,15 +11,13 @@ export class UsersService {
     if (avatarId) {
       return getMediaUrl(
         `users/${id}/avatar/${avatarId}`,
-        "image/jpeg",
-        " ",
         300,
       );
     }
     const user = await this.usersRepo.findAvatar(id);
-    if (!user || !user.avatarKey)
+    if (!user || !user.avatarId)
       throw new NotFoundError("User Or Avatar Does Not Exit");
-    return getMediaUrl(user.avatarKey, "image/jpeg", " ", 300);
+    return getMediaUrl(user.avatarId, 300);
   }
 
   async updateAvatar(id: string, avatarFile: File) {

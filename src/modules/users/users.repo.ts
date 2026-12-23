@@ -1,18 +1,14 @@
 import { eq, getColumns, sql } from "drizzle-orm";
 import { db as defaultDb, type DBOrTx } from "../../db/drizzle";
 import { usersStorageTable, usersTable } from "../../db/schema";
-import {
-  User,
-  Storage,
-} from "./users.schema";
+import { User, Storage } from "./users.schema";
 
 export interface UsersRepo {
   find(id: string): Promise<User | null>;
   findByUsername(username: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
   findAvatar(id: string): Promise<{
-    avatarKey: string | null;
-    avatarUrl: string | null;
+    avatarId: string | null;
     avatarSize: number | null;
     name: string | null;
     image: string | null;
@@ -50,8 +46,7 @@ export class UsersRepository implements UsersRepo {
     return user ?? null;
   }
   async findAvatar(id: string): Promise<{
-    avatarKey: string | null;
-    avatarUrl: string | null;
+    avatarId: string | null;
     avatarSize: number | null;
     name: string | null;
     image: string | null;
@@ -62,8 +57,7 @@ export class UsersRepository implements UsersRepo {
       where: { id },
       columns: {
         id: true,
-        avatarKey: true,
-        avatarUrl: true,
+        avatarId: true,
         avatarSize: true,
         image: true,
         username: true,
@@ -75,27 +69,24 @@ export class UsersRepository implements UsersRepo {
 
   async updateAvatar(input: {
     id: string;
-    avatarKey: string;
+    avatarId: string;
     avatarSize: number;
-    avatarUrl: string;
   }) {
-    const { id, username, name, avatarKey, avatarSize, avatarUrl, image } =
+    const { id, username, name, avatarId, avatarSize, image } =
       getColumns(usersTable);
     const [user] = await this.db
       .update(usersTable)
       .set({
-        avatarKey: input.avatarKey,
+        avatarId: input.avatarId,
         avatarSize: input.avatarSize,
-        avatarUrl: input.avatarUrl,
       })
       .where(eq(usersTable.id, input.id))
       .returning({
         id,
         username,
         name,
-        avatarKey,
+        avatarId,
         avatarSize,
-        avatarUrl,
         image,
       });
     return user;
@@ -113,7 +104,7 @@ export class UsersRepository implements UsersRepo {
         .returning();
     return storage;
   }
-
+  
   async updateUsedStorage(id: string, value: number): Promise<Storage> {
     let [storage] = await this.db
       .update(usersStorageTable)

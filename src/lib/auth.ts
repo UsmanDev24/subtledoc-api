@@ -95,7 +95,7 @@ export const auth = betterAuth({
         input: true,
         fieldName: "kdfVersion",
       },
-      avatarUrl: {
+      avatarId: {
         type: "string",
         required: false,
         returned: true,

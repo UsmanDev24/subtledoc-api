@@ -1,0 +1,61 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1c2b1ccb-af8f-415b-bd13-bc16f118f94d",
+  "prevIds": [
+    "0e183250-7f1c-4176-b6ba-84bc75a1983e"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "avatarKey"
+      ],
+      "writes": [
+        "s|col|public.users.avatarKey",
+        "n|col|public.users.avatarKey",
+        "s|col|public.users.avatarId",
+        "n|col|public.users.avatarId"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "avatarUrl"
+      ],
+      "writes": [
+        "s|col|public.users.avatarUrl",
+        "n|col|public.users.avatarUrl",
+        "e|col|public.users.avatarUrl"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"users\",\"avatarKey\"]",
+      "set": {
+        "name": "avatarId"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"avatarUrl\"]"
+    }
+  ]
+}

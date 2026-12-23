@@ -27,12 +27,11 @@ export async function updateAvatar(userId: string, avatarFile: File) {
     );
     throw error;
   }
-  if (existingUser.avatarKey) await deleteObject(existingUser.avatarKey);
+  if (existingUser.avatarId) await deleteObject(existingUser.avatarId);
 
   return await userRepo.updateAvatar({
     id: userId,
-    avatarKey: bucketKey,
-    avatarUrl: `/api/v1/users/${userId}/avatar/${avatarId}`,
+    avatarId: bucketKey,
     avatarSize: avatarFile.size,
   });
 }
@@ -63,8 +62,7 @@ export async function handlePostSignupAvatar(id: string): Promise<void> {
   try {
     await userRepo.updateAvatar({
       id,
-      avatarKey: bucketKey,
-      avatarUrl: `/api/v1/users/${id}/avatar/${avatarId}`,
+      avatarId: bucketKey,
       avatarSize: contentLength,
     });
   } catch (error) {
