@@ -81,15 +81,11 @@ export async function getObject(Key: string) {
 
 export async function getMediaUrl(
   objectKey: string,
-  mimeType: string,
-  originalFileName: string,
   expiresInSeconds = 3600,
 ) {
   const command = new GetObjectCommand({
     Bucket: bucketName,
     Key: objectKey,
-    ResponseContentType: mimeType,
-    ResponseContentDisposition: `inline; filename="${originalFileName}"`,
     ResponseCacheControl: "private, max-age=3600",
   });
 
@@ -149,8 +145,9 @@ export async function deleteFilesUnderPrefix(prefix: string) {
     totalDeleted += objects.length;
     continuationToken = listResp.NextContinuationToken;
   } while (continuationToken);
-
+  
   console.log(`Deleted ${totalDeleted} objects under ${prefix}`);
+  return totalDeleted
 }
 
 export async function deleteObject(Key: string) {
