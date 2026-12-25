@@ -31,46 +31,53 @@ SubtleDoc API is the backend powering [SubtleDoc Web](https://github.com/UsmanDe
 
 ```text
 src/
-  app.ts             Hono setup, middleware, and route registration
-  index.ts           Bun server entry point
+  app.ts             Hono setup, middleware, error handling, and route registration
+  index.ts           Bun HTTP server entry point (PORT, default 3000)
   modules/
-    docs/            Document endpoints
-    users/           User endpoints
-    tags/            Document-tag endpoints
-    keys/            Authentication and key endpoints
-    common/          Shared module code
+    docs/            Document CRUD, tags, and snapshot history
+    files/           File uploads, document links, and file retrieval
+    tags/            Tag CRUD and documents-by-tag
+    users/           User settings, password operations, and avatars
+    keys/            User cryptographic keys and pre-auth KDF lookup
+    usage/           Per-user and global storage usage tracking
+    common/          Shared Drizzle transaction manager
   lib/
     auth.ts          Better Auth configuration
     brevo-client.ts  Transactional email delivery
     s3.ts            Object-storage operations
-    redis.ts         Redis connection
+    redis.ts         Redis connection and cache support
   db/
-    schema/          Drizzle database schema
+    schema/          User, key, document, file, and usage schemas
     relations.ts     Database relationships
-    drizzle.ts       Database client
+    drizzle.ts       PostgreSQL/Drizzle database client
+  utils/
+    bucket-limits.ts Storage limits and quota helpers
+    custom-errors.ts Application error types
+    init-bucket.ts   S3-compatible bucket initialization
 
-drizzle/             Generated database migrations
+drizzle/             Drizzle database migrations
 tests/
   auth.test.ts       Authentication tests
-  routes/            API route tests
-  helpers/           Test infrastructure
-  test-assets/       Test fixtures
+  routes/            Document, file, tag, and user route tests
+  helpers/           Test setup, signup, crypto, and document helpers
+  test-assets/       File-upload fixtures
 ```
 
 ## API Overview
 
-The server listens on port `3000` by default:
+The Bun server listens on `PORT`, defaulting to `3000`. Routes are mounted under `/api/v1`:
 
 ```text
-/api/v1/auth/*
-/api/v1/pre-auth
-/api/v1/docs/*
-/api/v1/tags/*
-/api/v1/users/*
-/api/v1/keys/*
+/auth/*       Better Auth sign-up, sign-in, session, and related endpoints
+/pre-auth     Pre-login KDF-version lookup
+/docs         Document CRUD and snapshot create/list/get/restore
+/tags         Tag CRUD and documents associated with a tag
+/files        File upload, listing/retrieval, and document linking
+/users        Avatar and password operations
+/keys         Current user's cryptographic-key operations
 ```
 
-Requests pass through CORS and Better Auth session middleware, attaching authenticated session data to the Hono context before routes are executed.
+Requests pass through the body-size limit and CORS middleware. Better Auth session data is attached to the request context when a session exists; document, tag, file, user, and key routes require an authenticated user. Authentication and pre-auth routes support requests without an existing session. Request logging can be enabled with `HONO_LOGGER=true`.
 
 ## Getting Started
 
@@ -100,10 +107,9 @@ The scripts and Docker Compose files rely on separate environment files for loca
 
 * `.env.dev` — Local development configuration
 * `.env.test` — Test environment configuration
-* `.env.exmaple` — Basic working configurations and explainations
+* `.env.example` — Basic working configuration and explanations
 * `.env.keys` — Decryption keys used locally (keep this file private and **never** commit it to Git)
 * `.env.compose` — Environment values used by Compose services
-
 
 These environment files configure database credentials, Redis passwords, CORS origins, S3/MinIO settings, Brevo credentials, authentication secrets, and application URLs. While encrypted `.env*` files are tracked in version control via `dotenvx`, always make sure any unencrypted files and `.env.keys` remain ignored.
 
