@@ -45,6 +45,6 @@
     "tsx": "^4.23.15"
   },
   "peerDependencies": {
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
