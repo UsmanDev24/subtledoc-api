@@ -1,0 +1,327 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7e03d00a-08de-475c-a218-5c2100ba7078",
+  "prevIds": [
+    "1c2b1ccb-af8f-415b-bd13-bc16f118f94d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_usage"
+      ],
+      "writes": [
+        "s|tbl|public.user_usage",
+        "n|tbl|public.user_usage",
+        "e|tbl|public.user_usage",
+        "n|rel|public.user_usage",
+        "n|type|public.user_usage",
+        "n|rel|public.user_usage_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "users_storage"
+      ],
+      "writes": [
+        "s|tbl|public.users_storage",
+        "n|tbl|public.users_storage",
+        "e|tbl|public.users_storage",
+        "n|rel|public.users_storage",
+        "n|type|public.users_storage"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "global_usage",
+        "bytes_used"
+      ],
+      "writes": [
+        "s|col|public.global_usage.bytes_used",
+        "n|col|public.global_usage.bytes_used",
+        "s|col|public.global_usage.bucketBytesUsed",
+        "n|col|public.global_usage.bucketBytesUsed"
+      ],
+      "reads": [
+        "n|tbl|public.global_usage",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "global_usage",
+        "updatedAt"
+      ],
+      "writes": [
+        "s|col|public.global_usage.updatedAt",
+        "n|col|public.global_usage.updatedAt",
+        "e|col|public.global_usage.updatedAt"
+      ],
+      "reads": [
+        "n|tbl|public.global_usage",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "global_usage",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.global_usage.id.default",
+        "s|colprop|public.global_usage.id.type"
+      ],
+      "reads": [
+        "n|tbl|public.global_usage",
+        "n|sch|public",
+        "n|col|public.global_usage.id"
+      ],
+      "sqlHash": "f0540f70031ce224"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "global_usage",
+        "bucketBytesUsed"
+      ],
+      "writes": [
+        "s|colprop|public.global_usage.bucketBytesUsed.notNull",
+        "s|colprop|public.global_usage.bucketBytesUsed.type",
+        "s|colprop|public.global_usage.bucketBytesUsed.default"
+      ],
+      "reads": [
+        "n|tbl|public.global_usage",
+        "n|sch|public",
+        "n|col|public.global_usage.bucketBytesUsed"
+      ],
+      "sqlHash": "7b6e741450a3cc0e"
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_usage"
+      ],
+      "writes": [
+        "s|fk|public.user_usage.user_usage_userId_users_id_fkey",
+        "n|fk|public.user_usage.user_usage_userId_users_id_fkey",
+        "e|fk|public.user_usage.user_usage_userId_users_id_fkey",
+        "n|con|public.user_usage.user_usage_userId_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_usage",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_usage.userId",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "global_usage"
+      ],
+      "writes": [
+        "s|ck|public.global_usage.global_usage_singleton_id",
+        "n|ck|public.global_usage.global_usage_singleton_id",
+        "e|ck|public.global_usage.global_usage_singleton_id",
+        "n|con|public.global_usage.global_usage_singleton_id"
+      ],
+      "reads": [
+        "n|tbl|public.global_usage",
+        "n|sch|public",
+        "n|col|public.global_usage.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"global_usage\",\"bytes_used\"]",
+      "set": {
+        "name": "bucketBytesUsed"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_usage",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "global_usage",
+        "name": "updatedAt",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_usage",
+        "name": "userId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_usage",
+        "name": "bucketBytesUsed",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_usage",
+        "name": "updatedAt",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_usage",
+        "name": "user_usage_userId_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_usage",
+        "name": "user_usage_pkey",
+        "columns": [
+          "userId"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "global_usage",
+        "name": "global_usage_singleton_id",
+        "value": "\"id\" = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"users_storage\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users_storage\",\"userId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users_storage\",\"bytes_used\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"users_storage\",\"users_storage_userId_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"users_storage\",\"users_storage_pkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"global_usage\",\"id\"]",
+      "set": {
+        "type": "integer",
+        "default": "1"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"global_usage\",\"bucketBytesUsed\"]",
+      "set": {
+        "type": "bigint",
+        "notNull": true
+      }
+    }
+  ]
+}

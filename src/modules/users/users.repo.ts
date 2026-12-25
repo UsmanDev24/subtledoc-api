@@ -1,7 +1,7 @@
-import { eq, getColumns, sql, type SQL } from "drizzle-orm";
+import { eq, getColumns, type SQL } from "drizzle-orm";
 import { db as defaultDb, type DBOrTx } from "../../db/drizzle";
-import { usersStorageTable, usersTable } from "../../db/schema";
-import { User, Storage } from "./users.schema";
+import {  usersTable } from "../../db/schema";
+import { User } from "./users.schema";
 
 export type UserAvatar = Pick<
   User,
@@ -18,8 +18,6 @@ export interface UsersRepo {
     avatarId: string;
     avatarSize: number;
   }): Promise<UserAvatar | undefined>;
-  getUsedStorage(id: string): Promise<Storage>;
-  updateUsedStorage(id: string, value: number): Promise<Storage>;
 }
 
 export class UsersRepository implements UsersRepo {
@@ -34,20 +32,6 @@ export class UsersRepository implements UsersRepo {
     const { id, username, name, avatarId, avatarSize, image } =
       getColumns(usersTable);
     return { id, username, name, avatarId, avatarSize, image };
-  }
-
-  private async createStorage(
-    userId: string,
-    bytesUsed?: number,
-  ): Promise<Storage> {
-    const [storage] = await this.db
-      .insert(usersStorageTable)
-      .values({
-        userId,
-        ...(bytesUsed !== undefined && { bytes_used: bytesUsed }),
-      })
-      .returning();
-    return storage;
   }
 
   async find(id: string): Promise<User | null> {
@@ -84,24 +68,5 @@ export class UsersRepository implements UsersRepo {
       .where(eq(usersTable.id, input.id))
       .returning(this.getAvatarColumns());
     return user;
-  }
-
-  async getUsedStorage(id: string): Promise<Storage> {
-    const [storage] = await this.db
-      .select()
-      .from(usersStorageTable)
-      .where(eq(usersStorageTable.userId, id));
-    return storage ?? this.createStorage(id);
-  }
-
-  async updateUsedStorage(id: string, value: number): Promise<Storage> {
-    const [storage] = await this.db
-      .update(usersStorageTable)
-      .set({
-        bytes_used: sql`${usersStorageTable.bytes_used} + ${value}`,
-      })
-      .where(eq(usersStorageTable.userId, id))
-      .returning();
-    return storage ?? this.createStorage(id, value);
   }
 }

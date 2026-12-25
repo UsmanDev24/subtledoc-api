@@ -2,19 +2,20 @@ import { db as defaultDb, DrizzleDatabase } from "../../db/drizzle";
 import { type DocsRepo, DocsRepository } from "../docs/doc.repo";
 import { TagsRepository, TagsRepo } from "../tags/tags.repo";
 import { UsersRepository, type UsersRepo } from "../users/users.repo";
-import { BucketUsageRepository, type BucketUsageRepo } from "./bucket.repo";
 import { type FilesRepo, FilesRepository } from "../files/files.repo";
+import { UsageRepository, type UsageRepo } from "../usage/usage.repo";
+
 export interface UnitOfWork {
   docsRepo: DocsRepo;
   tagsRepo: TagsRepo;
   filesRepo: FilesRepo;
   usersRepo: UsersRepo;
-  bucketUsageRepo: BucketUsageRepo;
+  usageRepo: UsageRepo;
 }
 export interface TransactionManager {
   run<T>(work: (uow: UnitOfWork) => Promise<T>): Promise<T>;
 }
-UsersRepository;
+
 export class DrizzleTxManager implements TransactionManager {
   constructor(private database: DrizzleDatabase = defaultDb) {}
 
@@ -25,7 +26,7 @@ export class DrizzleTxManager implements TransactionManager {
         tagsRepo: new TagsRepository(tx),
         filesRepo: new FilesRepository(tx),
         usersRepo: new UsersRepository(tx),
-        bucketUsageRepo: new BucketUsageRepository(tx)
+        usageRepo: new UsageRepository(tx),
       };
       return await work(uow);
     });

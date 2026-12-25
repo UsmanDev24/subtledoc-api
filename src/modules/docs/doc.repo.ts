@@ -20,7 +20,7 @@ import {
 export interface DocsRepo {
   findAllPreviews(authorId: string): Promise<DocPreview[]>;
   findPreview(authorId: string, id: string): Promise<DocPreview | null>;
-  existsById(id: string, authorId: string): Promise<boolean>;
+  existsById( authorId: string, id: string): Promise<boolean>;
   find(authorId: string, id: string): Promise<Doc | null>;
   findComplete(authorId: string, id: string): Promise<DocWithTags | null>;
   findAllSnaps(

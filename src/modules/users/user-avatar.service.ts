@@ -1,6 +1,6 @@
 import { putObject, deleteObject } from "../../lib/s3";
 import { createRandomStringGenerator } from "@better-auth/utils/random";
-import { updateStorageUsage } from "../common/storage.helper";
+import { updateBucketUsage } from "../usage/usage.service";
 import { UsersRepository } from "./users.repo";
 import { NotFoundError } from "../../utils/custom-errors";
 
@@ -13,7 +13,7 @@ export async function updateAvatar(userId: string, avatarFile: File) {
   if (!existingUser) throw new NotFoundError("User Does not exist");
 
   const usageChange = avatarFile.size - (existingUser.avatarSize ?? 0);
-  await updateStorageUsage(userId, usageChange);
+  await updateBucketUsage(userId, usageChange);
 
   const avatarId = generateRandomId(24);
   const bucketKey = `users/${userId}/avatar/${avatarId}`;
@@ -21,7 +21,7 @@ export async function updateAvatar(userId: string, avatarFile: File) {
   try {
     await putObject(bucketKey, avatarFile.stream(), avatarFile.type);
   } catch (error) {
-    await updateStorageUsage(userId, -usageChange);
+    await updateBucketUsage(userId, -usageChange);
     console.error(
       `[ user-avatar service ] failed to save new avatar to bucket  : ${userId}`,
     );
@@ -49,14 +49,14 @@ export async function handlePostSignupAvatar(id: string): Promise<void> {
   if (!bodyStream)
     throw new Error(" [ user-avatar service ] No image body found");
 
-  await updateStorageUsage(id, contentLength);
+  await updateBucketUsage(id, contentLength);
 
   const avatarId = generateRandomId(24);
   const bucketKey = `users/${id}/avatar/${avatarId}`;
   try {
     await putObject(bucketKey, bodyStream, contentType);
   } catch (error) {
-    await updateStorageUsage(id, -contentLength);
+    await updateBucketUsage(id, -contentLength);
     throw error;
   }
   try {

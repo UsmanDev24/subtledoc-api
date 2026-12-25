@@ -82,9 +82,9 @@ export const relations = defineRelations(schema, (r) => ({
     accounts: r.many.accountsTable(),
     twoFactors: r.many.twoFactorsTable(),
 
-    storage: r.one.usersStorageTable({
+    usage: r.one.userUsageTable({
       from: r.usersTable.id,
-      to: r.usersStorageTable.userId
+      to: r.userUsageTable.userId
     }),
   },
 }));

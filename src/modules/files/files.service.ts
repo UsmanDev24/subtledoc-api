@@ -6,7 +6,7 @@ import {
 } from "../../lib/s3";
 import {  NotFoundError } from "../../utils/custom-errors";
 import { DrizzleTxManager} from "../common/drizzle-tx-manager";
-import { updateStorageUsage } from "../common/storage.helper";
+import { updateBucketUsage } from '../usage/usage.service';
 import { FilesRepository, FilesRepo } from "./files.repo";
 import { FileFormInput } from "./files.schema";
 
@@ -37,13 +37,13 @@ export class FilesService {
     const encryptedBlob = input.encryptedBlob;
 
     // This will throw Error If Bucket Usage Limit Excced
-    await updateStorageUsage(ownerId, encryptedBlob.size);
+    await updateBucketUsage(ownerId, encryptedBlob.size);
 
     try {
       await putObject(objectKey, encryptedBlob.stream(), encryptedBlob.type);
     } catch (err) {
       // compensate: release the reserved quota since the upload failed
-      await updateStorageUsage(ownerId, -encryptedBlob.size);
+      await updateBucketUsage(ownerId, -encryptedBlob.size);
       throw err;
     }
 
@@ -71,7 +71,7 @@ export class FilesService {
 
   async linkDoc(ownerId: string, fileId: string, docId: string) {
     const result = await this.txManager.run(async (uow) => {
-      const doc = await uow.docsRepo.existsById(docId, ownerId);
+      const doc = await uow.docsRepo.existsById(ownerId, docId);
       if (!doc)
         throw new NotFoundError("Cannot Link A Doc which Does not exist");
       const encFile = await uow.filesRepo.existsById(ownerId, fileId);

@@ -39,7 +39,6 @@ export type TagWithDocs = {
     metadata: string;
     metadata_nonce: string;
     key: string;
-    key_nonce: string;
     authorId: string;
   }[];
 };

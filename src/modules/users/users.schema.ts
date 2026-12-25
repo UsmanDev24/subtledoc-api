@@ -1,21 +1,17 @@
-import {
-  createSelectSchema,
-} from "drizzle-orm/valibot";
+import { createSelectSchema } from "drizzle-orm/valibot";
 import * as v from "valibot";
-import { usersTable, usersStorageTable, } from "../../db/schema";
+import { usersTable } from "../../db/schema";
 
 const userSelectSchema = createSelectSchema(usersTable);
-const userStorageSelect = createSelectSchema(usersStorageTable);
 
 export type User = v.InferOutput<typeof userSelectSchema>;
-export type Storage = v.InferOutput<typeof userStorageSelect>;
 
 export const setPasswordSchema = v.object({
-  newPassword : v.string(),
-})
+  newPassword: v.string(),
+});
 export const verifyPasswordSchema = v.object({
-  password: v.string()
-})
+  password: v.string(),
+});
 
 export const userAvatarUpdateSchema = v.object({
   avatar: v.pipe(
