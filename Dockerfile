@@ -1,4 +1,4 @@
-FROM oven/bun:1.4-slim AS base
+FROM oven/bun:1.5-slim AS base
 LABEL maintainer="usman@usman-ghani.dev"
 LABEL owner="usman@usman-ghani.dev"
 WORKDIR /app
