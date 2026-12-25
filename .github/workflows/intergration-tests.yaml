@@ -6,7 +6,7 @@ jobs:
   Run-Tests:
     runs-on: ubuntu-latest
     container: 
-      image: oven/bun:1.3
+      image: oven/bun:1.5
     services:
       postgres:
         image: postgres:alpine
