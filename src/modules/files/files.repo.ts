@@ -22,6 +22,7 @@ export interface FilesRepo {
     fileId: string,
   ): Promise<FileWithDocs | null>;
   remove(ownerId: string, fileId: string): Promise<EncFile>;
+  removeAll(ownerId: string): Promise<EncFile[]>;
 }
 
 export class FilesRepository implements FilesRepo {
@@ -107,6 +108,14 @@ export class FilesRepository implements FilesRepo {
     const [data] = await this.db
       .delete(filesTable)
       .where(and(eq(filesTable.id, fileId), eq(filesTable.ownerId, ownerId)))
+      .returning();
+    return data;
+  }
+
+  async removeAll(ownerId: string): Promise<EncFile[]> {
+    const data = await this.db
+      .delete(filesTable)
+      .where( eq(filesTable.ownerId, ownerId))
       .returning();
     return data;
   }

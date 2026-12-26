@@ -62,11 +62,15 @@ export class FilesService {
     if (!encFile) throw new NotFoundError("File Does Not Exist");
     const objectKey = createObjectKey(ownerId, encFile.objectId);
     await deleteObject(objectKey);
+    await updateBucketUsage(ownerId, -encFile.size)
     return this.filesRepo.remove(ownerId, fileId);
   }
 
-  async removeALL(ownerId: string) {
-    return await deleteFilesUnderPrefix(`users/${ownerId}/encrypted`)
+  async deleteALLFiles(ownerId: string) {
+    const bucketBytesUsed = await this.filesRepo.getUsedBytes(ownerId)
+    await deleteFilesUnderPrefix(`users/${ownerId}/encrypted`)
+    await updateBucketUsage(ownerId, - bucketBytesUsed);
+    return this.filesRepo.removeAll(ownerId)
   }
 
   async linkDoc(ownerId: string, fileId: string, docId: string) {
