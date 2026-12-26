@@ -51,4 +51,14 @@ files
     return c.json(result);
   });
 
+files.delete('/:fileId', sValidator("param", getFileParamSchema), async (c) => {
+    const param = c.req.valid("param");
+    const userId = c.get("user").id;
+    const result = await filesSvc.removeFile(
+      userId,
+      param.fileId,
+    );
+    return c.json(result);
+  })
+
 export { files as filesRoutes };
