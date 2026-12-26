@@ -5,7 +5,9 @@ import { UsersRepository } from "./users.repo";
 import { NotFoundError } from "../../utils/custom-errors";
 
 const userRepo = new UsersRepository();
-
+export function createAvatarObjectKey(ownerId: string, avatarId: string) {
+  return `users/${ownerId}/images/${avatarId}`;
+}
 const generateRandomId = createRandomStringGenerator("a-z", "0-9", "A-Z");
 
 export async function updateAvatar(userId: string, avatarFile: File) {
@@ -16,10 +18,10 @@ export async function updateAvatar(userId: string, avatarFile: File) {
   await updateBucketUsage(userId, usageChange);
 
   const avatarId = generateRandomId(24);
-  const bucketKey = `users/${userId}/avatar/${avatarId}`;
+  const objectKey = createAvatarObjectKey(userId, avatarId);
 
   try {
-    await putObject(bucketKey, avatarFile.stream(), avatarFile.type);
+    await putObject(objectKey, avatarFile.stream(), avatarFile.type);
   } catch (error) {
     await updateBucketUsage(userId, -usageChange);
     console.error(
@@ -27,11 +29,11 @@ export async function updateAvatar(userId: string, avatarFile: File) {
     );
     throw error;
   }
-  if (existingUser.avatarId) await deleteObject(existingUser.avatarId);
+  if (existingUser.avatarId) await deleteObject(createAvatarObjectKey(userId, existingUser.avatarId));
 
   return await userRepo.updateAvatar({
     id: userId,
-    avatarId: bucketKey,
+    avatarId,
     avatarSize: avatarFile.size,
   });
 }
@@ -52,9 +54,9 @@ export async function handlePostSignupAvatar(id: string): Promise<void> {
   await updateBucketUsage(id, contentLength);
 
   const avatarId = generateRandomId(24);
-  const bucketKey = `users/${id}/avatar/${avatarId}`;
+  const objectKey = createAvatarObjectKey(id, avatarId);
   try {
-    await putObject(bucketKey, bodyStream, contentType);
+    await putObject(objectKey, bodyStream, contentType);
   } catch (error) {
     await updateBucketUsage(id, -contentLength);
     throw error;
@@ -62,7 +64,7 @@ export async function handlePostSignupAvatar(id: string): Promise<void> {
   try {
     await userRepo.updateAvatar({
       id,
-      avatarId: bucketKey,
+      avatarId,
       avatarSize: contentLength,
     });
   } catch (error) {
