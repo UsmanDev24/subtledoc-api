@@ -7,6 +7,7 @@ import {
   userAvatarUpdateSchema,
   verifyPasswordSchema,
 } from "./users.schema";
+import { getUserUsage } from "../usage/usage.service";
 
 const users = new Hono<{
   Variables: {
@@ -72,5 +73,11 @@ users
       });
     },
   );
+
+users.get("/me/usage", async (c) => {
+  const user = c.get("user");
+  const usage = await getUserUsage(user.id);
+  return c.json(usage);
+});
 
 export { users as usersRoutes };
